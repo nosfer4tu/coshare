@@ -3,6 +3,8 @@ import airlineBookingUrls from '../../constants/airlineBookingUrls';
 import { getPriceExtremes } from '../../utils/codeshareGap';
 import FlightDetails, { DetailRow } from './FlightDetails';
 import VerifiedBadge from './VerifiedBadge';
+import GapBar from '../common/GapBar';
+import { offerFareLabel } from '../../utils/gapBars';
 import { hasDetails, formatFlightNumber, formatPoint, displayDeparture, connectionLabel } from '../../utils/flightDetails';
 
 function CodeShareCard({offers, getVerifiedCheck}){
@@ -56,6 +58,16 @@ function CodeShareCard({offers, getVerifiedCheck}){
             ) : (
                 <div className="codeshare-card__gap codeshare-card__gap--neutral">
                     <span className="codeshare-card__gap-label">コードシェア間の価格差はありません</span>
+                </div>
+            )}
+            {hasGap && (
+                <div className="codeshare-card__gap-bar">
+                    <GapBar
+                        cheaperLabel={offerFareLabel(cheapestOffer)}
+                        cheaperPrice={cheapestOffer["Total Amount"]}
+                        pricierLabel={offerFareLabel(mostExpensiveOffer)}
+                        pricierPrice={mostExpensiveOffer["Total Amount"]}
+                    />
                 </div>
             )}
             {(cheapestUrl || expensiveUrl) && (

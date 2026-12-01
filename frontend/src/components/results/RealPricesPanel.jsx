@@ -1,4 +1,5 @@
 import { formatYen, isPanelVisible, skyscannerUrl } from '../../utils/realPrices';
+import GapBar from '../common/GapBar';
 import './RealPricesPanel.css';
 
 function times(entry) {
@@ -128,6 +129,12 @@ function RealPricesPanel({ state, search }) {
                                 <span className="real-prices__gap">
                                     差額 <span className="mono">{formatYen(pair.gap_jpy)}</span>
                                 </span>
+                                <GapBar
+                                    cheaperLabel={pair.cheaper.flight_number ?? pair.cheaper.airline}
+                                    cheaperPrice={pair.cheaper.price_jpy}
+                                    pricierLabel={pair.pricier.flight_number ?? pair.pricier.airline}
+                                    pricierPrice={pair.pricier.price_jpy}
+                                />
                             </li>
                         ))}
                     </ul>

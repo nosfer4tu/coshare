@@ -108,6 +108,10 @@
     color: var(--color-body);
 }
 
+.codeshare-card__gap-bar {
+    margin-top: 12px;
+}
+
 .codeshare-card__booking {
     border-top: 1px solid var(--color-border);
     margin-top: 12px;

@@ -1,0 +1,51 @@
+import { computeGapBars } from '../../utils/gapBars';
+import { formatYen } from '../../utils/realPrices';
+import './GapBar.css';
+
+// From this share of the bar up, the gap segment is wide enough to hold its label (see the narrow
+// layout in GapBar.css, which gives the bar the full width). Below it the label follows the bar.
+const INSIDE_LABEL_MIN_PCT = 40;
+
+// The two fares of one flight as bars on one scale, the difference marked on the pricier one.
+// Renders nothing without a real gap.
+function GapBar({ cheaperLabel, cheaperPrice, pricierLabel, pricierPrice }) {
+    const bars = computeGapBars(cheaperPrice, pricierPrice);
+    if (!bars) return null;
+
+    const gapText = `差額 ${formatYen(bars.gap)}`;
+    const labelInside = bars.gapPct >= INSIDE_LABEL_MIN_PCT;
+    const description = `${cheaperLabel} ${formatYen(cheaperPrice)}、${pricierLabel} ${formatYen(pricierPrice)}、${gapText}`;
+    const base = <span className="gap-bar__seg gap-bar__seg--base" style={{ width: `${bars.cheaperPct}%` }} />;
+
+    return (
+        <div className="gap-bar" role="img" aria-label={description}>
+            <div className="gap-bar__grid">
+                <div className="gap-bar__row">
+                    <span className="gap-bar__label">{cheaperLabel}</span>
+                    <span className="gap-bar__track">{base}</span>
+                    <span className="gap-bar__aside" />
+                    <span className="mono gap-bar__price">{formatYen(cheaperPrice)}</span>
+                </div>
+                <div className="gap-bar__row">
+                    <span className="gap-bar__label">{pricierLabel}</span>
+                    <span className="gap-bar__track">
+                        {base}
+                        <span className="gap-bar__seg gap-bar__seg--gap">
+                            {labelInside && (
+                                <span className="mono gap-bar__gap-label gap-bar__gap-label--inside">{gapText}</span>
+                            )}
+                        </span>
+                    </span>
+                    <span className="gap-bar__aside">
+                        {!labelInside && (
+                            <span className="mono gap-bar__gap-label gap-bar__gap-label--after">{gapText}</span>
+                        )}
+                    </span>
+                    <span className="mono gap-bar__price">{formatYen(pricierPrice)}</span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default GapBar;
