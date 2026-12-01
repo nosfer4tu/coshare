@@ -61,7 +61,7 @@ after(async () => {
 test('found: header with check date, source and the disclaimer', () => {
     const html = render({ state: found, search });
     assert.match(html, /実測価格との比較/);
-    assert.match(html, /手動で確認した実際の価格\(確認日 <span[^>]*>2026-10-19<\/span>\)。現在の価格とは異なる場合があります/);
+    assert.match(html, /Skyscannerの価格は<span[^>]*>2026-10-19<\/span>の確認です。現在の価格とは異なる場合があります。/);
     assert.ok(html.includes('Skyscanner(手動確認)'));
 });
 

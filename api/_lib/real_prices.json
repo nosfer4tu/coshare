@@ -138,13 +138,15 @@
         {
           "kind": "full_service", "airline": "EVA Air", "marketing_code": "BR", "flight_number": "BR131",
           "dep": "12:55", "arr": "15:05", "stops": 0, "price_jpy": 40688,
-          "seller": "Flightnetwork"
+          "seller": "Flightnetwork", "airline_site_price_jpy": 51100,
+          "airline_site_checked_on": "2026-12-01", "airline_site_source": "EVA Air公式サイト(手動確認)"
         },
         {
           "kind": "full_service", "airline": "ANA", "marketing_code": "NH", "flight_number": "NH5811",
           "operating_code": "BR",
           "dep": "12:55", "arr": "15:05", "stops": 0, "price_jpy": 196807,
-          "seller": "Kiwi.com", "airline_site_price_jpy": 206510, "same_flight_as": "BR131"
+          "seller": "Kiwi.com", "airline_site_price_jpy": 206510, "same_flight_as": "BR131",
+          "airline_site_checked_on": "2026-12-01", "airline_site_source": "ANA公式サイト(手動確認)"
         },
         {
           "kind": "lcc", "airline": "AirAsia", "marketing_code": "AK", "flight_number": "AK179",

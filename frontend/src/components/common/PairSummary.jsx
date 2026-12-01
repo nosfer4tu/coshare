@@ -35,7 +35,7 @@ function FareBox({ fare, isCheaper }) {
                 )}
                 {fare.sitePrice != null && (
                     <p className="pair-summary__other-price">
-                        公式サイトの価格: <span className="mono">{formatYen(fare.sitePrice)}</span>
+                        {`${fare.siteLabel}: `}<span className="mono">{formatYen(fare.sitePrice)}</span>
                     </p>
                 )}
                 {fare.sellerPrice != null && (
@@ -72,7 +72,8 @@ function SearchMemo({ memo }) {
 //   operatorName: the operating carrier, or null when unknown.
 //   operatingCode / trustName / trust: passed on to the airline trust block.
 //   searchHref: a Skyscanner link inside this summary (optional).
-//   checkedOn: the date hand-collected prices were checked (optional).
+//   checkedOn: the date the Skyscanner prices were checked (optional). Official-site prices
+//     carry their own date in the fare boxes.
 //   children: further level-2 content.
 function PairSummary({
     flight, fares, gap, showSellerNote, operatorName, operatingCode, trustName, trust, searchHref, checkedOn,
@@ -138,7 +139,7 @@ function PairSummary({
                     <p className="pair-summary__note">運賃の種類(手荷物・変更条件)は異なる場合があります。</p>
                     {checkedOn && (
                         <p className="pair-summary__note">
-                            手動で確認した実際の価格(確認日 <span className="mono">{checkedOn}</span>)。現在の価格とは異なる場合があります
+                            Skyscannerの価格の確認日 <span className="mono">{checkedOn}</span>
                         </p>
                     )}
                     {children}

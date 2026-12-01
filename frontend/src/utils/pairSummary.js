@@ -130,11 +130,14 @@ export function isAirlineOwnSite(seller, airline) {
 
 // The one price basis of a real-price pair; the headline, fare boxes and GapBar all read it from
 // here. 'official' when both sides have a stored official-site price, else 'seller'; never mixed.
-// Returns { basis, fares, gap, showSellerNote }, fares being [cheaper, pricier] on that basis.
+// Returns { basis, fares, gap, showSellerNote, ownSiteSellersOnly }, fares being
+// [cheaper, pricier] on that basis.
 //   priceSource: the line under the price.
+//   siteLabel: how the stored official-site price is named, with its check date when it has one.
 //   sellerPrice: official basis only, the seller's price where it differs.
 //   sitePrice: seller basis only, the stored official-site price where it differs.
 //   showSellerNote: true unless both shown prices are official-site prices.
+//   ownSiteSellersOnly: both stored sellers are the airlines' own sites, whatever the basis.
 export function pairPricing(sides) {
     const basis = sides.every((side) => side.airline_site_price_jpy != null) ? 'official' : 'seller';
     const priced = sides.map((side) => {
@@ -142,6 +145,12 @@ export function pairPricing(sides) {
         const price = basis === 'official' ? site : side.price_jpy;
         const isOfficial = basis === 'official' || isAirlineOwnSite(side.seller, side.airline);
         const differs = (other) => (other !== null && other !== price ? other : null);
+        // The date belongs to the stored official-site price only, never to a seller's price.
+        const checked = formatMonthDay(side.airline_site_checked_on);
+        const siteLabel = checked ? `公式サイトの価格(${checked}確認)` : '公式サイトの価格';
+        let priceSource = `${side.seller}での価格`;
+        if (basis === 'official') priceSource = siteLabel;
+        else if (isOfficial) priceSource = '公式サイトの価格';
         return {
             isOfficial,
             fare: {
@@ -149,7 +158,8 @@ export function pairPricing(sides) {
                 flightNumber: side.flight_number ?? null,
                 officialUrl: side.officialUrl ?? null,
                 price,
-                priceSource: isOfficial ? '公式サイトの価格' : `${side.seller}での価格`,
+                priceSource,
+                siteLabel,
                 seller: side.seller,
                 sellerPrice: basis === 'official' ? differs(side.price_jpy) : null,
                 sitePrice: basis === 'seller' ? differs(site) : null,
@@ -163,7 +173,18 @@ export function pairPricing(sides) {
         fares,
         gap: fares[1].price - fares[0].price,
         showSellerNote: !priced.every(({ isOfficial }) => isOfficial),
+        ownSiteSellersOnly: sides.every((side) => isAirlineOwnSite(side.seller, side.airline)),
     };
+}
+
+// True when every seller price the panel shows in its pairs and 最安 rows comes from the airline's
+// own site: each pair view's two sellers, and each row's. The full price table is not looked at.
+// False when there is neither a pair nor a row.
+export function allOwnSiteSellers(pairViews, cheapestEntries) {
+    const rows = cheapestEntries.filter(Boolean);
+    return pairViews.length + rows.length > 0
+        && pairViews.every((view) => view.ownSiteSellersOnly)
+        && rows.every((entry) => isAirlineOwnSite(entry.seller, entry.airline));
 }
 
 // One real-price pair ({ cheaper, pricier }, ranked by seller price) with the facts its sides do

@@ -25,6 +25,8 @@ ROUTE_REQUIRED_FIELDS = (
     "cabin", "passengers", "trip", "entries",
 )
 ENTRY_REQUIRED_FIELDS = ("kind", "airline", "dep", "arr", "stops", "price_jpy", "seller")
+# Optional: when and where airline_site_price_jpy was checked.
+SITE_CHECK_FIELDS = ("airline_site_checked_on", "airline_site_source")
 
 
 class RealPricesError(ValueError):
@@ -121,6 +123,14 @@ def validate_entry(entry):
     site_price = entry.get("airline_site_price_jpy")
     if site_price is not None and not _is_positive_int(site_price):
         errors.append("airline_site_price_jpy must be a positive integer when present")
+
+    checked_on = entry.get("airline_site_checked_on")
+    if checked_on is not None and not _is_iso_date(checked_on):
+        errors.append("airline_site_checked_on must be an ISO date (YYYY-MM-DD) when present")
+
+    site_source = entry.get("airline_site_source")
+    if site_source is not None and not _is_nonempty_string(site_source):
+        errors.append("airline_site_source must be a non-empty string when present")
 
     same = entry.get("same_flight_as")
     if same is not None and not _is_nonempty_string(same):
@@ -256,6 +266,8 @@ def _pair_side(entry):
         "price_jpy": entry["price_jpy"],
         "seller": entry["seller"],
         "airline_site_price_jpy": entry.get("airline_site_price_jpy"),
+        # Present only when the entry has them.
+        **{field: entry[field] for field in SITE_CHECK_FIELDS if field in entry},
     }
 
 

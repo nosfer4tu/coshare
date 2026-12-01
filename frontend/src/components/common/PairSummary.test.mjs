@@ -268,9 +268,11 @@ test('level 2: closed by default, with the bar, the コードシェア note and 
 
 test('level 2: the check date for real prices only; flight details on the card only', () => {
     const real = level2(ciJlPanel());
-    assert.match(real, /手動で確認した実際の価格\(確認日 <span class="mono">2026-11-23<\/span>\)。現在の価格とは異なる場合があります/);
+    const sellerDate = /Skyscannerの価格の確認日/;
+    assert.match(real, sellerDate); // the pattern does find the line where there is one
+    assert.match(real, /Skyscannerの価格の確認日 <span class="mono">2026-11-23<\/span>/);
     const duffel = level2(renderCard({ offers: [ci, jl] }));
-    assert.doesNotMatch(duffel, /手動で確認した/);
+    assert.doesNotMatch(duffel, sellerDate);
     assert.match(duffel, /※各社の最安運賃どうしの比較です。/);
     for (const label of ['出発', '到着', '運航便名', 'China Airlinesの便名', 'Japan Airlinesの便名']) {
         assert.ok(duffel.includes(`<dt>${label}</dt>`), label);

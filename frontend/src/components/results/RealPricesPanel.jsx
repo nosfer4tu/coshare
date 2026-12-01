@@ -3,7 +3,7 @@ import PairSummary from '../common/PairSummary';
 import SkyscannerLink from '../common/SkyscannerLink';
 import AirlineTrustBlock from '../common/AirlineTrustBlock';
 import { pairOperatingCode } from '../../utils/airlineTrust';
-import { realPairView } from '../../utils/pairSummary';
+import { allOwnSiteSellers, realPairView } from '../../utils/pairSummary';
 import './RealPricesPanel.css';
 
 function times(entry) {
@@ -106,11 +106,31 @@ function RealPricesPanel({ state, search, trust }) {
             .flatMap((pair) => [pair.cheaper.flight_number, pair.pricier.flight_number]),
     );
     const lineTrust = (entry) => (entry && !covered.has(entry.flight_number) ? trust : null);
+    const pairItems = pairs.map((pair) => {
+        const operatingCode = pairOperatingCode(pair, data.entries);
+        const view = realPairView({
+            pair,
+            entries: data.entries,
+            search,
+            date: data.flight_date,
+            operatingCode,
+            trust,
+        });
+        return { key: `${pair.cheaper.flight_number}-${pair.pricier.flight_number}`, operatingCode, view };
+    });
+    // With no Skyscanner seller among the shown prices, the header names neither it nor its date.
+    const ownSitesOnly = allOwnSiteSellers(
+        pairItems.map((item) => item.view),
+        [summary.cheapest_lcc, summary.cheapest_full_service],
+    );
     return (
         <section className="real-prices" aria-labelledby="real-prices-title">
             <h2 id="real-prices-title" className="real-prices__title">実測価格との比較</h2>
             <p className="real-prices__intro">
-                手動で確認した実際の価格(確認日 <span className="mono">{data.captured_on}</span>)。現在の価格とは異なる場合があります
+                {ownSitesOnly ? '価格は取得した時点のものです。' : (
+                    <>Skyscannerの価格は<span className="mono">{data.captured_on}</span>の確認です。</>
+                )}
+                現在の価格とは異なる場合があります。
             </p>
             <p className="real-prices__source">出典: {data.source}・直行便のみ</p>
 
@@ -129,30 +149,16 @@ function RealPricesPanel({ state, search, trust }) {
                 <div className="real-prices__pairs">
                     <h3 className="real-prices__subtitle">同じ便の価格差</h3>
                     <ul className="real-prices__pair-list">
-                        {pairs.map((pair) => {
-                            const operatingCode = pairOperatingCode(pair, data.entries);
-                            const view = realPairView({
-                                pair,
-                                entries: data.entries,
-                                search,
-                                date: data.flight_date,
-                                operatingCode,
-                                trust,
-                            });
-                            return (
-                                <li
-                                    key={`${pair.cheaper.flight_number}-${pair.pricier.flight_number}`}
-                                    className="real-prices__pair"
-                                >
-                                    <PairSummary
-                                        {...view}
-                                        operatingCode={operatingCode}
-                                        trust={trust}
-                                        checkedOn={data.captured_on}
-                                    />
-                                </li>
-                            );
-                        })}
+                        {pairItems.map(({ key, operatingCode, view }) => (
+                            <li key={key} className="real-prices__pair">
+                                <PairSummary
+                                    {...view}
+                                    operatingCode={operatingCode}
+                                    trust={trust}
+                                    checkedOn={view.ownSiteSellersOnly ? null : data.captured_on}
+                                />
+                            </li>
+                        ))}
                     </ul>
                 </div>
             )}
