@@ -37,6 +37,10 @@
     color: var(--color-body);
 }
 
+.codeshare-card__trust:not(:empty) {
+    margin-bottom: 12px;
+}
+
 .codeshare-card__comparison {
     display: flex;
     flex-direction: column;

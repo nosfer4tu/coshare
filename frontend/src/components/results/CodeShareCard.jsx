@@ -5,12 +5,15 @@ import FlightDetails, { DetailRow } from './FlightDetails';
 import VerifiedBadge from './VerifiedBadge';
 import GapBar from '../common/GapBar';
 import { offerFareLabel } from '../../utils/gapBars';
+import AirlineTrustBlock from '../common/AirlineTrustBlock';
+import { groupOperator } from '../../utils/airlineTrust';
 import { hasDetails, formatFlightNumber, formatPoint, displayDeparture, connectionLabel } from '../../utils/flightDetails';
 
-function CodeShareCard({offers, getVerifiedCheck}){
+function CodeShareCard({offers, getVerifiedCheck, trust}){
     const { cheapestOffer, mostExpensiveOffer, priceGap } = getPriceExtremes(offers);
     const hasGap = priceGap > 0;
     const connection = connectionLabel(cheapestOffer);
+    const operator = groupOperator(offers);
     if (cheapestOffer["Owner Airline"] === mostExpensiveOffer["Owner Airline"]) return null;
 
     const cheapestUrl = airlineBookingUrls[cheapestOffer["Owner Airline IATA"]];
@@ -25,6 +28,16 @@ function CodeShareCard({offers, getVerifiedCheck}){
                     {connection && <span className="codeshare-card__connection">{connection}</span>}
                 </span>
             </div>
+            {operator && (
+                <div className="codeshare-card__trust">
+                    <AirlineTrustBlock
+                        operatingCode={operator.code}
+                        airlineName={operator.name}
+                        sameFlight={operator.sameFlight}
+                        trust={trust}
+                    />
+                </div>
+            )}
             <div className="codeshare-card__comparison">
                 <div className="codeshare-card__row">
                     <span className="codeshare-card__airline-group">

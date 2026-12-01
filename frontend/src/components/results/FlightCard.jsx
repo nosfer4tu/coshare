@@ -2,8 +2,11 @@ import "./FlightCard.css"
 import FlightDetails, { DetailRow } from "./FlightDetails";
 import { hasDetails, formatFlightNumber, formatPoint, displayDeparture, connectionLabel, connectionAirline, showCodeshareBadge } from "../../utils/flightDetails";
 import VerifiedBadge from "./VerifiedBadge";
-function FlightCard({offer, getVerifiedCheck}){
+import AirlineTrustBlock from "../common/AirlineTrustBlock";
+import { groupOperator } from "../../utils/airlineTrust";
+function FlightCard({offer, getVerifiedCheck, trust}){
     const connection = connectionLabel(offer);
+    const operator = groupOperator([offer]);
     return(
         <div className="flight-card">
             <div className="flight-card__summary">
@@ -29,6 +32,11 @@ function FlightCard({offer, getVerifiedCheck}){
                     <span className="flight-card__codeshare-badge">コードシェア便</span>
                 }
             </div>
+            {operator && (
+                <div className="flight-card__trust">
+                    <AirlineTrustBlock operatingCode={operator.code} airlineName={operator.name} trust={trust} />
+                </div>
+            )}
             {hasDetails(offer) && (
                 <FlightDetails>
                     <DetailRow label="出発" value={formatPoint(offer["Departure Airport"], displayDeparture(offer))} />

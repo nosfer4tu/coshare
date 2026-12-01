@@ -9,14 +9,14 @@ import './RealPricesPanel.css';
 // search params, so it shows even when the offer fetch failed or returned nothing.
 // (The loading screen does not use this component, so it never shows the panel.)
 function ResultsStatusScreen({ children, realPrices }) {
-    const { state, search } = realPrices;
+    const { state, search, trust } = realPrices;
     return (
         <div>
             <Navbar />
             {children}
             {isPanelVisible(state, search) && (
                 <div className="real-prices-slot">
-                    <RealPricesPanel state={state} search={search} />
+                    <RealPricesPanel state={state} search={search} trust={trust} />
                 </div>
             )}
         </div>

@@ -17,6 +17,7 @@ import { findBadgeCheck } from "../utils/verifiedChecks";
 import RealPricesPanel from "../components/results/RealPricesPanel";
 import ResultsStatusScreen, { EmptyResultsScreen } from "../components/results/ResultsStatusScreen";
 import { useRealPrices } from "../hooks/useRealPrices";
+import { useAirlineTrust } from "../hooks/useAirlineTrust";
 function ResultsPage(){
     const location = useLocation();
     const navigate = useNavigate();
@@ -142,8 +143,10 @@ function ResultsPage(){
         return () => { cancelled = true; };
     }, [searchedRoute, searchedDate]);
 
-    // Hook before the early returns; follows the committed search like the badges.
-    const realPrices = useRealPrices(searchParams.get("origin"), searchParams.get("destination"), searchedDate);
+    // Hooks before the early returns. Real prices follow the committed search like the badges;
+    // the trust data is the same for every search.
+    const trust = useAirlineTrust();
+    const realPrices = { ...useRealPrices(searchParams.get("origin"), searchParams.get("destination"), searchedDate), trust };
 
     if (loading) return (
         <div>
@@ -190,14 +193,14 @@ function ResultsPage(){
                 表示している価格は、Duffel APIのテスト環境のデータです。実際の販売価格ではありません。ご予約の前に、必ず航空会社の公式サイトで価格をご確認ください。
             </TestDataNotice>
             {snapshot && <SnapshotNotice capturedAt={snapshot.capturedAt} />}
-            <RealPricesPanel state={realPrices.state} search={realPrices.search} />
+            <RealPricesPanel state={realPrices.state} search={realPrices.search} trust={trust} />
             <p className="results-page__section-label">コードシェア便の価格差</p>
             <PriceGapExplainer />
             <div className="results-page__list">
                 {sortedGroups.map((group) => (
                     group.length > 1
-                        ? <CodeShareCard key={group[0]["Offer ID"]} offers={group} getVerifiedCheck={getVerifiedCheck} />
-                        : <FlightCard key={group[0]["Offer ID"]} offer={group[0]} getVerifiedCheck={getVerifiedCheck} />
+                        ? <CodeShareCard key={group[0]["Offer ID"]} offers={group} getVerifiedCheck={getVerifiedCheck} trust={trust} />
+                        : <FlightCard key={group[0]["Offer ID"]} offer={group[0]} getVerifiedCheck={getVerifiedCheck} trust={trust} />
                 ))}
             </div>
         </div>

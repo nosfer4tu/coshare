@@ -1,12 +1,14 @@
 import { formatYen, isPanelVisible, skyscannerUrl } from '../../utils/realPrices';
 import GapBar from '../common/GapBar';
+import AirlineTrustBlock from '../common/AirlineTrustBlock';
+import { pairOperatingCode } from '../../utils/airlineTrust';
 import './RealPricesPanel.css';
 
 function times(entry) {
     return `${entry.dep}–${entry.arr}${entry.arr_next_day ? '(翌日)' : ''}`;
 }
 
-function SummaryLine({ label, entry }) {
+function SummaryLine({ label, entry, trust }) {
     if (!entry) return null;
     return (
         <li className="real-prices__line">
@@ -18,6 +20,11 @@ function SummaryLine({ label, entry }) {
             </span>
             <span className="mono real-prices__price">{formatYen(entry.price_jpy)}</span>
             <span className="real-prices__seller">{entry.seller}</span>
+            {trust && (
+                <div className="real-prices__line-trust">
+                    <AirlineTrustBlock operatingCode={entry.operating_code} trust={trust} />
+                </div>
+            )}
         </li>
     );
 }
@@ -77,8 +84,9 @@ function EntriesTable({ entries }) {
 }
 
 // Reference prices checked by hand. Rendered apart from the offer cards and never mixed into them.
-// `state` comes from useRealPrices; `search` is the normalised { origin, destination, departureDate }.
-function RealPricesPanel({ state, search }) {
+// `state` comes from useRealPrices; `search` is the normalised { origin, destination, departureDate };
+// `trust` is the airline trust document (useAirlineTrust), optional.
+function RealPricesPanel({ state, search, trust }) {
     if (!isPanelVisible(state, search)) return null;
 
     if (state.status !== 'found') {
@@ -100,6 +108,14 @@ function RealPricesPanel({ state, search }) {
     const { data } = state;
     const summary = data.summary ?? {};
     const pairs = Array.isArray(summary.codeshare_pairs) ? summary.codeshare_pairs : [];
+    // One trust block per operating flight or pair: a cheapest line whose flight is already
+    // covered by a pair's block (or by the line above it) gets none of its own.
+    const covered = new Set(
+        pairs
+            .filter((pair) => pairOperatingCode(pair, data.entries))
+            .flatMap((pair) => [pair.cheaper.flight_number, pair.pricier.flight_number]),
+    );
+    const lineTrust = (entry) => (entry && !covered.has(entry.flight_number) ? trust : null);
     return (
         <section className="real-prices" aria-labelledby="real-prices-title">
             <h2 id="real-prices-title" className="real-prices__title">実測価格との比較</h2>
@@ -110,8 +126,12 @@ function RealPricesPanel({ state, search }) {
 
             {(summary.cheapest_lcc || summary.cheapest_full_service) && (
                 <ul className="real-prices__lines">
-                    <SummaryLine label="最安LCC" entry={summary.cheapest_lcc} />
-                    <SummaryLine label="最安フルサービス" entry={summary.cheapest_full_service} />
+                    <SummaryLine label="最安LCC" entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
+                    <SummaryLine
+                        label="最安フルサービス"
+                        entry={summary.cheapest_full_service}
+                        trust={lineTrust(summary.cheapest_full_service)}
+                    />
                 </ul>
             )}
 
@@ -134,6 +154,10 @@ function RealPricesPanel({ state, search }) {
                                     cheaperPrice={pair.cheaper.price_jpy}
                                     pricierLabel={pair.pricier.flight_number ?? pair.pricier.airline}
                                     pricierPrice={pair.pricier.price_jpy}
+                                />
+                                <AirlineTrustBlock
+                                    operatingCode={pairOperatingCode(pair, data.entries)}
+                                    trust={trust}
                                 />
                             </li>
                         ))}

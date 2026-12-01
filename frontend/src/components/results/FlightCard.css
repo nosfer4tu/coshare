@@ -13,6 +13,10 @@
     gap: 16px;
 }
 
+.flight-card__trust:not(:empty) {
+    margin-top: 12px;
+}
+
 .flight-card__airline {
     font-family: var(--font-display);
     font-weight: 500;

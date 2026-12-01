@@ -1,0 +1,97 @@
+import { buildTrustView, findTrustEntry } from '../../utils/airlineTrust';
+import './AirlineTrustBlock.css';
+
+const DOTS = [1, 2, 3, 4, 5, 6, 7];
+
+// Seven dots, one neutral colour: filled, half filled (a half score) or empty. With a label
+// they are read as one image; without one they are decoration next to the text.
+function Dots({ value, label }) {
+    const fill = (position) => {
+        if (value >= position) return 'full';
+        return value >= position - 0.5 ? 'half' : 'empty';
+    };
+    const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
+    return (
+        <span className="trust-dots" {...a11y}>
+            {DOTS.map((position) => (
+                <span key={position} className={`trust-dots__dot trust-dots__dot--${fill(position)}`} />
+            ))}
+        </span>
+    );
+}
+
+function CheckLine({ icon, text }) {
+    return (
+        <li className="trust-block__check">
+            <span className="trust-block__icon" aria-hidden="true">{icon}</span>
+            <span>{text}</span>
+        </li>
+    );
+}
+
+function ScoreLine({ label, score, secondary = false }) {
+    return (
+        <p className={`trust-block__score${secondary ? ' trust-block__score--secondary' : ''}`}>
+            <span className="trust-block__score-label">{label}</span>
+            <Dots value={score.value} />
+            <span className="mono">{score.text}</span>
+        </p>
+    );
+}
+
+// Facts about the airline that flies the plane. `trust` is the fetched document; `sameFlight`
+// adds the line saying that the fares above share one aircraft. Renders nothing for an unknown
+// airline or one with nothing to show.
+function AirlineTrustBlock({ operatingCode, airlineName, trust, today, sameFlight = false }) {
+    const entry = findTrustEntry(trust, operatingCode);
+    const view = buildTrustView(entry, today);
+    if (!view) return null;
+
+    const name = airlineName || entry.name_en || operatingCode;
+    const hasChecks = Boolean(view.iosa || view.alliance);
+    const hasScores = Boolean(view.safety || view.product);
+    const checkedOn = trust.checked_on ? `(${trust.checked_on}確認)` : '';
+
+    return (
+        <div className="trust-block">
+            {sameFlight && <p className="trust-block__same">{`どちらも同じ飛行機です(運航: ${name})`}</p>}
+            <details className="trust-block__details">
+                <summary className="trust-block__summary">
+                    <span className="trust-block__name">{name}</span>
+                    {view.safety && (
+                        <span className="trust-block__summary-score">
+                            <span aria-hidden="true">安全評価</span>
+                            <Dots value={view.safety.value} label={`安全評価 ${view.safety.text}`} />
+                        </span>
+                    )}
+                </summary>
+                <div className="trust-block__body">
+                    {hasChecks && (
+                        <ul className="trust-block__checks">
+                            {view.iosa && (
+                                <CheckLine icon={view.iosa.kind === 'expired' ? 'ⓘ' : '✓'} text={view.iosa.text} />
+                            )}
+                            {view.alliance && <CheckLine icon="✓" text={view.alliance} />}
+                        </ul>
+                    )}
+                    {hasChecks && hasScores && <hr className="trust-block__divider" />}
+                    {view.safety && <ScoreLine label="安全評価" score={view.safety} />}
+                    {view.product && <ScoreLine label="サービス評価" score={view.product} secondary />}
+                    <p className="trust-block__source">{`出典: ${view.sources.join('、')}${checkedOn}`}</p>
+                    {view.ratingsUrl && (
+                        <a
+                            className="trust-block__link"
+                            href={view.ratingsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            AirlineRatings.comで見る
+                        </a>
+                    )}
+                </div>
+            </details>
+        </div>
+    );
+}
+
+export default AirlineTrustBlock;

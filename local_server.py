@@ -98,6 +98,13 @@ def real_prices():
     )
     return Response(json.dumps(body, ensure_ascii=False), status=status, mimetype='application/json')
 
+@app.route('/api/airline-trust')
+def airline_trust_document():
+    from airline_trust import load_airline_trust
+
+    # The whole document (it is small); {} when the data file is missing or invalid.
+    return Response(json.dumps(load_airline_trust(), ensure_ascii=False), status=200, mimetype='application/json')
+
 @app.route('/api/places/suggestions')
 def places_suggestions():
     import requests as req
