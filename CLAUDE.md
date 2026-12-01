@@ -158,8 +158,12 @@ Small, reviewable diffs. Show the diff before explaining it.
 ## Real prices dataset (hand-curated)
 - Data: `api/_lib/real_prices.json`; loader/validator/lookup: `api/_lib/real_prices.py`
   (`lookup_response`, shared by `local_server.py` and `api/real-prices/index.py`); tests:
-  `tests/test_real_prices.py`. Shown on ResultsPage as 「実測価格との比較」, nonstop flights only,
-  apart from the Duffel cards. One record per (origin, destination, flight_date).
+  `tests/test_real_prices.py`, `tests/test_real_price_pair_fields.py`,
+  `tests/test_real_price_site_check.py`. Shown on ResultsPage as 「実測価格との比較」, nonstop flights
+  only, apart from the Duffel cards. One record per (origin, destination, flight_date).
+- `real_prices.json` is re-read on every request, so JSON edits need no restart.
+  `airline_trust.json` is cached per process: restart Flask after editing it or the Python (the
+  debug reloader normally covers Python edits; see Run / Dev).
 - The owner verifies and maintains the data. A scraper run (`scripts/fetch_real_prices.py`, not
   committed) only produces a candidate; hand-verified overrides are applied before merging, and
   the record's `source` says so (「…・一部手動確認」).
@@ -168,6 +172,28 @@ Small, reviewable diffs. Show the diff before explaining it.
   and say why in the entry's `note`. Tested in `Feb2027RecordsTest`.
 - `same_flight_as` goes on the pricier flight. Set `operating_code` and `same_flight_as` only for
   codeshares whose operating carrier is confirmed; otherwise keep the flights as plain entries.
+- **One price basis per pair, never mixed:** `official` only when BOTH fares have
+  `airline_site_price_jpy`, else `seller` (`price_jpy`). Only `pairPricing` in
+  `frontend/src/utils/pairSummary.js` computes the basis and gap the pair view shows (headline, fare
+  boxes, GapBar). The backend's `gap_jpy` is the seller-price gap; it orders the pairs and is not
+  shown.
+- Optional per entry: `airline_site_checked_on` (`YYYY-MM-DD`) and `airline_site_source` (short
+  text, e.g. 「EVA Air公式サイト(手動確認)」), describing `airline_site_price_jpy`. When present,
+  the date must be a real ISO date and the source a non-empty string, or the whole file fails to
+  load (500). Pair sides carry them only when the entry has them. The date is shown beside the
+  official price; the source is stored (and returned by the API) but not shown.
+- Official prices entered before 2026-12-01 have no recorded date or source (any entry without the
+  two fields). Do not invent them.
+- **Pre-assessment freeze** (owner), in this order:
+  1. Re-run the scraper.
+  2. The same day, hand-check every official price with the same settings: one adult, one-way,
+     taxes included, cheapest economy fare, 2027-02-22.
+  3. Set `airline_site_checked_on` and `airline_site_source` on each.
+  4. Run the backend tests after editing the JSON. Some tests pin current values (prices, gaps,
+     `captured_on`, which entries have the new fields, and `DATA_TODAY` in `test_real_prices.py`,
+     which rejects a later `captured_on`), so expect to update them. So do the stored-data tests in
+     `pairPriceBasis.test.mjs` and `pairSiteCheck.test.mjs` (frontend).
+  5. Then stop touching the data.
 
 ## Demo mode (saved test data)
 So the demo does not depend on what Duffel returns that day, two searches can be served from saved
