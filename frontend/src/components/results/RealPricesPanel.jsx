@@ -146,7 +146,6 @@ function RealPricesPanel({ state, search, trust }) {
                                 >
                                     <PairSummary
                                         {...view}
-                                        gap={pair.gap_jpy}
                                         operatingCode={operatingCode}
                                         trust={trust}
                                         checkedOn={data.captured_on}

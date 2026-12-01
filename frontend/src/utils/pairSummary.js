@@ -119,9 +119,57 @@ export function duffelFare(offer) {
     };
 }
 
-// One real-price pair ({ cheaper, pricier }) with the facts its sides do not carry, looked up in
-// `entries` by flight number: { flight, fares, operatorName }. `operatingCode` is the pair's
-// operating carrier (pairOperatingCode); the operator is never taken from a marketing guess.
+// True when the seller is plainly the airline itself: exactly its name, alone or followed by
+// 公式サイト. Anything looser (a travel arm, an abbreviation) counts as another seller.
+export function isAirlineOwnSite(seller, airline) {
+    const normalise = (value) => String(value ?? '').trim().toLowerCase();
+    const name = normalise(airline);
+    const shop = normalise(seller);
+    return name !== '' && (shop === name || shop === `${name}公式サイト`);
+}
+
+// The one price basis of a real-price pair; the headline, fare boxes and GapBar all read it from
+// here. 'official' when both sides have a stored official-site price, else 'seller'; never mixed.
+// Returns { basis, fares, gap, showSellerNote }, fares being [cheaper, pricier] on that basis.
+//   priceSource: the line under the price.
+//   sellerPrice: official basis only, the seller's price where it differs.
+//   sitePrice: seller basis only, the stored official-site price where it differs.
+//   showSellerNote: true unless both shown prices are official-site prices.
+export function pairPricing(sides) {
+    const basis = sides.every((side) => side.airline_site_price_jpy != null) ? 'official' : 'seller';
+    const priced = sides.map((side) => {
+        const site = side.airline_site_price_jpy ?? null;
+        const price = basis === 'official' ? site : side.price_jpy;
+        const isOfficial = basis === 'official' || isAirlineOwnSite(side.seller, side.airline);
+        const differs = (other) => (other !== null && other !== price ? other : null);
+        return {
+            isOfficial,
+            fare: {
+                airline: side.airline,
+                flightNumber: side.flight_number ?? null,
+                officialUrl: side.officialUrl ?? null,
+                price,
+                priceSource: isOfficial ? '公式サイトの価格' : `${side.seller}での価格`,
+                seller: side.seller,
+                sellerPrice: basis === 'official' ? differs(side.price_jpy) : null,
+                sitePrice: basis === 'seller' ? differs(site) : null,
+            },
+        };
+    });
+    // Stable: equal prices keep the order they came in.
+    const fares = priced.map(({ fare }) => fare).sort((a, b) => a.price - b.price);
+    return {
+        basis,
+        fares,
+        gap: fares[1].price - fares[0].price,
+        showSellerNote: !priced.every(({ isOfficial }) => isOfficial),
+    };
+}
+
+// One real-price pair ({ cheaper, pricier }, ranked by seller price) with the facts its sides do
+// not carry, looked up in `entries` by flight number: pairPricing's result plus
+// { flight, operatorName }. `operatingCode` is the pair's operating carrier (pairOperatingCode);
+// the operator is never taken from a marketing guess.
 export function realPairView({ pair, entries, search, date, operatingCode, trust }) {
     const sides = [pair.cheaper, pair.pricier];
     const records = sides.map((side) => (
@@ -146,14 +194,10 @@ export function realPairView({ pair, entries, search, date, operatingCode, trust
             arrivalDate: known?.arr_next_day ? nextDay(departureDate) : departureDate,
             stops: records.every((record) => record?.stops === 0) ? '直行' : null,
         },
-        fares: sides.map((side, index) => ({
-            airline: side.airline,
-            flightNumber: side.flight_number ?? null,
-            price: side.price_jpy,
-            seller: side.seller,
+        ...pairPricing(sides.map((side, index) => ({
+            ...side,
             officialUrl: officialSiteUrl(records[index]?.marketing_code),
-            sitePrice: side.airline_site_price_jpy ?? null,
-        })),
+        }))),
         operatorName: sides[operatorSide]?.airline
             ?? (operatingCode ? findTrustEntry(trust, operatingCode)?.name_en ?? null : null),
     };

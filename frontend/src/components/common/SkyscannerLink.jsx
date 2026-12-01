@@ -11,7 +11,7 @@ function SkyscannerLink({ href }) {
             rel="noopener noreferrer"
             title="同じ路線・日付の検索結果を開きます(この便だけの検索ではありません)"
         >
-            Skyscannerで安い売り場を探す ↗
+            Skyscannerで販売サイトを比べる ↗
         </a>
     );
 }

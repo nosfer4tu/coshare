@@ -123,8 +123,13 @@ test('fare boxes: cheaper first, each with name, number and price; the 安い ta
 });
 
 test('fare boxes: the seller is shown only for real prices', () => {
-    assert.deepEqual(texts(ciJlPanel(), 'pair-summary__seller'), ['Kiwi.comで販売', 'TeaFlightで販売']);
-    assert.doesNotMatch(renderCard({ offers: [ci, jl] }), /で販売<\/p>|pair-summary__seller/);
+    const real = ciJlPanel();
+    assert.deepEqual(texts(real, 'pair-summary__seller'), ['Kiwi.comでの価格', 'TeaFlightでの価格']);
+    const sellerLine = /での価格|公式サイトの価格|で販売<\/p>|pair-summary__seller/;
+    assert.match(real, sellerLine); // the pattern does find a seller line where there is one
+    const duffel = renderCard({ offers: [ci, jl] });
+    assert.equal(boxes(duffel).length, 2);
+    assert.doesNotMatch(duffel, sellerLine);
 });
 
 test('no 安い方 or 高い方 in the pair card or the panel', () => {
@@ -178,7 +183,8 @@ test('Skyscanner: the card has its own link for the route and date, with the cav
     const html = level1(renderCard({ offers: [ci, jl] }));
     assert.equal(count(html, /skyscanner\.jp/g), 1);
     assert.match(html, /href="https:\/\/www\.skyscanner\.jp\/transport\/flights\/kix\/tpe\/270222\/\?adultsv2=1&amp;cabinclass=economy"/);
-    assert.match(html, /title="同じ路線・日付の検索結果を開きます\(この便だけの検索ではありません\)"[^>]*>Skyscannerで安い売り場を探す ↗</);
+    assert.match(html, /title="同じ路線・日付の検索結果を開きます\(この便だけの検索ではありません\)"[^>]*>Skyscannerで販売サイトを比べる ↗</);
+    assert.doesNotMatch(html, /安い売り場を探す/);
 });
 
 test('Skyscanner: a card whose offers lack airports has no link', () => {
@@ -192,9 +198,14 @@ test('Skyscanner: the panel has one link below all pairs and none inside a pair'
         gap_jpy: 156119,
     };
     const html = renderPanel(panel([ciJlPair(), second], ciJlEntries));
-    assert.equal(count(html, /Skyscannerで安い売り場を探す ↗/g), 1);
+    assert.equal(count(html, />Skyscannerで販売サイトを比べる ↗<\/a>/g), 1);
+    assert.equal(count(html, /販売サイトを比べる/g), 1);
     assert.equal(count(html, /skyscanner\.jp/g), 1);
-    assert.ok(html.indexOf('Skyscannerで安い売り場を探す') > html.lastIndexOf('pair-summary__more'));
+    // Everything from the pair list up to the panel's own link slot is the pairs.
+    const pairs = html.slice(html.indexOf('real-prices__pair-list'), html.indexOf('class="real-prices__search"'));
+    assert.equal(count(pairs, /class="real-prices__pair"/g), 2);
+    assert.doesNotMatch(pairs, /skyscanner\.jp|販売サイトを比べる/);
+    assert.doesNotMatch(html, /安い売り場を探す/);
 });
 
 const MEMO = '公式サイトで探すときの情報: 2月22日 ・ KIX→TPE ・ 12:45発 ・ CI157 / JL5103';

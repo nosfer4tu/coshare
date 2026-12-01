@@ -18,7 +18,7 @@ function FareBox({ fare, isCheaper }) {
             <p className={`mono pair-summary__price${isCheaper ? ' pair-summary__price--cheaper' : ''}`}>
                 {formatYen(fare.price)}
             </p>
-            {fare.seller && <p className="pair-summary__seller">{`${fare.seller}で販売`}</p>}
+            {fare.priceSource && <p className="pair-summary__seller">{fare.priceSource}</p>}
             {fare.badge}
             <div className="pair-summary__action">
                 {fare.officialUrl ? (
@@ -34,8 +34,13 @@ function FareBox({ fare, isCheaper }) {
                     <p className="pair-summary__no-site">公式サイトで検索してください</p>
                 )}
                 {fare.sitePrice != null && (
-                    <p className="pair-summary__site-price">
+                    <p className="pair-summary__other-price">
                         公式サイトの価格: <span className="mono">{formatYen(fare.sitePrice)}</span>
+                    </p>
+                )}
+                {fare.sellerPrice != null && (
+                    <p className="pair-summary__other-price">
+                        Skyscanner上の最安: <span className="mono">{formatYen(fare.sellerPrice)}</span>({fare.seller})
                     </p>
                 )}
             </div>
@@ -63,13 +68,15 @@ function SearchMemo({ memo }) {
 // (closed under くわしく見る). Used by both the Duffel pair card and the real-price panel.
 //   flight / fares: the shapes built in utils/pairSummary.js; fares are [cheaper, pricier].
 //   gap: pricier minus cheaper; 0 is a tie.
+//   showSellerNote: say that the shown prices are sellers' prices (real prices only).
 //   operatorName: the operating carrier, or null when unknown.
 //   operatingCode / trustName / trust: passed on to the airline trust block.
 //   searchHref: a Skyscanner link inside this summary (optional).
 //   checkedOn: the date hand-collected prices were checked (optional).
 //   children: further level-2 content.
 function PairSummary({
-    flight, fares, gap, operatorName, operatingCode, trustName, trust, searchHref, checkedOn, comparisonNote, children,
+    flight, fares, gap, showSellerNote, operatorName, operatingCode, trustName, trust, searchHref, checkedOn,
+    comparisonNote, children,
 }) {
     const [cheaper, pricier] = fares;
     const hasGap = gap > 0;
@@ -93,6 +100,11 @@ function PairSummary({
                 <FareBox fare={cheaper} isCheaper={hasGap} />
                 <FareBox fare={pricier} isCheaper={false} />
             </ul>
+            {showSellerNote && (
+                <p className="pair-summary__price-note">
+                    表示価格はSkyscannerで見つかった販売サイトの価格です。公式サイトでは価格が異なる場合があります。
+                </p>
+            )}
 
             {searchHref && (
                 <div className="pair-summary__search">
