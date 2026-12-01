@@ -17,6 +17,7 @@ const airlineBookingUrls = {
     AA: 'https://www.aa.com',                           // American Airlines
     MU: 'https://jp.ceair.com',                         // China Eastern
     '7C': 'https://www.jejuair.net/jp/index.do',        // Jeju Air
+    AI: 'https://www.airindia.com/',                    // Air India (added 2026-12, global site)
 };
 
 export default airlineBookingUrls;

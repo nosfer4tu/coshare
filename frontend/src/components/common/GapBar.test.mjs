@@ -117,7 +117,7 @@ test('codeshare card with a gap: the bar uses each seller\'s cheapest fare, like
     ] });
     assert.equal(count(html, /role="img"/g), 1);
     assert.match(html, /aria-label="CI157 (￥|¥)39,509、JL5103 (￥|¥)101,590、差額 (￥|¥)62,081"/);
-    assert.match(html, /(￥|¥)62,081 お得/); // the existing gap text stays
+    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)62,081<\/span> 安い</); // the headline says the gap
 });
 
 test('codeshare card with tied prices: no bar', () => {

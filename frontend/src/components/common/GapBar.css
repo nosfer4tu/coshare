@@ -6,7 +6,7 @@
 /* One grid for both rows, so the two tracks always have the same width (one shared scale). */
 .gap-bar__grid {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
     align-items: center;
     gap: 6px 8px;
 }
@@ -57,6 +57,12 @@
     white-space: nowrap;
 }
 
+/* Its own grid line, in the track column: under the bar, never beside a price. */
+.gap-bar__aside {
+    grid-column: 2;
+    justify-self: end;
+}
+
 /* Narrow: name and price on one line, the bar on the next at full width. */
 @container (max-width: 480px) {
     .gap-bar__grid {
@@ -80,13 +86,5 @@
     .gap-bar__track,
     .gap-bar__aside {
         grid-column: 1 / -1;
-    }
-
-    .gap-bar__aside {
-        justify-self: end;
-    }
-
-    .gap-bar__aside:empty {
-        display: none;
     }
 }

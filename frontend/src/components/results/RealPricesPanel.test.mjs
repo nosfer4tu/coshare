@@ -81,7 +81,7 @@ test('found: codeshare pair shows both prices, both sellers and the gap', () => 
     assert.match(html, /NH5811/);
     assert.match(html, /HIS/);
     assert.match(html, /Expedia/);
-    assert.match(html, /差額 <span[^>]*>(￥|¥)154,899<\/span>/);
+    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)154,899<\/span> 安い</);
 });
 
 test('found: all entries in an expandable table, LCC badge only on LCC rows', () => {
@@ -95,10 +95,14 @@ test('found: all entries in an expandable table, LCC badge only on LCC rows', ()
     assert.match(html, /販売元は1社のみ/);
 });
 
-test('found: does not show the not-found line or a Skyscanner link', () => {
+test('found: exactly one Skyscanner link for the route and date, and no not-found line', () => {
     const html = render({ state: found, search });
     assert.doesNotMatch(html, /実測データはまだありません/);
-    assert.doesNotMatch(html, /skyscanner/);
+    assert.equal((html.match(/skyscanner\.jp/g) ?? []).length, 1);
+    assert.match(
+        html,
+        /href="https:\/\/www\.skyscanner\.jp\/transport\/flights\/kix\/tpe\/261203\/\?adultsv2=1&amp;cabinclass=economy"/,
+    );
 });
 
 test('found: tolerates a missing summary without throwing', () => {
@@ -186,7 +190,7 @@ test('found without LCC entries: summary lines render when both cheapest entries
 test('NRT-BOM: exactly one pair with the gap, plus the official-price note and site column', () => {
     const html = render({ state: nrtBom, search: nrtSearch });
     assert.equal((html.match(/class="real-prices__pair"/g) ?? []).length, 1);
-    assert.match(html, /差額 <span[^>]*>(￥|¥)83,100<\/span>/);
+    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)83,100<\/span> 安い</);
     assert.match(html, /全2件の価格を見る/);
     assert.match(html, /公式サイト/);
     assert.match(html, /外れ値のため公式価格を掲載/);
@@ -229,14 +233,14 @@ test('three pairs on one route: all render, in the order given, each with its ow
     const order = [at('NH5811'), at('JL5103'), at('JL5105')];
     assert.ok(order.every((i) => i > -1), 'every pricier flight is rendered');
     assert.deepEqual(order, [...order].sort((a, b) => a - b));
-    assert.equal((html.match(/差額 <span[^>]*>(￥|¥)62,081<\/span>/g) ?? []).length, 2);
-    assert.match(html, /差額 <span[^>]*>(￥|¥)156,119<\/span>/);
+    assert.equal((html.match(/class="pair-summary__headline"><span class="mono">(￥|¥)62,081<\/span> 安い</g) ?? []).length, 2);
+    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)156,119<\/span> 安い</);
 });
 
 test('three pairs on one route: no duplicate React keys (each pair has distinct flight numbers)', () => {
     const keys = threePairs.data.summary.codeshare_pairs.map((p) => `${p.cheaper.flight_number}-${p.pricier.flight_number}`);
     assert.equal(new Set(keys).size, 3);
     const html = render({ state: threePairs, search: kixFeb });
-    assert.match(html, /JL5103 Japan Airlines/);
+    assert.match(html, /Japan Airlines JL5103/);
     assert.match(html, /TeaFlight/);
 });

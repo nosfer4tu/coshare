@@ -3,7 +3,7 @@ import { formatYen } from '../../utils/realPrices';
 import './GapBar.css';
 
 // From this share of the bar up, the gap segment is wide enough to hold its label (see the narrow
-// layout in GapBar.css, which gives the bar the full width). Below it the label follows the bar.
+// layout in GapBar.css, which gives the bar the full width). Below it the label goes under the bar.
 const INSIDE_LABEL_MIN_PCT = 40;
 
 // The two fares of one flight as bars on one scale, the difference marked on the pricier one.
@@ -23,7 +23,6 @@ function GapBar({ cheaperLabel, cheaperPrice, pricierLabel, pricierPrice }) {
                 <div className="gap-bar__row">
                     <span className="gap-bar__label">{cheaperLabel}</span>
                     <span className="gap-bar__track">{base}</span>
-                    <span className="gap-bar__aside" />
                     <span className="mono gap-bar__price">{formatYen(cheaperPrice)}</span>
                 </div>
                 <div className="gap-bar__row">
@@ -36,12 +35,13 @@ function GapBar({ cheaperLabel, cheaperPrice, pricierLabel, pricierPrice }) {
                             )}
                         </span>
                     </span>
-                    <span className="gap-bar__aside">
-                        {!labelInside && (
-                            <span className="mono gap-bar__gap-label gap-bar__gap-label--after">{gapText}</span>
-                        )}
-                    </span>
                     <span className="mono gap-bar__price">{formatYen(pricierPrice)}</span>
+                    {/* A label too wide for the segment takes its own line under the bar. */}
+                    {!labelInside && (
+                        <span className="gap-bar__aside">
+                            <span className="mono gap-bar__gap-label gap-bar__gap-label--after">{gapText}</span>
+                        </span>
+                    )}
                 </div>
             </div>
         </div>

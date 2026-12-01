@@ -18,10 +18,15 @@ export function computeGapBars(cheaperPrice, pricierPrice) {
 }
 
 // "BR177" for a Duffel offer: the display carrier's code and flight number (both from the first
-// segment), without Duffel's leading zeros. Older cache rows lack the number: the airline name.
-export function offerFareLabel(offer) {
+// segment), without Duffel's leading zeros. Null on older cache rows, which lack the number.
+export function offerFlightNumber(offer) {
     const code = offer["Owner Airline IATA"];
     const number = offer["Marketing Flight Number"];
-    if (!code || !number) return offer["Owner Airline"];
+    if (!code || !number) return null;
     return `${code}${String(number).replace(/^0+(?=\d)/, '')}`;
+}
+
+// The offer's flight number, or the airline name when there is none.
+export function offerFareLabel(offer) {
+    return offerFlightNumber(offer) ?? offer["Owner Airline"];
 }

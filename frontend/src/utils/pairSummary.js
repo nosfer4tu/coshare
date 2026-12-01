@@ -1,0 +1,168 @@
+// Pure helpers for PairSummary, the shared view of one flight sold as two fares. No React, no DOM.
+// They adapt both sources (Duffel offers and the hand-collected real prices) to one shape and
+// omit whatever is unknown.
+import airlineBookingUrls from '../constants/airlineBookingUrls.js';
+import airportNames from '../constants/airportNames.js';
+import { connectionLabel, displayDeparture } from './flightDetails.js';
+import { offerFlightNumber } from './gapBars.js';
+import { findTrustEntry } from './airlineTrust.js';
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+// Duffel times are local airport times such as "2027-02-22T12:45:00".
+const LOCAL_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A YYYY-MM-DD string as a Date built from its own parts, so no time zone can shift the day.
+// Null for anything else, including dates that do not exist.
+function localDate(isoDate) {
+    const match = ISO_DATE.exec(isoDate ?? '');
+    if (!match) return null;
+    const [year, month, day] = match.slice(1).map(Number);
+    const date = new Date(year, month - 1, day);
+    return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
+// "2月22日"
+export function formatMonthDay(isoDate) {
+    const date = localDate(isoDate);
+    return date ? `${date.getMonth() + 1}月${date.getDate()}日` : null;
+}
+
+// "2月22日(月)"
+export function formatDateWithWeekday(isoDate) {
+    const date = localDate(isoDate);
+    if (!date) return null;
+    const weekday = new Intl.DateTimeFormat('ja-JP', { weekday: 'short' }).format(date);
+    return `${formatMonthDay(isoDate)}(${weekday})`;
+}
+
+function airportLabel(code) {
+    return Object.hasOwn(airportNames, code) ? `${airportNames[code]}(${code})` : code;
+}
+
+function arrivalMarker({ date, arrivalDate }) {
+    const from = localDate(date);
+    const to = localDate(arrivalDate);
+    if (!from || !to) return '';
+    const days = Math.round((to - from) / DAY_MS);
+    if (days === 0) return '';
+    return days === 1 ? '(翌日)' : `(${formatMonthDay(arrivalDate)})`;
+}
+
+// "2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行"
+export function contextLine(flight) {
+    const { origin, destination, departure, arrival, stops } = flight;
+    const route = origin && destination ? `${airportLabel(origin)} → ${airportLabel(destination)}` : null;
+    let times = null;
+    if (departure && arrival) times = `${departure} → ${arrival}${arrivalMarker(flight)}`;
+    else if (departure) times = `${departure}発`;
+    else if (arrival) times = `${arrival}着${arrivalMarker(flight)}`;
+    return [formatDateWithWeekday(flight.date), route, times, stops].filter(Boolean).join(' ・ ') || null;
+}
+
+// What to type into an official site: { text } to show and { copyText } for the clipboard.
+// Airports stay as codes. Null when nothing is known.
+export function searchMemo({ date, origin, destination, departure }, flightNumbers) {
+    const route = origin && destination ? `${origin}→${destination}` : null;
+    const numbers = flightNumbers.filter(Boolean).join(' / ') || null;
+    const monthDay = formatMonthDay(date);
+    const shown = [monthDay, route, departure ? `${departure}発` : null, numbers].filter(Boolean);
+    if (shown.length === 0) return null;
+    return {
+        text: `公式サイトで探すときの情報: ${shown.join(' ・ ')}`,
+        copyText: [monthDay ? date : null, route, departure, numbers].filter(Boolean).join(' '),
+    };
+}
+
+export function clipboardAvailable(nav = globalThis.navigator) {
+    return typeof nav?.clipboard?.writeText === 'function';
+}
+
+// True when the text reached the clipboard. Never throws.
+export async function copyToClipboard(text, nav = globalThis.navigator) {
+    try {
+        await nav.clipboard.writeText(text);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+// The airline's official site from the hand-verified map, or null.
+export function officialSiteUrl(code) {
+    return code && Object.hasOwn(airlineBookingUrls, code) ? airlineBookingUrls[code] : null;
+}
+
+// The shared flight facts of a Duffel pair, read from one of its offers.
+export function duffelFlight(offer) {
+    const departs = LOCAL_DATE_TIME.exec(displayDeparture(offer) ?? '');
+    const arrives = LOCAL_DATE_TIME.exec(offer["Arrival Time"] ?? '');
+    return {
+        date: departs?.[1] ?? null,
+        origin: offer["Departure Airport"] ?? null,
+        destination: offer["Arrival Airport"] ?? null,
+        departure: departs?.[2] ?? null,
+        arrival: arrives?.[2] ?? null,
+        arrivalDate: arrives?.[1] ?? null,
+        // Rows without 'Segment Count' may be connections, so they are not called nonstop.
+        stops: connectionLabel(offer) ?? (offer["Segment Count"] === 1 ? '直行' : null),
+    };
+}
+
+// One Duffel offer as a fare box.
+export function duffelFare(offer) {
+    return {
+        airline: offer["Owner Airline"],
+        flightNumber: offerFlightNumber(offer),
+        price: offer["Total Amount"],
+        officialUrl: officialSiteUrl(offer["Owner Airline IATA"]),
+    };
+}
+
+// One real-price pair ({ cheaper, pricier }) with the facts its sides do not carry, looked up in
+// `entries` by flight number: { flight, fares, operatorName }. `operatingCode` is the pair's
+// operating carrier (pairOperatingCode); the operator is never taken from a marketing guess.
+export function realPairView({ pair, entries, search, date, operatingCode, trust }) {
+    const sides = [pair.cheaper, pair.pricier];
+    const records = sides.map((side) => (
+        side.flight_number
+            ? (entries ?? []).find((entry) => entry.flight_number === side.flight_number)
+            : undefined
+    ));
+    const [first, second] = records;
+    const known = first ?? second;
+    const departureDate = date ?? search?.departureDate ?? null;
+    const operatorSide = operatingCode
+        ? records.findIndex((record) => record?.marketing_code === operatingCode)
+        : -1;
+    return {
+        flight: {
+            date: departureDate,
+            origin: search?.origin ?? null,
+            destination: search?.destination ?? null,
+            departure: known?.dep ?? null,
+            arrival: known?.arr ?? null,
+            // The data records only whether the arrival is on the next day.
+            arrivalDate: known?.arr_next_day ? nextDay(departureDate) : departureDate,
+            stops: records.every((record) => record?.stops === 0) ? '直行' : null,
+        },
+        fares: sides.map((side, index) => ({
+            airline: side.airline,
+            flightNumber: side.flight_number ?? null,
+            price: side.price_jpy,
+            seller: side.seller,
+            officialUrl: officialSiteUrl(records[index]?.marketing_code),
+            sitePrice: side.airline_site_price_jpy ?? null,
+        })),
+        operatorName: sides[operatorSide]?.airline
+            ?? (operatingCode ? findTrustEntry(trust, operatingCode)?.name_en ?? null : null),
+    };
+}
+
+function nextDay(isoDate) {
+    const date = localDate(isoDate);
+    if (!date) return null;
+    date.setDate(date.getDate() + 1);
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

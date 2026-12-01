@@ -255,6 +255,7 @@ def _pair_side(entry):
         "flight_number": entry.get("flight_number"),
         "price_jpy": entry["price_jpy"],
         "seller": entry["seller"],
+        "airline_site_price_jpy": entry.get("airline_site_price_jpy"),
     }
 
 

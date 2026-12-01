@@ -48,14 +48,16 @@ const offer = (id, marketing, airline, price, overrides = {}) => ({
 const ci = offer('ci', 'CI', 'China Airlines', 39509);
 const jl = offer('jl', 'JL', 'Japan Airlines', 101590);
 
-test('same-flight group: one block for the operating carrier, under the header, with the same-aircraft line', () => {
+test('same-flight group: one block for the operating carrier, below the fare boxes, without the old same-aircraft line', () => {
     const html = renderCard({ offers: [ci, jl, offer('jl2', 'JL', 'Japan Airlines', 120000)], trust });
     assert.equal(blocks(html), 1);
     assert.deepEqual(names(html), ['China Airlines']);
-    assert.equal(count(html, /どちらも同じ飛行機です\(運航: China Airlines\)/g), 1);
+    assert.equal(count(html, /どちらも同じ飛行機です/g), 0);
+    assert.equal(count(html, /どちらもChina Airlinesの便です/g), 1);
+    const fares = html.indexOf('class="pair-summary__fares"');
     const block = html.indexOf('class="trust-block"');
-    assert.ok(html.indexOf('codeshare-card__header') < block);
-    assert.ok(block < html.indexOf('codeshare-card__comparison'));
+    assert.ok(fares > -1 && fares < block);
+    assert.ok(block < html.indexOf('class="pair-summary__more"'));
     // The operator's facts, never the other seller's (JL is oneworld, CI is SkyTeam).
     assert.match(html, /スカイチーム/);
     assert.doesNotMatch(html, /ワンワールド|japan-airlines/);

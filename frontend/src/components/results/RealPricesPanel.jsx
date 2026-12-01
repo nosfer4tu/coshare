@@ -1,7 +1,9 @@
 import { formatYen, isPanelVisible, skyscannerUrl } from '../../utils/realPrices';
-import GapBar from '../common/GapBar';
+import PairSummary from '../common/PairSummary';
+import SkyscannerLink from '../common/SkyscannerLink';
 import AirlineTrustBlock from '../common/AirlineTrustBlock';
 import { pairOperatingCode } from '../../utils/airlineTrust';
+import { realPairView } from '../../utils/pairSummary';
 import './RealPricesPanel.css';
 
 function times(entry) {
@@ -26,18 +28,6 @@ function SummaryLine({ label, entry, trust }) {
                 </div>
             )}
         </li>
-    );
-}
-
-function PairSide({ side }) {
-    return (
-        <span className="real-prices__pair-side">
-            <span className="real-prices__pair-name">
-                {side.flight_number ?? ''} {side.airline}
-            </span>
-            <span className="mono real-prices__price">{formatYen(side.price_jpy)}</span>
-            <span className="real-prices__seller">{side.seller}</span>
-        </span>
     );
 }
 
@@ -139,31 +129,39 @@ function RealPricesPanel({ state, search, trust }) {
                 <div className="real-prices__pairs">
                     <h3 className="real-prices__subtitle">同じ便の価格差</h3>
                     <ul className="real-prices__pair-list">
-                        {pairs.map((pair) => (
-                            <li
-                                key={`${pair.cheaper.flight_number}-${pair.pricier.flight_number}`}
-                                className="real-prices__pair"
-                            >
-                                <PairSide side={pair.cheaper} />
-                                <PairSide side={pair.pricier} />
-                                <span className="real-prices__gap">
-                                    差額 <span className="mono">{formatYen(pair.gap_jpy)}</span>
-                                </span>
-                                <GapBar
-                                    cheaperLabel={pair.cheaper.flight_number ?? pair.cheaper.airline}
-                                    cheaperPrice={pair.cheaper.price_jpy}
-                                    pricierLabel={pair.pricier.flight_number ?? pair.pricier.airline}
-                                    pricierPrice={pair.pricier.price_jpy}
-                                />
-                                <AirlineTrustBlock
-                                    operatingCode={pairOperatingCode(pair, data.entries)}
-                                    trust={trust}
-                                />
-                            </li>
-                        ))}
+                        {pairs.map((pair) => {
+                            const operatingCode = pairOperatingCode(pair, data.entries);
+                            const view = realPairView({
+                                pair,
+                                entries: data.entries,
+                                search,
+                                date: data.flight_date,
+                                operatingCode,
+                                trust,
+                            });
+                            return (
+                                <li
+                                    key={`${pair.cheaper.flight_number}-${pair.pricier.flight_number}`}
+                                    className="real-prices__pair"
+                                >
+                                    <PairSummary
+                                        {...view}
+                                        gap={pair.gap_jpy}
+                                        operatingCode={operatingCode}
+                                        trust={trust}
+                                        checkedOn={data.captured_on}
+                                    />
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             )}
+
+            {/* One link for the whole panel: it searches the route and date, not a pair. */}
+            <div className="real-prices__search">
+                <SkyscannerLink href={skyscannerUrl(search)} />
+            </div>
 
             <EntriesTable entries={data.entries} />
         </section>
