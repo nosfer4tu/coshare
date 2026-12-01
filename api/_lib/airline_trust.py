@@ -2,7 +2,14 @@
 
 Pure stdlib (json, logging, pathlib, datetime, functools), no DB and no network, so the tests
 can import it without credentials. The data lives in airline_trust.json next to this file.
-Nothing in the app reads it yet.
+
+Read by: GET /api/airline-trust (local_server.py and api/airline-trust/index.py), which feeds the
+frontend hook useAirlineTrust, then buildTrustView and AirlineTrustBlock.
+
+Rules:
+- Trust facts belong to the OPERATING carrier, never the marketing carrier.
+- Connecting offers and unknown carriers get no block.
+- Restart Flask after editing airline_trust.json: the loader caches the file per process.
 
 A key that is absent means "unknown". "alliance": null is a collected fact (on none of the three
 member lists), so an invalid value is dropped, never replaced by null.

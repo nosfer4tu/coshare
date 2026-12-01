@@ -255,12 +255,21 @@ next to the usual test-data notice.
 - Data: `api/_lib/airline_trust.json` (per airline IATA code: `name_en`, `alliance`, optional
   `iosa` and `airlineratings`). Loader: `api/_lib/airline_trust.py` (`load_airline_trust()`,
   `get_airline_trust(code)`, case-insensitive; stdlib only). Tests: `tests/test_airline_trust.py`.
-  **Nothing reads it yet.**
+- Read by: `GET /api/airline-trust` (`local_server.py` and `api/airline-trust/index.py`; returns
+  the whole document, `{}` when there is no data) → the frontend hook `useAirlineTrust` →
+  `buildTrustView` (`frontend/src/utils/airlineTrust.js`; the lines to show) →
+  `AirlineTrustBlock` (`frontend/src/components/common/AirlineTrustBlock.jsx`).
+- **Trust facts belong to the OPERATING carrier, never the marketing carrier.** Look them up by
+  `'Operating IATA'` on offer cards and `operating_code` on real prices; never fall back to a
+  marketing code.
+- **Connecting offers and unknown carriers get no block.** Offer cards show it only when
+  `'Segment Count'` is 1 (rows without the key get none either, as they may be connections). A
+  carrier with no entry, or an entry with nothing to show, renders nothing.
+- **Restart Flask after editing `airline_trust.json`**: the loader caches the file per process.
 - The facts are hand-collected from the pages listed in the file's `sources`, as of `checked_on`.
   The owner maintains them; an agent must not add or "update" facts from memory or guesses.
 - A missing or invalid file logs a warning and means no data (`{}`). An invalid `alliance`,
   `iosa` or `airlineratings` value is dropped with a warning; the entry's other fields stay.
-  The file is read once per process, so restart Flask after editing it.
 - `"alliance": null` means "on none of the three alliance member lists" on `checked_on`. It must
   **never be shown as a warning**. A missing `alliance` key (dropped as invalid) means unknown.
 - Missing `iosa` / `airlineratings` keys mean not collected (unknown).
