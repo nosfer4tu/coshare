@@ -251,6 +251,23 @@ next to the usual test-data notice.
   frontend must not import the file). **Nothing reads it yet.** It is separate from
   `destination_cache` / `recommendation_service.py`, which are unchanged.
 
+## Airline trust data (hand-collected)
+- Data: `api/_lib/airline_trust.json` (per airline IATA code: `name_en`, `alliance`, optional
+  `iosa` and `airlineratings`). Loader: `api/_lib/airline_trust.py` (`load_airline_trust()`,
+  `get_airline_trust(code)`, case-insensitive; stdlib only). Tests: `tests/test_airline_trust.py`.
+  **Nothing reads it yet.**
+- The facts are hand-collected from the pages listed in the file's `sources`, as of `checked_on`.
+  The owner maintains them; an agent must not add or "update" facts from memory or guesses.
+- A missing or invalid file logs a warning and means no data (`{}`). An invalid `alliance`,
+  `iosa` or `airlineratings` value is dropped with a warning; the entry's other fields stay.
+  The file is read once per process, so restart Flask after editing it.
+- `"alliance": null` means "on none of the three alliance member lists" on `checked_on`. It must
+  **never be shown as a warning**. A missing `alliance` key (dropped as invalid) means unknown.
+- Missing `iosa` / `airlineratings` keys mean not collected (unknown).
+- `iosa.status: "not_found"` means a registry search found no match, not that the airline is
+  unsafe. It must **never be shown as a negative mark**.
+- Passenger ratings are intentionally excluded; do not add them.
+
 ## Definition of Done — run before reporting success
 1. Both servers restart cleanly; no tracebacks on boot.
 2. Fresh-date search KIX→TPE renders CodeShareCards with real airline names —

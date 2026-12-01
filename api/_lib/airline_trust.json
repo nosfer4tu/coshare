@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-01",
+  "notes": "alliance null = on none of the three alliance member lists on checked_on. iosa/airlineratings keys are omitted when not collected (unknown). iosa.status 'not_found' means a registry search found no match, not that the airline is unsafe. Passenger ratings are deliberately not stored.",
+  "sources": {
+    "star": "https://www.staralliance.com/en/members",
+    "oneworld": "https://www.oneworld.com/members",
+    "skyteam": "https://www.skyteam.com/en/about/our-members",
+    "iosa": "https://www.iata.org/en/programs/safety/audit/iosa/registry/",
+    "airlineratings": "https://www.airlineratings.com"
+  },
+  "airlines": {
+    "6E": {"name_en": "IndiGo", "alliance": null},
+    "AI": {"name_en": "Air India", "alliance": "star", "iosa": {"status": "registered", "expires": "2027-01-16"}, "airlineratings": {"safety": 4, "safety_plus": false, "product": 4, "url": "https://www.airlineratings.com/airlines/air-india"}},
+    "AK": {"name_en": "AirAsia", "alliance": null},
+    "BR": {"name_en": "EVA Air", "alliance": "star", "iosa": {"status": "registered", "expires": "2027-03-11"}, "airlineratings": {"safety": 7, "safety_plus": true, "product": 7, "url": "https://www.airlineratings.com/airlines/eva-air"}},
+    "CA": {"name_en": "Air China", "alliance": "star"},
+    "CI": {"name_en": "China Airlines", "alliance": "skyteam", "iosa": {"status": "registered", "expires": "2027-02-25"}, "airlineratings": {"safety": 7, "safety_plus": false, "product": 6, "url": "https://www.airlineratings.com/airlines/china-airlines"}},
+    "CX": {"name_en": "Cathay Pacific", "alliance": "oneworld", "iosa": {"status": "registered", "expires": "2027-04-06"}, "airlineratings": {"safety": 7, "safety_plus": true, "product": 7, "url": "https://www.airlineratings.com/airlines/cathay-pacific"}},
+    "EY": {"name_en": "Etihad Airways", "alliance": null},
+    "GK": {"name_en": "Jetstar Japan", "alliance": null},
+    "HX": {"name_en": "Hong Kong Airlines", "alliance": null},
+    "IT": {"name_en": "Tigerair Taiwan", "alliance": null},
+    "JL": {"name_en": "Japan Airlines", "alliance": "oneworld", "iosa": {"status": "registered", "expires": "2027-04-29"}, "airlineratings": {"safety": 7, "safety_plus": false, "product": 7, "url": "https://www.airlineratings.com/airlines/japan-airlines"}},
+    "JX": {"name_en": "STARLUX Airlines", "alliance": null, "iosa": {"status": "registered", "expires": "2027-02-10"}, "airlineratings": {"safety": 7, "safety_plus": true, "product": 7, "url": "https://www.airlineratings.com/airlines/starlux-airlines"}},
+    "KE": {"name_en": "Korean Air", "alliance": "skyteam"},
+    "MH": {"name_en": "Malaysia Airlines", "alliance": "oneworld"},
+    "MM": {"name_en": "Peach", "alliance": null, "iosa": {"status": "not_found"}, "airlineratings": {"safety": 5, "safety_plus": false, "product": 3.5, "url": "https://www.airlineratings.com/airlines/peach-aviation"}},
+    "MU": {"name_en": "China Eastern Airlines", "alliance": "skyteam"},
+    "NH": {"name_en": "ANA", "alliance": "star", "iosa": {"status": "registered", "expires": "2027-04-29"}, "airlineratings": {"safety": 7, "safety_plus": false, "product": 7, "url": "https://www.airlineratings.com/airlines/all-nippon-airways-ana"}},
+    "NX": {"name_en": "Air Macau", "alliance": null},
+    "OZ": {"name_en": "Asiana Airlines", "alliance": "star"},
+    "PR": {"name_en": "Philippine Airlines", "alliance": null},
+    "SQ": {"name_en": "Singapore Airlines", "alliance": "star"},
+    "TG": {"name_en": "Thai Airways", "alliance": "star"},
+    "TK": {"name_en": "Turkish Airlines", "alliance": "star"},
+    "VJ": {"name_en": "VietJet Air", "alliance": null},
+    "VN": {"name_en": "Vietnam Airlines", "alliance": "skyteam"},
+    "VZ": {"name_en": "Thai VietJet", "alliance": null},
+    "W2": {"name_en": "FlexFlight", "alliance": null}
+  }
+}
