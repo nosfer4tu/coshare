@@ -51,6 +51,11 @@
     margin: 2px 0 12px;
 }
 
+.real-prices__caption {
+    font-size: 12px;
+    margin: 0 0 4px;
+}
+
 .real-prices__lines,
 .real-prices__pair-list {
     list-style: none;

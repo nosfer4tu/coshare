@@ -5,6 +5,7 @@ import TestDataNotice from "../components/common/TestDataNotice";
 import PriceTrendChart from "../components/results/PriceTrendChart";
 import '../components/common/SkeletonLoader.css'
 import { ErrorMessage, EmptyMessage } from "../components/common/StatusMessage";
+import { formatYen } from "../utils/realPrices";
 
 function TrendPage(){
     const location = useLocation();
@@ -104,7 +105,7 @@ function TrendPage(){
                             {recommendation.cheapest_month}月
                         </p>
                         <p style={{ fontSize: 13, color: '#6B7280', marginTop: 4 }}>
-                            平均 {Number(recommendation.cheapest_price).toLocaleString('ja-JP', { style: 'currency', currency: 'JPY' })}
+                            平均 {formatYen(recommendation.cheapest_price)}
                         </p>
                     </div>
                     <div style={{ flex: 1, padding: 16, background: '#FEF2F2', borderRadius: 12 }}>
@@ -113,7 +114,7 @@ function TrendPage(){
                             {recommendation.most_expensive_month}月
                         </p>
                         <p style={{ fontSize: 13, color: '#6B7280', marginTop: 4 }}>
-                            平均 {Number(recommendation.most_expensive_price).toLocaleString('ja-JP', { style: 'currency', currency: 'JPY' })}
+                            平均 {formatYen(recommendation.most_expensive_price)}
                         </p>
                     </div>
                 </div>

@@ -1,17 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import GapBar from './GapBar';
 import AirlineTrustBlock from './AirlineTrustBlock';
 import SkyscannerLink from './SkyscannerLink';
 import { formatYen } from '../../utils/realPrices';
-import { clipboardAvailable, contextLine, copyToClipboard, searchMemo } from '../../utils/pairSummary';
+import { clipboardAvailable, contextLine, createCopyConfirmation, searchMemo } from '../../utils/pairSummary';
+import { airlineDisplayName } from '../../constants/airlineNames';
 import './PairSummary.css';
 
 function FareBox({ fare, isCheaper }) {
+    const name = airlineDisplayName(fare.airlineCode, fare.airline);
     return (
         <li className="pair-summary__fare">
             <div className="pair-summary__fare-head">
                 <p className="pair-summary__fare-name">
-                    {[fare.airline, fare.flightNumber].filter(Boolean).join(' ')}
+                    {[name, fare.flightNumber].filter(Boolean).join(' ')}
                 </p>
                 {isCheaper && <span className="pair-summary__tag">安い</span>}
             </div>
@@ -28,7 +30,7 @@ function FareBox({ fare, isCheaper }) {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        {`${fare.airline}公式サイトで探す ↗`}
+                        {`${name}公式サイトで探す ↗`}
                     </a>
                 ) : (
                     <p className="pair-summary__no-site">公式サイトで検索してください</p>
@@ -48,17 +50,25 @@ function FareBox({ fare, isCheaper }) {
     );
 }
 
-// The copy button exists only while the clipboard can be used; a failed copy removes it.
+// The copy button exists only while the clipboard can be used; a failed copy removes it. A
+// successful copy shows 「コピーしました」 on the button for about two seconds, announced politely.
 function SearchMemo({ memo }) {
     const [copyFailed, setCopyFailed] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const confirmation = useMemo(() => createCopyConfirmation({ show: setCopied }), []);
+    useEffect(() => () => confirmation.cancel(), [confirmation]);
     const copy = async () => {
-        if (!(await copyToClipboard(memo.copyText))) setCopyFailed(true);
+        if (!(await confirmation.copy(memo.copyText))) setCopyFailed(true);
     };
     return (
         <div className="pair-summary__memo">
             <p className="pair-summary__memo-text">{memo.text}</p>
             {!copyFailed && clipboardAvailable() && (
-                <button type="button" className="pair-summary__copy" onClick={copy}>コピー</button>
+                <span aria-live="polite">
+                    <button type="button" className="pair-summary__copy" onClick={copy}>
+                        {copied ? 'コピーしました' : 'コピー'}
+                    </button>
+                </span>
             )}
         </div>
     );
@@ -69,20 +79,23 @@ function SearchMemo({ memo }) {
 //   flight / fares: the shapes built in utils/pairSummary.js; fares are [cheaper, pricier].
 //   gap: pricier minus cheaper; 0 is a tie.
 //   showSellerNote: say that the shown prices are sellers' prices (real prices only).
-//   operatorName: the operating carrier, or null when unknown.
+//   operatorName / operatorCode: the operating carrier's name in the data and its IATA code, or null
+//     when unknown. Airlines are shown by their Japanese display name where the code has one.
 //   operatingCode / trustName / trust: passed on to the airline trust block.
 //   searchHref: a Skyscanner link inside this summary (optional).
 //   checkedOn: the date the Skyscanner prices were checked (optional). Official-site prices
 //     carry their own date in the fare boxes.
 //   children: further level-2 content.
 function PairSummary({
-    flight, fares, gap, showSellerNote, operatorName, operatingCode, trustName, trust, searchHref, checkedOn,
-    comparisonNote, children,
+    flight, fares, gap, showSellerNote, operatorName, operatorCode, operatingCode, trustName, trust, searchHref,
+    checkedOn, comparisonNote, children,
 }) {
     const [cheaper, pricier] = fares;
     const hasGap = gap > 0;
     const context = contextLine(flight);
     const memo = searchMemo(flight, fares.map((fare) => fare.flightNumber));
+    const [cheaperName, pricierName] = fares.map((fare) => airlineDisplayName(fare.airlineCode, fare.airline));
+    const operator = operatorName ? airlineDisplayName(operatorCode, operatorName) : null;
 
     return (
         <div className="pair-summary">
@@ -95,7 +108,7 @@ function PairSummary({
                 <p className="pair-summary__headline pair-summary__headline--tie">どちらも同じ価格です</p>
             )}
             {hasGap && <p className="pair-summary__sub">同じ飛行機に、安く乗れる売り場があります。</p>}
-            {operatorName && <p className="pair-summary__sub">{`どちらも${operatorName}の便です`}</p>}
+            {operator && <p className="pair-summary__sub">{`どちらも${operator}の便です`}</p>}
 
             <ul className="pair-summary__fares">
                 <FareBox fare={cheaper} isCheaper={hasGap} />
@@ -122,17 +135,17 @@ function PairSummary({
                 <div className="pair-summary__more-body">
                     {hasGap ? (
                         <GapBar
-                            cheaperLabel={cheaper.flightNumber ?? cheaper.airline}
+                            cheaperLabel={cheaper.flightNumber ?? cheaperName}
                             cheaperPrice={cheaper.price}
-                            pricierLabel={pricier.flightNumber ?? pricier.airline}
+                            pricierLabel={pricier.flightNumber ?? pricierName}
                             pricierPrice={pricier.price}
                         />
                     ) : (
                         <p className="pair-summary__note">コードシェア間の価格差はありません</p>
                     )}
-                    {operatorName && (
+                    {operator && (
                         <p className="pair-summary__note">
-                            {`この便は${operatorName}が運航しています。${cheaper.airline}と${pricier.airline}がそれぞれ別の便名で販売しています(コードシェア便)。`}
+                            {`この便は${operator}が運航しています。${cheaperName}と${pricierName}がそれぞれ別の便名で販売しています(コードシェア便)。`}
                         </p>
                     )}
                     {comparisonNote && <p className="pair-summary__note">{comparisonNote}</p>}

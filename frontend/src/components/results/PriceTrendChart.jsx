@@ -1,3 +1,4 @@
+import { formatYen } from "../../utils/realPrices";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer, ReferenceArea } from "recharts";
 
 function PriceTrendChart({ data }) {
@@ -40,7 +41,7 @@ function PriceTrendChart({ data }) {
                     axisLine={false}
                 />
                 <Tooltip 
-                    formatter={(value) => [value.toLocaleString('ja-JP', { style: 'currency', currency: 'JPY' }), '価格']}
+                    formatter={(value) => [formatYen(value), '価格']}
                     labelStyle={{ fontFamily: 'JetBrains Mono', fontSize: 12 }}
                 />
                 <ReferenceLine 

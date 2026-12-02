@@ -22,8 +22,14 @@ export function skyscannerUrl({ origin, destination, departureDate }) {
     return `https://www.skyscanner.jp/transport/flights/${origin.toLowerCase()}/${destination.toLowerCase()}/${yymmdd}/?adultsv2=1&cabinclass=economy`;
 }
 
+// ja-JP currency formatting writes the full-width yen sign (U+FFE5); the screen uses the half-width one (U+00A5).
+export function halfWidthYen(text) {
+    return String(text).replace('\uFFE5', '\u00A5');
+}
+
+// "¥39,509": the one way a yen amount is printed (grouping and rounding as ja-JP currency).
 export function formatYen(value) {
-    return Number(value).toLocaleString('ja-JP', { style: 'currency', currency: 'JPY' });
+    return halfWidthYen(Number(value).toLocaleString('ja-JP', { style: 'currency', currency: 'JPY' }));
 }
 
 // Whether the panel renders anything for this hook result (nothing while loading or on 400).

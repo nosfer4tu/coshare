@@ -34,6 +34,7 @@ const trust = {
             },
         },
         CA: { name_en: 'Air China', alliance: 'star' },
+        ZY: { name_en: 'Example Air', alliance: 'star' }, // made up: no Japanese display name
         '6E': { name_en: 'IndiGo', alliance: null },
     },
 };
@@ -46,7 +47,7 @@ test('closed by default; the summary line has the name and the safety dots', () 
     assert.match(html, /<details/);
     assert.doesNotMatch(html, /<details[^>]*\sopen/);
     const summary = summaryOf(html);
-    assert.match(summary, /EVA Air/);
+    assert.match(summary, /エバー航空/);
     assert.match(summary, /aria-label="安全評価 7\/7 PLUS"/);
     assert.equal(count(summary, /trust-dots__dot--full/g), 7);
     assert.doesNotMatch(summary, /IOSA|航空連合|出典/);
@@ -68,9 +69,9 @@ test('inside: checklist, divider, safety, service rating, source line and link, 
 });
 
 test('airlineName wins over name_en; the code is case-insensitive', () => {
-    const html = render({ operatingCode: 'br', airlineName: 'エバー航空', trust });
-    assert.match(summaryOf(html), /エバー航空/);
-    assert.doesNotMatch(html, /EVA Air/);
+    const html = render({ operatingCode: 'zy', airlineName: 'テスト航空', trust });
+    assert.match(summaryOf(html), /テスト航空/);
+    assert.doesNotMatch(html, /Example Air/);
 });
 
 test('expired IOSA: neutral info icon, no tick, no verdict words', () => {
@@ -91,7 +92,7 @@ test('ratings only (Peach): no checklist or divider, exact 3.5/7 with a half dot
 
 test('alliance only: name and the alliance line, no dots and no ratings link', () => {
     const html = render({ operatingCode: 'CA', trust });
-    assert.match(summaryOf(html), /Air China/);
+    assert.match(summaryOf(html), /中国国際航空/);
     assert.match(html, /航空連合に加盟\(スターアライアンス\)/);
     assert.match(html, /出典: 各航空連合\(2026-12-01確認\)/);
     assert.doesNotMatch(html, /trust-dots|安全評価|サービス評価|<a /);
@@ -99,7 +100,7 @@ test('alliance only: name and the alliance line, no dots and no ratings link', (
 
 test('sameFlight adds the same-aircraft line above the block', () => {
     const html = render({ operatingCode: 'BR', airlineName: 'EVA Air', trust, sameFlight: true });
-    const line = html.indexOf('どちらも同じ飛行機です(運航: EVA Air)');
+    const line = html.indexOf('どちらも同じ飛行機です(運航: エバー航空)');
     assert.ok(line > -1 && line < html.indexOf('<details'));
     assert.doesNotMatch(render({ operatingCode: 'BR', trust }), /どちらも/);
 });

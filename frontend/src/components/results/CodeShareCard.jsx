@@ -5,6 +5,7 @@ import VerifiedBadge from './VerifiedBadge';
 import PairSummary from '../common/PairSummary';
 import { groupOperator } from '../../utils/airlineTrust';
 import { skyscannerUrl } from '../../utils/realPrices';
+import { airlineDisplayName } from '../../constants/airlineNames';
 import { duffelFare, duffelFlight } from '../../utils/pairSummary';
 import { hasDetails, formatFlightNumber, formatPoint, displayDeparture, connectionLabel } from '../../utils/flightDetails';
 
@@ -32,6 +33,7 @@ function CodeShareCard({offers, getVerifiedCheck, trust}){
                 fares={fares}
                 gap={priceGap}
                 operatorName={operatorName}
+                operatorCode={cheapestOffer["Operating IATA"]}
                 operatingCode={operator?.code}
                 trustName={operator?.name}
                 trust={trust}
@@ -47,13 +49,13 @@ function CodeShareCard({offers, getVerifiedCheck, trust}){
                             value={formatFlightNumber(
                                 cheapestOffer["Operating IATA"],
                                 cheapestOffer["Operating Flight Number"] ?? mostExpensiveOffer["Operating Flight Number"],
-                                cheapestOffer["Operating Carrier"]
+                                airlineDisplayName(cheapestOffer["Operating IATA"], cheapestOffer["Operating Carrier"])
                             )}
                         />
                         {pair.map((offer) => (
                             <DetailRow
                                 key={offer["Offer ID"]}
-                                label={`${offer["Owner Airline"]}の便名`}
+                                label={`${airlineDisplayName(offer["Owner Airline IATA"], offer["Owner Airline"])}の便名`}
                                 value={formatFlightNumber(offer["Marketing IATA"], offer["Marketing Flight Number"])}
                             />
                         ))}

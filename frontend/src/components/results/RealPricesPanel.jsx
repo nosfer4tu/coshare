@@ -4,10 +4,16 @@ import SkyscannerLink from '../common/SkyscannerLink';
 import AirlineTrustBlock from '../common/AirlineTrustBlock';
 import { pairOperatingCode } from '../../utils/airlineTrust';
 import { allOwnSiteSellers, realPairView } from '../../utils/pairSummary';
+import { airlineDisplayName } from '../../constants/airlineNames';
 import './RealPricesPanel.css';
 
 function times(entry) {
     return `${entry.dep}–${entry.arr}${entry.arr_next_day ? '(翌日)' : ''}`;
+}
+
+// The airline as shown; sellers are never translated.
+function entryName(entry) {
+    return airlineDisplayName(entry.marketing_code, entry.airline);
 }
 
 function SummaryLine({ label, entry, trust }) {
@@ -16,7 +22,7 @@ function SummaryLine({ label, entry, trust }) {
         <li className="real-prices__line">
             <span className="real-prices__line-label">{label}</span>
             <span className="real-prices__line-main">
-                {entry.airline}
+                {entryName(entry)}
                 {entry.flight_number ? ` ${entry.flight_number}` : ''}
                 <span className="mono real-prices__line-time">{times(entry)}</span>
             </span>
@@ -51,7 +57,7 @@ function EntriesTable({ entries }) {
                         {entries.map((entry, index) => (
                             <tr key={`${entry.flight_number ?? entry.airline}-${entry.dep}-${index}`}>
                                 <td>
-                                    {entry.airline}
+                                    {entryName(entry)}
                                     {entry.flight_number ? ` ${entry.flight_number}` : ''}
                                     {entry.kind === 'lcc' && <span className="real-prices__badge">LCC</span>}
                                     {entry.note && <span className="real-prices__note">{entry.note}</span>}
@@ -135,14 +141,18 @@ function RealPricesPanel({ state, search, trust }) {
             <p className="real-prices__source">出典: {data.source}・直行便のみ</p>
 
             {(summary.cheapest_lcc || summary.cheapest_full_service) && (
-                <ul className="real-prices__lines">
-                    <SummaryLine label="最安LCC" entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
-                    <SummaryLine
-                        label="最安フルサービス"
-                        entry={summary.cheapest_full_service}
-                        trust={lineTrust(summary.cheapest_full_service)}
-                    />
-                </ul>
+                <>
+                    {/* Same rule as the header: no Skyscanner wording when every seller is the airline itself. */}
+                    {!ownSitesOnly && <p className="real-prices__caption">Skyscanner上の最安</p>}
+                    <ul className="real-prices__lines">
+                        <SummaryLine label="最安LCC" entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
+                        <SummaryLine
+                            label="最安フルサービス"
+                            entry={summary.cheapest_full_service}
+                            trust={lineTrust(summary.cheapest_full_service)}
+                        />
+                    </ul>
+                </>
             )}
 
             {pairs.length > 0 && (

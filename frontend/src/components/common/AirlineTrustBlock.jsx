@@ -1,4 +1,5 @@
 import { buildTrustView, findTrustEntry } from '../../utils/airlineTrust';
+import { airlineDisplayName } from '../../constants/airlineNames';
 import './AirlineTrustBlock.css';
 
 const DOTS = [1, 2, 3, 4, 5, 6, 7];
@@ -47,7 +48,7 @@ function AirlineTrustBlock({ operatingCode, airlineName, trust, today, sameFligh
     const view = buildTrustView(entry, today);
     if (!view) return null;
 
-    const name = airlineName || entry.name_en || operatingCode;
+    const name = airlineDisplayName(operatingCode, airlineName || entry.name_en || operatingCode);
     const hasChecks = Boolean(view.iosa || view.alliance);
     const hasScores = Boolean(view.safety || view.product);
     const checkedOn = trust.checked_on ? `(${trust.checked_on}確認)` : '';

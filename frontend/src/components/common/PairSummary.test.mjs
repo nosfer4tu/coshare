@@ -85,7 +85,7 @@ test('headline: the gap in yen followed by 安い, then the two sub-lines in ord
     for (const [name, html] of both()) {
         assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)62,081<\/span> 安い<\/p>/, name);
         assert.deepEqual(texts(html, 'pair-summary__sub'), [
-            '同じ飛行機に、安く乗れる売り場があります。', 'どちらもChina Airlinesの便です',
+            '同じ飛行機に、安く乗れる売り場があります。', 'どちらもチャイナエアラインの便です',
         ], name);
     }
 });
@@ -112,9 +112,9 @@ test('fare boxes: cheaper first, each with name, number and price; the 安い ta
     for (const [name, html] of [['card', renderCard({ offers: [jl, ci] })], ['panel', ciJlPanel()]]) {
         const [cheaper, pricier, ...rest] = boxes(html);
         assert.equal(rest.length, 0, name);
-        assert.match(cheaper, />China Airlines CI157</, name);
+        assert.match(cheaper, />チャイナエアライン CI157</, name);
         assert.match(cheaper, />(￥|¥)39,509</, name);
-        assert.match(pricier, />Japan Airlines JL5103</, name);
+        assert.match(pricier, />JAL JL5103</, name);
         assert.match(pricier, />(￥|¥)101,590</, name);
         assert.equal(count(cheaper, /class="pair-summary__tag">安い</g), 1, name);
         assert.doesNotMatch(pricier, /pair-summary__tag|安い/, name);
@@ -142,8 +142,8 @@ test('no 安い方 or 高い方 in the pair card or the panel', () => {
 test('buttons: one per box to that airline\'s official site, with one shared style', () => {
     for (const [name, html] of both()) {
         const [cheaper, pricier] = boxes(html);
-        assert.match(cheaper, /class="pair-summary__button" href="https:\/\/www\.china-airlines\.com\/jp\/jp"[^>]*>China Airlines公式サイトで探す ↗</, name);
-        assert.match(pricier, /class="pair-summary__button" href="https:\/\/www\.jal\.co\.jp"[^>]*>Japan Airlines公式サイトで探す ↗</, name);
+        assert.match(cheaper, /class="pair-summary__button" href="https:\/\/www\.china-airlines\.com\/jp\/jp"[^>]*>チャイナエアライン公式サイトで探す ↗</, name);
+        assert.match(pricier, /class="pair-summary__button" href="https:\/\/www\.jal\.co\.jp"[^>]*>JAL公式サイトで探す ↗</, name);
         assert.equal(count(html, /class="pair-summary__button"/g), 2, name);
         assert.doesNotMatch(html, /codeshare-card__booking/, name);
     }
@@ -151,7 +151,7 @@ test('buttons: one per box to that airline\'s official site, with one shared sty
 
 test('buttons: Air India links to its official site', () => {
     const html = renderCard({ offers: [offer('ai', 'AI', 'Air India', '8001', 216870), jl] });
-    assert.match(html, /href="https:\/\/www\.airindia\.com\/"[^>]*>Air India公式サイトで探す ↗</);
+    assert.match(html, /href="https:\/\/www\.airindia\.com\/"[^>]*>エア・インディア公式サイトで探す ↗</);
 });
 
 test('no official URL: no button, a muted line instead', () => {
@@ -159,7 +159,7 @@ test('no official URL: no button, a muted line instead', () => {
     const [cheaper, pricier] = boxes(renderCard({ offers: [jx, jl] }));
     assert.doesNotMatch(cheaper, /<a |公式サイトで探す/);
     assert.match(cheaper, /class="pair-summary__no-site">公式サイトで検索してください</);
-    assert.match(pricier, /Japan Airlines公式サイトで探す/);
+    assert.match(pricier, /JAL公式サイトで探す/);
     assert.doesNotMatch(pricier, /公式サイトで検索してください/);
 });
 
@@ -260,7 +260,7 @@ test('level 2: closed by default, with the bar, the コードシェア note and 
         const more = level2(html);
         assert.match(more, /class="gap-bar" role="img"/, name);
         assert.ok(more.includes(
-            'この便はChina Airlinesが運航しています。China AirlinesとJapan Airlinesがそれぞれ別の便名で販売しています(コードシェア便)。'), name);
+            'この便はチャイナエアラインが運航しています。チャイナエアラインとJALがそれぞれ別の便名で販売しています(コードシェア便)。'), name);
         assert.ok(more.includes('運賃の種類(手荷物・変更条件)は異なる場合があります。'), name);
         assert.doesNotMatch(level1(html), /gap-bar|コードシェア便|運賃の種類/, name);
     }
@@ -274,7 +274,7 @@ test('level 2: the check date for real prices only; flight details on the card o
     const duffel = level2(renderCard({ offers: [ci, jl] }));
     assert.doesNotMatch(duffel, sellerDate);
     assert.match(duffel, /※各社の最安運賃どうしの比較です。/);
-    for (const label of ['出発', '到着', '運航便名', 'China Airlinesの便名', 'Japan Airlinesの便名']) {
+    for (const label of ['出発', '到着', '運航便名', 'チャイナエアラインの便名', 'JALの便名']) {
         assert.ok(duffel.includes(`<dt>${label}</dt>`), label);
     }
     assert.doesNotMatch(duffel, /flight-details__toggle|hidden=""/);
@@ -289,7 +289,7 @@ test('tie: same-price headline, no tag, no cheaper line, no zero amount, in both
     for (const [name, html] of [['card', card], ['panel', renderPanel(panel([tiedPair], ciJlEntries))]]) {
         assert.match(html, /class="pair-summary__headline pair-summary__headline--tie">どちらも同じ価格です</, name);
         assert.doesNotMatch(html, /pair-summary__tag|安く乗れる売り場|(￥|¥)0(?![\d,])|gap-bar/, name);
-        assert.match(html, /どちらもChina Airlinesの便です/, name);
+        assert.match(html, /どちらもチャイナエアラインの便です/, name);
         assert.match(level2(html), /コードシェア間の価格差はありません/, name);
         assert.equal(boxes(html).length, 2, name);
     }
@@ -305,7 +305,7 @@ test('unknown operator: no operator line, note or trust block', () => {
 test('connecting offer: still a single FlightCard, without any pair markup', () => {
     const html = renderFlight({ offer: offer('c', 'CI', 'China Airlines', '0157', 30000, { "Segment Count": 2 }), trust });
     assert.match(html, /^<div class="flight-card">/);
-    assert.match(html, /China Airlines <span class="flight-card__connection">乗り継ぎ1回<\/span>/);
+    assert.match(html, /チャイナエアライン <span class="flight-card__connection">乗り継ぎ1回<\/span>/);
     assert.doesNotMatch(html, /pair-summary|skyscanner|コピー|くわしく見る/);
 });
 

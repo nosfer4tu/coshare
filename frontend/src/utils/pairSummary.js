@@ -88,6 +88,33 @@ export async function copyToClipboard(text, nav = globalThis.navigator) {
     }
 }
 
+export const COPIED_LABEL_MS = 2000;
+
+// The copy button's confirmation. copy(text) copies, then calls show(true) and, COPIED_LABEL_MS
+// later, show(false); copying again restarts the wait. A failed copy shows nothing and returns
+// false. cancel() drops a pending reset. Never throws.
+export function createCopyConfirmation({
+    show, nav = globalThis.navigator, setTimer = setTimeout, clearTimer = clearTimeout,
+}) {
+    let timer = null;
+    return {
+        async copy(text) {
+            if (!(await copyToClipboard(text, nav))) return false;
+            clearTimer(timer);
+            show(true);
+            timer = setTimer(() => {
+                timer = null;
+                show(false);
+            }, COPIED_LABEL_MS);
+            return true;
+        },
+        cancel() {
+            clearTimer(timer);
+            timer = null;
+        },
+    };
+}
+
 // The airline's official site from the hand-verified map, or null.
 export function officialSiteUrl(code) {
     return code && Object.hasOwn(airlineBookingUrls, code) ? airlineBookingUrls[code] : null;
@@ -113,6 +140,7 @@ export function duffelFlight(offer) {
 export function duffelFare(offer) {
     return {
         airline: offer["Owner Airline"],
+        airlineCode: offer["Owner Airline IATA"] ?? null,
         flightNumber: offerFlightNumber(offer),
         price: offer["Total Amount"],
         officialUrl: officialSiteUrl(offer["Owner Airline IATA"]),
@@ -155,6 +183,7 @@ export function pairPricing(sides) {
             isOfficial,
             fare: {
                 airline: side.airline,
+                airlineCode: side.airlineCode ?? null,
                 flightNumber: side.flight_number ?? null,
                 officialUrl: side.officialUrl ?? null,
                 price,
@@ -189,7 +218,7 @@ export function allOwnSiteSellers(pairViews, cheapestEntries) {
 
 // One real-price pair ({ cheaper, pricier }, ranked by seller price) with the facts its sides do
 // not carry, looked up in `entries` by flight number: pairPricing's result plus
-// { flight, operatorName }. `operatingCode` is the pair's operating carrier (pairOperatingCode);
+// { flight, operatorName, operatorCode }. `operatingCode` is the pair's operating carrier (pairOperatingCode);
 // the operator is never taken from a marketing guess.
 export function realPairView({ pair, entries, search, date, operatingCode, trust }) {
     const sides = [pair.cheaper, pair.pricier];
@@ -217,8 +246,10 @@ export function realPairView({ pair, entries, search, date, operatingCode, trust
         },
         ...pairPricing(sides.map((side, index) => ({
             ...side,
+            airlineCode: records[index]?.marketing_code,
             officialUrl: officialSiteUrl(records[index]?.marketing_code),
         }))),
+        operatorCode: operatingCode ?? null,
         operatorName: sides[operatorSide]?.airline
             ?? (operatingCode ? findTrustEntry(trust, operatingCode)?.name_en ?? null : null),
     };

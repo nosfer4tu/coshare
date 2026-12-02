@@ -4,6 +4,7 @@ import { ErrorMessage } from "../components/common/StatusMessage";
 import "../components/common/StatusMessage.css";
 import "../components/common/SkeletonLoader.css";
 import { MATCH_TOLERANCE_PERCENT, priceDifferencePercent } from "../utils/verifiedChecks";
+import { formatYen } from "../utils/realPrices";
 import "./VerificationPage.css";
 
 const EMPTY = "—";
@@ -19,8 +20,7 @@ const VERDICT_LABELS = {
     not_comparable: "比較不可",
 };
 
-const formatYen = (value) =>
-    value ? Number(value).toLocaleString("ja-JP", { style: "currency", currency: "JPY" }) : EMPTY;
+const yenOrEmpty = (value) => (value ? formatYen(value) : EMPTY);
 
 function formatDifference(check) {
     const percent = priceDifferencePercent(check.sandbox_price_jpy, check.real_price_jpy);
@@ -106,8 +106,8 @@ function VerificationPage() {
                                 <td className="mono">{check.flight_date}</td>
                                 <td>{check.carrier_checked}</td>
                                 <td>{SOURCE_LABELS[check.sandbox_source] ?? check.sandbox_source}</td>
-                                <td className="verification-page__num mono">{formatYen(check.sandbox_price_jpy)}</td>
-                                <td className="verification-page__num mono">{formatYen(check.real_price_jpy)}</td>
+                                <td className="verification-page__num mono">{yenOrEmpty(check.sandbox_price_jpy)}</td>
+                                <td className="verification-page__num mono">{yenOrEmpty(check.real_price_jpy)}</td>
                                 <td className="verification-page__num mono">{formatDifference(check)}</td>
                                 <td>
                                     <span className={`verification-page__verdict verification-page__verdict--${check.verdict}`}>

@@ -51,9 +51,9 @@ const jl = offer('jl', 'JL', 'Japan Airlines', 101590);
 test('same-flight group: one block for the operating carrier, below the fare boxes, without the old same-aircraft line', () => {
     const html = renderCard({ offers: [ci, jl, offer('jl2', 'JL', 'Japan Airlines', 120000)], trust });
     assert.equal(blocks(html), 1);
-    assert.deepEqual(names(html), ['China Airlines']);
+    assert.deepEqual(names(html), ['チャイナエアライン']);
     assert.equal(count(html, /どちらも同じ飛行機です/g), 0);
-    assert.equal(count(html, /どちらもChina Airlinesの便です/g), 1);
+    assert.equal(count(html, /どちらもチャイナエアラインの便です/g), 1);
     const fares = html.indexOf('class="pair-summary__fares"');
     const block = html.indexOf('class="trust-block"');
     assert.ok(fares > -1 && fares < block);
@@ -76,7 +76,7 @@ test('single nonstop offer: one block for its operating carrier, without the sam
         offer: offer('nh', 'NH', 'ANA', 50000, { "Operating IATA": "BR", "Operating Carrier": "EVA Air" }), trust,
     });
     assert.equal(blocks(html), 1);
-    assert.deepEqual(names(html), ['EVA Air']);
+    assert.deepEqual(names(html), ['エバー航空']);
     assert.doesNotMatch(html, /どちらも同じ飛行機|all-nippon-airways/);
 });
 
@@ -114,7 +114,7 @@ test('panel: one block per pair, for the operating carrier', () => {
         trust,
     });
     assert.equal(blocks(html), 2);
-    assert.deepEqual(names(html), ['EVA Air', 'China Airlines']);
+    assert.deepEqual(names(html), ['エバー航空', 'チャイナエアライン']);
     assert.doesNotMatch(html, /all-nippon-airways|japan-airlines/);
 });
 
@@ -130,7 +130,7 @@ test('panel: a cheapest line with its own operating_code outside any pair gets a
     const lcc = { ...mm23, operating_code: 'MM' };
     const html = renderPanel({ ...found({ entries: [lcc], lcc }), trust });
     assert.equal(blocks(html), 1);
-    assert.deepEqual(names(html), ['Peach']);
+    assert.deepEqual(names(html), ['ピーチ']);
 });
 
 test('panel: cheapest lines with only a marketing code get no block', () => {
