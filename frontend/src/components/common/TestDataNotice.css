@@ -13,4 +13,7 @@
     margin: 0;
     max-width: 65ch;
     overflow-wrap: anywhere;
+    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    word-break: auto-phrase;
+    line-break: strict;
 }

@@ -7,8 +7,3 @@
     padding: 16px 0 0;
     margin-bottom: 16px;
 }
-
-/* The flight-details labels carry an airline name, so they need more room than a short label. */
-.codeshare-card .flight-details__row dt {
-    flex-basis: 10em;
-}

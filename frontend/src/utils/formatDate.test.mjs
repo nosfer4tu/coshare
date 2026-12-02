@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { formatMonthDayTime } from './formatDate.js';
+
+test('formatMonthDayTime: month, day and time as the page writes them', () => {
+    assert.equal(formatMonthDayTime('2027-02-22T11:15:00'), '2月22日 11:15');
+    assert.equal(formatMonthDayTime('2027-12-05T08:25:00'), '12月5日 08:25');
+    assert.equal(formatMonthDayTime('2027-02-23T00:05:00'), '2月23日 00:05');
+});
+
+test('formatMonthDayTime: no year, no seconds, no slashes', () => {
+    assert.doesNotMatch(formatMonthDayTime('2027-02-22T11:15:00'), /2027|\/|:00$/);
+});
+
+test('formatMonthDayTime: the text is read as written, whatever the time zone', () => {
+    const saved = process.env.TZ;
+    try {
+        for (const zone of ['Asia/Tokyo', 'America/Los_Angeles', 'UTC']) {
+            process.env.TZ = zone;
+            assert.equal(formatMonthDayTime('2027-02-22T23:50:00'), '2月22日 23:50', zone);
+        }
+    } finally {
+        if (saved === undefined) delete process.env.TZ; else process.env.TZ = saved;
+    }
+});
+
+test('formatMonthDayTime: null for anything that is not a real date-time', () => {
+    for (const bad of [null, undefined, '', 'soon', '2027-02-22', '2027-02-30T10:00:00', '2027-13-01T10:00:00']) {
+        assert.equal(formatMonthDayTime(bad), null, String(bad));
+    }
+});

@@ -31,12 +31,17 @@
     font-size: 13px;
 }
 
+/* Two columns: the label column is as wide as the longest label (max-content), so no label
+   wraps; the value column takes the rest. The rows add no box of their own, so the labels of
+   all rows share one column. */
 .flight-details__panel {
     padding: 8px 0 16px;
     border-top: 1px solid var(--color-border);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 8px;
+    align-items: baseline;
 }
 
 .flight-details__panel[hidden] {
@@ -44,14 +49,11 @@
 }
 
 .flight-details__row {
-    display: flex;
-    gap: 16px;
-    align-items: baseline;
+    display: contents;
     font-size: 13px;
 }
 
 .flight-details__row dt {
-    flex: 0 0 5.5em;
     color: var(--color-body);
 }
 
@@ -59,4 +61,18 @@
     color: var(--color-ink);
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Narrow screens: a label may be as long as an airline name, so it goes above its value rather
+   than beside it, and is never broken. */
+@media (max-width: 480px) {
+    .flight-details__panel {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 16px;
+    }
+
+    .flight-details__row {
+        display: block;
+    }
 }

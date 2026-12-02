@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { displayDeparture, connectionLabel, connectionAirline, showCodeshareBadge } from './flightDetails.js';
+import { displayDeparture, connectionLabel, connectionAirline, showCodeshareBadge, formatFlightNumber, formatPoint } from './flightDetails.js';
 
 test('displayDeparture prefers First Departure Time', () => {
     const offer = { "First Departure Time": "2026-12-02T10:40:00", "Departure Time": "2026-12-02T22:00:00" };
@@ -55,4 +55,36 @@ test('showCodeshareBadge still follows is Marketing Codeshare on direct offers',
     assert.equal(showCodeshareBadge({ "Segment Count": 1, "is Marketing Codeshare": false }), false);
     assert.equal(showCodeshareBadge({ "is Marketing Codeshare": true }), true);
     assert.equal(showCodeshareBadge({ "Segment Count": 1 }), false);
+});
+
+test('formatFlightNumber: code and number with no space and no padding', () => {
+    assert.equal(formatFlightNumber('NH', '0829'), 'NH829');
+    assert.equal(formatFlightNumber('AI', '8001'), 'AI8001');
+    assert.equal(formatFlightNumber('CI', '0157'), 'CI157');
+    assert.equal(formatFlightNumber('JL', 5103), 'JL5103');
+});
+
+test('formatFlightNumber: only leading zeros go, and a lone 0 stays', () => {
+    assert.equal(formatFlightNumber('XX', '0100'), 'XX100');
+    assert.equal(formatFlightNumber('XX', '0'), 'XX0');
+    assert.equal(formatFlightNumber('XX', '000'), 'XX0');
+});
+
+test('formatFlightNumber: the carrier name follows in full-width brackets when given', () => {
+    assert.equal(formatFlightNumber('NH', '0829', 'ANA'), 'NH829（ANA）');
+});
+
+test('formatFlightNumber: no code gives the bare number; no number gives null', () => {
+    assert.equal(formatFlightNumber(null, '0829'), '829');
+    assert.equal(formatFlightNumber('NH', null), null);
+    assert.equal(formatFlightNumber('NH', ''), null);
+    assert.equal(formatFlightNumber('NH', undefined, 'ANA'), null);
+});
+
+test('formatPoint: airport, then "2月22日 11:15"; either half may be missing', () => {
+    assert.equal(formatPoint('NRT', '2027-02-22T11:15:00'), 'NRT 2月22日 11:15');
+    assert.equal(formatPoint('NRT', null), 'NRT');
+    assert.equal(formatPoint(null, '2027-02-22T11:15:00'), '2月22日 11:15');
+    assert.equal(formatPoint(null, null), null);
+    assert.equal(formatPoint('NRT', 'garbage'), 'NRT');
 });

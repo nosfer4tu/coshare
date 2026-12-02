@@ -163,6 +163,10 @@
     max-width: 65ch;
     color: var(--color-ink);
     margin: 0 0 16px;
+    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    word-break: auto-phrase;
+    line-break: strict;
+    overflow-wrap: anywhere;
 }
 
 .pair-summary__search {
@@ -235,6 +239,10 @@
     max-width: 65ch;
     color: var(--color-ink);
     margin: 0;
+    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    word-break: auto-phrase;
+    line-break: strict;
+    overflow-wrap: anywhere;
 }
 
 /* Narrow screens: the two fares stack, the vertical rule becomes a horizontal one. */
