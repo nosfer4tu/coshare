@@ -150,6 +150,9 @@ Small, reviewable diffs. Show the diff before explaining it.
   AND the 最安月/最高値月 stat cards, server-side, in `api/_lib/trend_service.py` (the only place;
   `local_server.py` and the Vercel handlers call it). Search itself is not date-limited.
 - Prices JPY; fixed rate ¥155/USD (real-time FX is post-demo roadmap).
+  The normalizer converts USD offers at that fixed 155 and turns a JPY amount into a number; any other
+  currency is left as Duffel sent it, so the UI hides every offer whose `Currency` is not JPY
+  (`isJpyOffer` in `groupOffers.js`), and `price_history` never records one.
 - Booking links: static map `frontend/src/constants/airlineBookingUrls.js`, keyed by
   IATA code, values are official-site URLs (Japan locale where available). URLs are
   hand-verified by clicking — an agent must not "correct" them from pattern-guessing

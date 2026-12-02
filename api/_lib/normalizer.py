@@ -17,6 +17,9 @@ def normalize_offers(raw_response):
         if offer_dict["Currency"] == "USD":
             offer_dict["Total Amount"] = round(float(offers['total_amount']) * 155)
             offer_dict["Currency"] = "JPY"
+        elif offer_dict["Currency"] == "JPY":
+            # Duffel sends the amount as a string ("38766.00"); the UI and the price history need a number.
+            offer_dict["Total Amount"] = round(float(offers['total_amount']))
         offer_dict["Owner Airline"] = display_carrier.get("name") or offers['owner']['name']
         offer_dict["Owner Airline IATA"] = display_carrier.get("iata_code") or offers['owner']['iata_code']
         # Additive detail keys, all from slices[0].segments[0] (same segment as the display carrier).

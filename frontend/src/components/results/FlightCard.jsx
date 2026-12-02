@@ -5,7 +5,7 @@ import VerifiedBadge from "./VerifiedBadge";
 import AirlineTrustBlock from "../common/AirlineTrustBlock";
 import { groupOperator } from "../../utils/airlineTrust";
 import { airlineDisplayName } from "../../constants/airlineNames";
-import { halfWidthYen } from "../../utils/realPrices";
+import { formatYen } from "../../utils/realPrices";
 function FlightCard({offer, getVerifiedCheck, trust}){
     const connection = connectionLabel(offer);
     const operator = groupOperator([offer]);
@@ -32,7 +32,7 @@ function FlightCard({offer, getVerifiedCheck, trust}){
                     <span>{new Date(offer["Arrival Time"]).toLocaleString('ja-JP')}</span>
                 </div>
                 <p className="flight-card__price">
-                    {halfWidthYen(offer["Total Amount"].toLocaleString('ja-JP', {style: 'currency', currency: 'JPY'}))}
+                    {formatYen(offer["Total Amount"])}
                 </p>
                 {showCodeshareBadge(offer) &&
                     <span className="flight-card__codeshare-badge">コードシェア便</span>

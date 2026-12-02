@@ -8,6 +8,12 @@ function isConnecting(offer) {
     return offer["Segment Count"] > 1;
 }
 
+// Prices are only shown, compared and paired in yen. An offer in another currency (the backend
+// leaves those unconverted) or without a currency is left out.
+export function isJpyOffer(offer) {
+    return offer["Currency"] === "JPY";
+}
+
 // Returns the groups to render, in display order. A group of 2+ offers is a codeshare group
 // (CodeShareCard); a group of 1 is a FlightCard.
 //   codeshare mode: connecting offers are dropped, and a single nonstop offer is kept only
@@ -15,7 +21,8 @@ function isConnecting(offer) {
 //   both mode:      each connecting offer is its own single-offer group.
 // Order: codeshare groups with a real gap (largest gap first; equal gaps keep the order the
 // groups first appeared in), tied codeshare groups, then single offers.
-export function groupOffers(offers, mode) {
+export function groupOffers(allOffers, mode) {
+    const offers = allOffers.filter(isJpyOffer);
     const connecting = offers.filter(isConnecting);
     const grouped = offers.filter((offer) => !isConnecting(offer)).reduce((groups, offer) => {
         // Airports are part of the key: two airports of one city can share a departure time and

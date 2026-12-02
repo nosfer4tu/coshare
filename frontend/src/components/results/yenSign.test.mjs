@@ -110,7 +110,7 @@ test('source: no file formats yen with its own currency call, and none types the
         assert.ok(!text.includes(FULL_WIDTH), `${file} types the full-width sign`);
         if (/style:\s*["']currency["']/.test(text)) own.push(file.slice(srcDir.length));
     }
-    // formatYen itself, and the one card price that must keep its exact old output.
-    assert.deepEqual(own.sort(), ['components/results/FlightCard.jsx', 'utils/realPrices.js']);
-    assert.match(readFileSync(join(srcDir, 'components/results/FlightCard.jsx'), 'utf-8'), /halfWidthYen\(/);
+    // Only formatYen itself; every other amount, the single-flight card included, goes through it.
+    assert.deepEqual(own.sort(), ['utils/realPrices.js']);
+    assert.match(readFileSync(join(srcDir, 'components/results/FlightCard.jsx'), 'utf-8'), /formatYen\(offer\["Total Amount"\]\)/);
 });
