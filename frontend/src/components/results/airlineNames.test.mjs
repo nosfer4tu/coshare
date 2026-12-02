@@ -75,8 +75,8 @@ test('NRT-BOM panel: Japanese names in the boxes, operator line, buttons, note a
     const html = nrtPanel();
     assert.deepEqual(texts(html, 'pair-summary__fare-name'), ['エア・インディア AI8001', 'ANA NH829']);
     assert.ok(texts(html, 'pair-summary__sub').includes('どちらもANAの便です'));
-    assert.match(html, />エア・インディア公式サイトで探す ↗</);
-    assert.match(html, />ANA公式サイトで探す ↗</);
+    assert.match(html, /aria-label="エア・インディア公式サイトで探す">公式サイトで探す ↗</);
+    assert.match(html, /aria-label="ANA公式サイトで探す">公式サイトで探す ↗</);
     assert.ok(html.includes('この便はANAが運航しています。エア・インディアとANAがそれぞれ別の便名で販売しています(コードシェア便)。'));
     assert.deepEqual(texts(html, 'trust-block__name'), ['ANA']);
 });
@@ -85,7 +85,7 @@ test('Duffel card: Japanese names by IATA code, including the operator and its t
     const html = renderCard({ offers: [offer('BR', 'EVA Air', 100), offer('NH', 'All Nippon Airways', 300)], trust });
     assert.deepEqual(texts(html, 'pair-summary__fare-name'), ['エバー航空', 'ANA']);
     assert.ok(texts(html, 'pair-summary__sub').includes('どちらもエバー航空の便です'));
-    assert.match(html, />エバー航空公式サイトで探す ↗</);
+    assert.match(html, /aria-label="エバー航空公式サイトで探す">公式サイトで探す ↗</);
     assert.ok(html.includes('この便はエバー航空が運航しています。エバー航空とANAがそれぞれ別の便名で販売しています(コードシェア便)。'));
     assert.deepEqual(texts(html, 'trust-block__name'), ['エバー航空']);
     // Without flight numbers the bar graph names the airlines, in the same way.

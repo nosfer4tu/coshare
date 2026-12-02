@@ -1,5 +1,5 @@
-/* Reference data in a printed-timetable style: no box, thin ruled rows, a heavier rule above each
-   pair. Four text sizes only (28 / 20 / 16 / 13), an 8px grid, existing colour variables only. */
+/* Reference data: ruled rows for the 最安 lines and the table, and each pair as a card (.pair-summary,
+   see DESIGN.md). Four text sizes only (28 / 20 / 16 / 13), an 8px grid, existing colour variables only. */
 .real-prices {
     margin: 0 0 24px;
     padding: 16px 0;
@@ -124,16 +124,11 @@
     margin: 0 0 16px;
 }
 
+/* Each pair is a white card (.pair-summary) on the panel, 16px apart. */
 .real-prices__pair-list {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-}
-
-/* A heavier rule at the top of each pair. */
-.real-prices__pair {
-    padding-top: 16px;
-    border-top: 2px solid var(--color-ink);
+    gap: 16px;
 }
 
 .real-prices__search {

@@ -1,12 +1,14 @@
-/* A single-flight card in the same system as the pair card: flat, a 2px rule on top, ruled rows,
-   four text sizes (28 / 20 / 16 / 13), an 8px grid, existing colour variables only. */
+/* A single-flight card, the same skin as the pair card (.pair-summary): white, 1px border,
+   12px radius, the --card-shadow (bottom and right edges only). Four text sizes (28 / 20 / 16 / 13), an 8px grid, existing
+   colour variables only. Rows below the summary run edge to edge, with hairlines. */
 .flight-card {
-    background: none;
-    border: 0;
-    border-top: 2px solid var(--color-ink);
-    border-radius: 0;
-    padding: 16px 0 0;
-    margin-bottom: 16px;
+    --card-pad: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    padding: 0;
+    margin: 0;
 }
 
 .flight-card__summary {
@@ -14,11 +16,59 @@
     grid-template-columns: minmax(0, 1fr) auto 8em;
     gap: 8px 16px;
     align-items: baseline;
-    margin-bottom: 16px;
+    padding: var(--card-pad);
 }
 
+/* The trust row: a hairline above it; its summary and opened body take the card's side padding. */
 .flight-card__trust:not(:empty) {
-    margin-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.flight-card__trust .trust-block__details {
+    border-top: 0;
+}
+
+.flight-card__trust .trust-block__summary {
+    padding-left: var(--card-pad);
+    padding-right: calc(var(--card-pad) + 28px);
+    border-radius: 0;
+}
+
+.flight-card__trust .trust-block__summary::after {
+    right: var(--card-pad);
+}
+
+.flight-card__trust .trust-block__summary:focus-visible {
+    outline-offset: -2px;
+}
+
+.flight-card__trust .trust-block__body {
+    padding: 0 var(--card-pad) 16px;
+}
+
+/* The details toggle: a full-width 48px row with the chevron at the right; it closes the card. */
+.flight-card .flight-details {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+}
+
+.flight-card .flight-details__toggle {
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 8px var(--card-pad);
+}
+
+.flight-card .flight-details__toggle[aria-expanded="false"] {
+    border-radius: 0 0 11px 11px;
+}
+
+.flight-card .flight-details__toggle:focus-visible {
+    outline-offset: -2px;
+    border-radius: 0;
+}
+
+.flight-card .flight-details__panel {
+    padding: 8px var(--card-pad) var(--card-pad);
 }
 
 .flight-card__airline {
@@ -61,12 +111,12 @@
     white-space: nowrap;
 }
 
-/* Small square-cornered bordered labels, not filled pills. */
+/* Small bordered labels (6px radius), not filled pills. */
 .flight-card__codeshare-badge,
 .flight-card__connection {
     padding: 0 8px;
     border: 1px solid var(--color-body);
-    border-radius: 2px;
+    border-radius: 6px;
     background: none;
     font-size: 13px;
     font-weight: 500;
@@ -86,6 +136,10 @@
 
 /* Narrow screens: name and price on the first line, the times on the second. */
 @media (max-width: 600px) {
+    .flight-card {
+        --card-pad: 16px;
+    }
+
     .flight-card__summary {
         grid-template-columns: minmax(0, 1fr) auto;
     }

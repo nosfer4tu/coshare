@@ -23,10 +23,11 @@
     margin-top: 8px;
 }
 
+/* The result cards sit directly on the page, 16px apart. */
 .results-page__list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 16px;
 }
 
 .results-page__section-label {

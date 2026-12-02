@@ -67,16 +67,16 @@ test('official basis: headline, boxes and GapBar all use the official prices', (
     const html = officialPair();
     assert.equal(headline(html), '¥63,720 安い');
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /CI157安い¥39,510公式サイトの価格/);
-    assert.match(pricier, /JL5103¥103,230公式サイトの価格/);
+    assert.match(cheaper, /CI157安い公式サイトの価格Skyscanner上の最安: ¥39,509\(Kiwi\.com\)¥39,510/);
+    assert.match(pricier, /JL5103公式サイトの価格Skyscanner上の最安: ¥101,590\(TeaFlight\)¥103,230/);
     assert.equal(barLabel(html), 'CI157 ¥39,510、JL5103 ¥103,230、差額 ¥63,720');
 });
 
-test('official basis: the Skyscanner line under each box, below the button; no note', () => {
+test('official basis: the Skyscanner line in each name cell, above the price and button; no note', () => {
     const html = officialPair();
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /公式サイトで探す ↗Skyscanner上の最安: ¥39,509\(Kiwi\.com\)$/);
-    assert.match(pricier, /公式サイトで探す ↗Skyscanner上の最安: ¥101,590\(TeaFlight\)$/);
+    assert.match(cheaper, /Skyscanner上の最安: ¥39,509\(Kiwi\.com\)¥39,510[^¥]*公式サイトで探す ↗$/);
+    assert.match(pricier, /Skyscanner上の最安: ¥101,590\(TeaFlight\)¥103,230[^¥]*公式サイトで探す ↗$/);
     assert.equal(count(html, NOTE), 0);
     for (const box of [cheaper, pricier]) assert.doesNotMatch(box, /での価格|公式サイトの価格: /);
 });
@@ -95,8 +95,8 @@ test('seller basis: headline, boxes and GapBar all use the seller prices', () =>
     const html = sellerPair();
     assert.equal(headline(html), '¥156,119 安い');
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /BR131安い¥40,688Flightnetworkでの価格/);
-    assert.match(pricier, /NH5811¥196,807Kiwi\.comでの価格/);
+    assert.match(cheaper, /BR131安いFlightnetworkでの価格¥40,688/);
+    assert.match(pricier, /NH5811Kiwi\.comでの価格公式サイトの価格: ¥206,510¥196,807/);
     assert.equal(barLabel(html), 'BR131 ¥40,688、NH5811 ¥196,807、差額 ¥156,119');
 });
 
@@ -104,7 +104,7 @@ test('seller basis: the site price only where stored and different; one note und
     const html = sellerPair();
     const [cheaper, pricier] = boxes(html);
     assert.doesNotMatch(cheaper, /公式サイトの価格/);
-    assert.match(pricier, /公式サイトの価格: ¥206,510$/);
+    assert.match(pricier, /公式サイトの価格: ¥206,510¥196,807/);
     assert.doesNotMatch(html, /Skyscanner上の最安/);
     assert.equal(count(html, NOTE), 1);
     const at = html.indexOf(NOTE);
@@ -115,14 +115,14 @@ test('seller basis: the site price only where stored and different; one note und
 test('seller basis: no note when both shown prices come from the airlines\' own sites', () => {
     const html = render(side('ANA', 'NH1', 100, 'ANA公式サイト'), side('EVA Air', 'BR1', 300, 'EVA Air'));
     assert.equal(count(html, NOTE), 0);
-    for (const box of boxes(html)) assert.match(box, /¥(100|300)公式サイトの価格/);
+    for (const box of boxes(html)) assert.match(box, /公式サイトの価格¥(100|300)/);
 });
 
 test('order flips when official prices rank the other way: the 安い tag follows the shown price', () => {
     const html = render(side('A', 'AA1', 100, 'HIS', 500), side('B', 'BB1', 200, 'HIS', 400));
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /BB1安い¥400/);
-    assert.match(pricier, /AA1¥500/);
+    assert.match(cheaper, /BB1安い公式サイトの価格Skyscanner上の最安: ¥200\(HIS\)¥400/);
+    assert.match(pricier, /AA1公式サイトの価格Skyscanner上の最安: ¥100\(HIS\)¥500/);
     assert.equal(headline(html), '¥100 安い');
     assert.equal(barLabel(html), 'BB1 ¥400、AA1 ¥500、差額 ¥100');
 });

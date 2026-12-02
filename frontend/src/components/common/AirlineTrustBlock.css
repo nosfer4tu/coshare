@@ -15,11 +15,38 @@
     border-top: 1px solid var(--color-border);
 }
 
+/* A 48px dropdown row: the name and the safety dots, a chevron at the right. */
 .trust-block__summary {
-    cursor: pointer;
-    padding: 8px 0;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 28px 8px 0;
     line-height: 28px;
     border-radius: 2px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.trust-block__summary::-webkit-details-marker {
+    display: none;
+}
+
+.trust-block__summary::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--color-body);
+    border-bottom: 2px solid var(--color-body);
+    transform: translateY(-70%) rotate(45deg);
+}
+
+.trust-block__details[open] > .trust-block__summary::after {
+    transform: translateY(-30%) rotate(-135deg);
 }
 
 .trust-block__summary:focus-visible,

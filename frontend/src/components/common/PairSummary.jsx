@@ -3,38 +3,30 @@ import GapBar from './GapBar';
 import AirlineTrustBlock from './AirlineTrustBlock';
 import SkyscannerLink from './SkyscannerLink';
 import { formatYen } from '../../utils/realPrices';
-import { clipboardAvailable, contextLine, createCopyConfirmation, searchMemo } from '../../utils/pairSummary';
+import {
+    airportLabel, arrivalMarker, clipboardAvailable, createCopyConfirmation, formatDateWithWeekday, searchMemo,
+    SEPARATOR,
+} from '../../utils/pairSummary';
 import { airlineDisplayName } from '../../constants/airlineNames';
 import './PairSummary.css';
 
+// One fare as a row: code badge | name, flight number and the small lines | price | official-site
+// button. The badge is the airline's own two-letter code from the data, decoration only (the name
+// beside it says the same), so it is hidden from screen readers.
 function FareBox({ fare, isCheaper }) {
     const name = airlineDisplayName(fare.airlineCode, fare.airline);
     return (
         <li className="pair-summary__fare">
-            <div className="pair-summary__fare-head">
-                <p className="pair-summary__fare-name">
-                    {[name, fare.flightNumber].filter(Boolean).join(' ')}
-                </p>
-                {isCheaper && <span className="pair-summary__tag">安い</span>}
-            </div>
-            <p className={`mono pair-summary__price${isCheaper ? ' pair-summary__price--cheaper' : ''}`}>
-                {formatYen(fare.price)}
-            </p>
-            {fare.priceSource && <p className="pair-summary__seller">{fare.priceSource}</p>}
-            {fare.badge}
-            <div className="pair-summary__action">
-                {fare.officialUrl ? (
-                    <a
-                        className="pair-summary__button"
-                        href={fare.officialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        {`${name}公式サイトで探す ↗`}
-                    </a>
-                ) : (
-                    <p className="pair-summary__no-site">公式サイトで検索してください</p>
-                )}
+            {fare.airlineCode && <span className="mono pair-summary__code" aria-hidden="true">{fare.airlineCode}</span>}
+            <div className="pair-summary__fare-main">
+                <div className="pair-summary__fare-head">
+                    <p className="pair-summary__fare-name">
+                        {[name, fare.flightNumber].filter(Boolean).join(' ')}
+                    </p>
+                    {isCheaper && <span className="pair-summary__tag">安い</span>}
+                </div>
+                {fare.priceSource && <p className="pair-summary__seller">{fare.priceSource}</p>}
+                {fare.badge}
                 {fare.sitePrice != null && (
                     <p className="pair-summary__other-price">
                         {`${fare.siteLabel}: `}<span className="mono">{formatYen(fare.sitePrice)}</span>
@@ -46,7 +38,70 @@ function FareBox({ fare, isCheaper }) {
                     </p>
                 )}
             </div>
+            <p className={`mono pair-summary__price${isCheaper ? ' pair-summary__price--cheaper' : ''}`}>
+                {formatYen(fare.price)}
+            </p>
+            <div className="pair-summary__action">
+                {fare.officialUrl ? (
+                    <a
+                        className="pair-summary__button"
+                        href={fare.officialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${name}公式サイトで探す`}
+                    >
+                        公式サイトで探す ↗
+                    </a>
+                ) : (
+                    <p className="pair-summary__no-site">公式サイトで検索してください</p>
+                )}
+            </div>
         </li>
+    );
+}
+
+// One end of the route: the time large, the airport under it. Renders nothing when both are unknown.
+function RouteEnd({ time, airport, marker }) {
+    if (!time && !airport) return null;
+    return (
+        <div className="pair-summary__end">
+            {time && (
+                <p className="mono pair-summary__time">
+                    {time}
+                    {marker && <span className="pair-summary__marker">{marker}</span>}
+                </p>
+            )}
+            {airport && <p className="pair-summary__airport">{airportLabel(airport)}</p>}
+        </div>
+    );
+}
+
+// The top scan row: departure | thin line carrying the date and "直行" | arrival, and the gap
+// headline at its right (under it on narrow screens). No duration: the data has none.
+function ScanRow({ flight, hasGap, gap }) {
+    const { origin, destination, departure, arrival, stops } = flight;
+    const line = [formatDateWithWeekday(flight.date), stops].filter(Boolean).join(SEPARATOR);
+    const hasRoute = Boolean(departure || arrival || origin || destination);
+    return (
+        <div className="pair-summary__scan">
+            {(hasRoute || line) && (
+                <div className="pair-summary__route">
+                    <RouteEnd time={departure} airport={origin} />
+                    <div className="pair-summary__path">
+                        {line && <p className="pair-summary__path-text">{line}</p>}
+                        <span className="pair-summary__path-line" aria-hidden="true" />
+                    </div>
+                    <RouteEnd time={arrival} airport={destination} marker={arrival ? arrivalMarker(flight) : ''} />
+                </div>
+            )}
+            {hasGap ? (
+                <p className="pair-summary__headline">
+                    <span className="mono">{formatYen(gap)}</span> 安い
+                </p>
+            ) : (
+                <p className="pair-summary__headline pair-summary__headline--tie">どちらも同じ価格です</p>
+            )}
+        </div>
     );
 }
 
@@ -92,39 +147,33 @@ function PairSummary({
 }) {
     const [cheaper, pricier] = fares;
     const hasGap = gap > 0;
-    const context = contextLine(flight);
     const memo = searchMemo(flight, fares.map((fare) => fare.flightNumber));
     const [cheaperName, pricierName] = fares.map((fare) => airlineDisplayName(fare.airlineCode, fare.airline));
     const operator = operatorName ? airlineDisplayName(operatorCode, operatorName) : null;
 
     return (
         <div className="pair-summary">
-            {context && <p className="pair-summary__context">{context}</p>}
-            {hasGap ? (
-                <p className="pair-summary__headline">
-                    <span className="mono">{formatYen(gap)}</span> 安い
-                </p>
-            ) : (
-                <p className="pair-summary__headline pair-summary__headline--tie">どちらも同じ価格です</p>
-            )}
-            {hasGap && <p className="pair-summary__sub">同じ飛行機に、安く乗れる売り場があります。</p>}
-            {operator && <p className="pair-summary__sub">{`どちらも${operator}の便です`}</p>}
+            <div className="pair-summary__top">
+                <ScanRow flight={flight} hasGap={hasGap} gap={gap} />
+                {hasGap && <p className="pair-summary__sub">同じ飛行機に、安く乗れる売り場があります。</p>}
+                {operator && <p className="pair-summary__sub">{`どちらも${operator}の便です`}</p>}
 
-            <ul className="pair-summary__fares">
-                <FareBox fare={cheaper} isCheaper={hasGap} />
-                <FareBox fare={pricier} isCheaper={false} />
-            </ul>
-            {showSellerNote && (
-                <p className="pair-summary__price-note">
-                    表示価格はSkyscannerで見つかった販売サイトの価格です。公式サイトでは価格が異なる場合があります。
-                </p>
-            )}
+                <ul className="pair-summary__fares">
+                    <FareBox fare={cheaper} isCheaper={hasGap} />
+                    <FareBox fare={pricier} isCheaper={false} />
+                </ul>
+                {showSellerNote && (
+                    <p className="pair-summary__price-note">
+                        表示価格はSkyscannerで見つかった販売サイトの価格です。公式サイトでは価格が異なる場合があります。
+                    </p>
+                )}
 
-            {searchHref && (
-                <div className="pair-summary__search">
-                    <SkyscannerLink href={searchHref} />
-                </div>
-            )}
+                {searchHref && (
+                    <div className="pair-summary__search">
+                        <SkyscannerLink href={searchHref} />
+                    </div>
+                )}
+            </div>
             {memo && <SearchMemo memo={memo} />}
             <div className="pair-summary__trust">
                 <AirlineTrustBlock operatingCode={operatingCode} airlineName={trustName} trust={trust} />

@@ -46,8 +46,8 @@ test('official basis: each main price names its own check date', () => {
         side('A', 'AA1', 100, 'HIS', 110, '2026-12-01'),
         side('B', 'BB1', 200, 'HIS', 210, '2026-11-30'),
     ));
-    assert.match(cheaper, /¥110公式サイトの価格\(12月1日確認\)/);
-    assert.match(pricier, /¥210公式サイトの価格\(11月30日確認\)/);
+    assert.match(cheaper, /公式サイトの価格\(12月1日確認\)Skyscanner上の最安: ¥100\(HIS\)¥110/);
+    assert.match(pricier, /公式サイトの価格\(11月30日確認\)Skyscanner上の最安: ¥200\(HIS\)¥210/);
 });
 
 test('official basis: no date where the entry has none, even beside a fare that has one', () => {
@@ -56,7 +56,7 @@ test('official basis: no date where the entry has none, even beside a fare that 
         side('B', 'BB1', 200, 'HIS', 210),
     ));
     assert.match(cheaper, /公式サイトの価格\(12月1日確認\)/);
-    assert.match(pricier, /¥210公式サイトの価格/);
+    assert.match(pricier, /公式サイトの価格Skyscanner上の最安: ¥200\(HIS\)¥210/);
     assert.doesNotMatch(pricier, /\d月\d+日確認/);
 });
 
@@ -64,7 +64,7 @@ test('seller basis: the small official-price line carries the date', () => {
     const html = render(side('A', 'AA1', 100, 'HIS'), side('B', 'BB1', 300, 'HIS', 310, '2026-12-01'));
     const [cheaper, pricier] = boxes(html);
     assert.match(pricier, /公式サイトの価格\(12月1日確認\): ¥310/);
-    assert.match(pricier, /¥300HISでの価格/);
+    assert.match(pricier, /HISでの価格公式サイトの価格\(12月1日確認\): ¥310¥300/);
     assert.doesNotMatch(cheaper, /\d月\d+日確認/);
 });
 
@@ -92,8 +92,8 @@ test('stored data: BR131/NH5811 is on the official basis with a gap of 155,410, 
     const html = render(br, nh, route.entries);
     assert.equal(headline(html), '¥155,410 安い');
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /BR131安い¥51,100公式サイトの価格\(12月1日確認\).*Skyscanner上の最安: ¥40,688\(Flightnetwork\)$/);
-    assert.match(pricier, /NH5811¥206,510公式サイトの価格\(12月1日確認\).*Skyscanner上の最安: ¥196,807\(Kiwi\.com\)$/);
+    assert.match(cheaper, /BR131安い公式サイトの価格\(12月1日確認\)Skyscanner上の最安: ¥40,688\(Flightnetwork\)¥51,100/);
+    assert.match(pricier, /NH5811公式サイトの価格\(12月1日確認\)Skyscanner上の最安: ¥196,807\(Kiwi\.com\)¥206,510/);
     assert.match(plain(html), /差額 ¥155,410/);
     assert.doesNotMatch(html, /表示価格はSkyscannerで見つかった/);
 });

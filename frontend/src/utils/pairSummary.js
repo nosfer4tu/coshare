@@ -36,11 +36,11 @@ export function formatDateWithWeekday(isoDate) {
     return `${formatMonthDay(isoDate)}(${weekday})`;
 }
 
-function airportLabel(code) {
+export function airportLabel(code) {
     return Object.hasOwn(airportNames, code) ? `${airportNames[code]}(${code})` : code;
 }
 
-function arrivalMarker({ date, arrivalDate }) {
+export function arrivalMarker({ date, arrivalDate }) {
     const from = localDate(date);
     const to = localDate(arrivalDate);
     if (!from || !to) return '';
@@ -51,7 +51,7 @@ function arrivalMarker({ date, arrivalDate }) {
 
 // The display separator: a non-breaking space before the dot keeps "・" at the end of a line
 // instead of the start of the next one. Only for text shown on screen, never for copied text.
-const SEPARATOR = '\u00A0・ ';
+export const SEPARATOR = '\u00A0・ ';
 
 // "2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行" (U+00A0 before each "・")
 export function contextLine(flight) {

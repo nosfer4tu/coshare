@@ -1,9 +1,5 @@
-/* The card's content is PairSummary (components/common). Flat: a 2px rule on top, no box. */
+/* The card itself is .pair-summary (components/common); this wrapper adds nothing, so the list's
+   12px gap is the space between cards. */
 .codeshare-card {
-    background: none;
-    border: 0;
-    border-top: 2px solid var(--color-ink);
-    border-radius: 0;
-    padding: 16px 0 0;
-    margin-bottom: 16px;
+    margin: 0;
 }

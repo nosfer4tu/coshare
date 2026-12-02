@@ -59,14 +59,25 @@ Tinted neutrals carry the surface; a single teal/cyan accent is reserved for wha
 
 ## 4. Elevation
 
-Flat by default, per the Restrained motion energy and minimal personality. Depth is conveyed through the Surface/Paper neutral step and thin borders, not shadows. A shadow may appear only as a direct response to interaction (hover on an actionable result row, a focused input, an open dropdown) — never as ambient decoration on static cards.
+Owner's decision (December 2026, replaces the earlier flat-at-rest rule): result cards carry one soft shadow on their **bottom and right edges only**. Everywhere else depth still comes from the Surface/Paper step and thin borders, and other shadows (a dropdown, a focused input, a hovered row) appear only in response to interaction.
+
+The shadow is one token, `--card-shadow` in `frontend/src/index.css`: `4px 4px 10px -2px` at 12% Ink (via `color-mix`). The offset is down-right and the spread is negative, so the top and left edges stay clean. Both card types read the token (`.pair-summary`, `.flight-card`); change it in that one place.
+Crisp alternative, not in use: `--card-shadow: 3px 3px 0 var(--color-border);`.
 
 ### Named Rules
-**The Flat-At-Rest Rule.** Result cards, search bar, and nav sit flush against Paper with a Border-colored 1px rule, not a shadow. Shadows are reserved for transient, interactive states only.
+**The One Card Shadow Rule.** The bottom-right `--card-shadow` belongs to result cards (the fare pair and the single flight) and nothing else. No other static surface gets an ambient shadow, and a card never gets a second one.
 
 ## 5. Components
 
-No components exist yet in styled form — the frontend (SearchBar, FlightCard, CodeShareCard, PriceTrendChart, Navbar) is currently unstyled Vite scaffolding. Re-run `$impeccable document` in scan mode once these are styled to capture real component specs.
+### Result cards (fare pair and single flight)
+Owner's decision (December 2026). Implemented in `PairSummary.css` (the pair card, shared by the Duffel pair and the real-price pair) and `FlightCard.css`.
+- **Card:** Surface (white) background, 1px Border, **12px radius**, `--card-shadow`. The cards sit directly on the Paper page background, 16px apart. There is no grey tray or panel behind them. Inner padding is 20px (16px at 600px and below).
+- **Rows:** below the top section, the search memo, the trust summary and くわしく見る are full-width rows separated by 1px hairlines. The two dropdowns are 48px high with a chevron and are closed by default.
+- **Radii:** cards 12px; buttons and the copy button 8px; tags (安い, コードシェア便, 乗り継ぎ) and code badges 6px. Full pills stay reserved for filters and mode selectors.
+- **Code badges, not logos:** each fare row starts with a square bordered badge holding the airline's own two-letter code from the data. No airline logos or images.
+- **Fare buttons:** the two official-site buttons are equal in weight (same outline style, same 170px width at wide screens, full width at 600px and below). Neither seller is promoted. The visible text is "公式サイトで探す ↗"; the airline name is in the `aria-label`.
+- **Scan row:** large departure and arrival times in mono, a thin line carrying the date and 直行, airports under the times, and the gap headline at the right (under the row at 600px and below). No duration is shown unless the data has one.
+- **Not yet moved to this style:** the price-gap explainer toggle, the real-price table and its badges, the loading skeleton and the link focus rings still use the earlier 2px-radius, square look.
 
 ## 6. Do's and Don'ts
 
@@ -80,6 +91,7 @@ No components exist yet in styled form — the frontend (SearchBar, FlightCard, 
 ### Don't:
 - **Don't** use a generic SaaS/AI template look: no cream/sand backgrounds, no gradient text, no tiny uppercase eyebrow labels above every section, no identical repeating card grids, no glassmorphism-as-decoration.
 - **Don't** replicate the cluttered legacy travel-site look — no banner-ad density, no popup upsells, no overwhelming comparison tables, no competing CTAs. Specifically: nothing that reads like Expedia or Kayak circa 2015.
-- **Don't** pair `border: 1px solid` with a soft wide `box-shadow` on the same card or button — pick one.
-- **Don't** round cards or inputs beyond 12–16px; save full-pill radii for tags/badges only.
-- **Don't** apply ambient shadows to static, at-rest surfaces — shadows are interaction-only per the Flat-At-Rest Rule.
+- **Don't** round cards or inputs beyond 12–16px (result cards are 12px); save full-pill radii for filters and mode selectors.
+- **Don't** put a shadow on any static surface other than the result cards, and never on the top or left edges: the card shadow is `--card-shadow`, bottom-right only.
+- **Don't** put a grey panel or tray behind the result cards.
+- **Don't** use airline logos or images; the two-letter code badge stands in for them.

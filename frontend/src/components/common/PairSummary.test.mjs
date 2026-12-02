@@ -96,14 +96,17 @@ test('headline: a string amount from Duffel is formatted like a number', () => {
     assert.match(html, />(￥|¥)39,509</);
 });
 
-test('level 1 order: context, headline, fare boxes, memo, trust block, then level 2', () => {
+test('level 1 order: scan row, headline, fare boxes, memo, trust block, then level 2', () => {
     for (const [name, html] of both()) {
-        const order = ['pair-summary__context', 'pair-summary__headline', 'pair-summary__fares', 'pair-summary__memo',
+        const order = ['pair-summary__scan', 'pair-summary__headline', 'pair-summary__fares', 'pair-summary__memo',
             'trust-block', 'pair-summary__more'].map((cls) => html.indexOf(`class="${cls}`));
         assert.ok(order.every((i) => i > -1), `${name}: ${order}`);
         assert.deepEqual(order, [...order].sort((a, b) => a - b), name);
-        assert.ok(
-            html.includes('2月22日(月)\u00A0・ 大阪(KIX) → 台北(TPE)\u00A0・ 12:45 → 15:00\u00A0・ 直行'), `${name}: context line`);
+        assert.ok(html.includes('2月22日(月)\u00A0・ 直行'), `${name}: date and stops line`);
+        assert.match(html, /class="mono pair-summary__time">12:45</, `${name}: departure time`);
+        assert.match(html, /class="mono pair-summary__time">15:00</, `${name}: arrival time`);
+        assert.match(html, /class="pair-summary__airport">大阪\(KIX\)</, `${name}: origin`);
+        assert.match(html, /class="pair-summary__airport">台北\(TPE\)</, `${name}: destination`);
     }
 });
 
@@ -142,8 +145,8 @@ test('no 安い方 or 高い方 in the pair card or the panel', () => {
 test('buttons: one per box to that airline\'s official site, with one shared style', () => {
     for (const [name, html] of both()) {
         const [cheaper, pricier] = boxes(html);
-        assert.match(cheaper, /class="pair-summary__button" href="https:\/\/www\.china-airlines\.com\/jp\/jp"[^>]*>チャイナエアライン公式サイトで探す ↗</, name);
-        assert.match(pricier, /class="pair-summary__button" href="https:\/\/www\.jal\.co\.jp"[^>]*>JAL公式サイトで探す ↗</, name);
+        assert.match(cheaper, /class="pair-summary__button" href="https:\/\/www\.china-airlines\.com\/jp\/jp"[^>]*aria-label="チャイナエアライン公式サイトで探す">公式サイトで探す ↗</, name);
+        assert.match(pricier, /class="pair-summary__button" href="https:\/\/www\.jal\.co\.jp"[^>]*aria-label="JAL公式サイトで探す">公式サイトで探す ↗</, name);
         assert.equal(count(html, /class="pair-summary__button"/g), 2, name);
         assert.doesNotMatch(html, /codeshare-card__booking/, name);
     }
@@ -151,15 +154,16 @@ test('buttons: one per box to that airline\'s official site, with one shared sty
 
 test('buttons: Air India links to its official site', () => {
     const html = renderCard({ offers: [offer('ai', 'AI', 'Air India', '8001', 216870), jl] });
-    assert.match(html, /href="https:\/\/www\.airindia\.com\/"[^>]*>エア・インディア公式サイトで探す ↗</);
+    assert.match(html, /href="https:\/\/www\.airindia\.com\/"[^>]*aria-label="エア・インディア公式サイトで探す">公式サイトで探す ↗</);
 });
 
 test('no official URL: no button, a muted line instead', () => {
     const jx = offer('jx', 'JX', 'Starlux Airlines', '821', 30000);
     const [cheaper, pricier] = boxes(renderCard({ offers: [jx, jl] }));
-    assert.doesNotMatch(cheaper, /<a |公式サイトで探す/);
+    assert.doesNotMatch(cheaper, /<a /);
+    assert.doesNotMatch(cheaper.replace(/<[^>]*>/g, ''), /公式サイトで探す/);
     assert.match(cheaper, /class="pair-summary__no-site">公式サイトで検索してください</);
-    assert.match(pricier, /JAL公式サイトで探す/);
+    assert.match(pricier, /<a class="pair-summary__button"[^>]*>公式サイトで探す ↗<\/a>/);
     assert.doesNotMatch(pricier, /公式サイトで検索してください/);
 });
 
@@ -170,10 +174,10 @@ test('no official URL in the panel: an entry without a marketing code gets no bu
     assert.equal(count(html, /公式サイトで検索してください/g), 2);
 });
 
-test('official-site price: shown under the button only for the fare that has one', () => {
+test('official-site price: shown in the name cell, before the price and button, only for the fare that has one', () => {
     const [cheaper, pricier] = boxes(ciJlPanel(39510, null));
     assert.match(cheaper, /公式サイトの価格: <span class="mono">(￥|¥)39,510<\/span>/);
-    assert.ok(cheaper.indexOf('pair-summary__button') < cheaper.indexOf('公式サイトの価格'));
+    assert.ok(cheaper.indexOf('pair-summary__button') > cheaper.indexOf('公式サイトの価格'));
     assert.doesNotMatch(pricier, /公式サイトの価格/);
     assert.doesNotMatch(ciJlPanel(null, null), /公式サイトの価格/);
     assert.doesNotMatch(renderCard({ offers: [ci, jl] }), /公式サイトの価格/);
