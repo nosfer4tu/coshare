@@ -103,7 +103,7 @@ test('level 1 order: context, headline, fare boxes, memo, trust block, then leve
         assert.ok(order.every((i) => i > -1), `${name}: ${order}`);
         assert.deepEqual(order, [...order].sort((a, b) => a - b), name);
         assert.ok(
-            html.includes('2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行'), `${name}: context line`);
+            html.includes('2月22日(月)\u00A0・ 大阪(KIX) → 台北(TPE)\u00A0・ 12:45 → 15:00\u00A0・ 直行'), `${name}: context line`);
     }
 });
 
@@ -208,7 +208,7 @@ test('Skyscanner: the panel has one link below all pairs and none inside a pair'
     assert.doesNotMatch(html, /安い売り場を探す/);
 });
 
-const MEMO = '公式サイトで探すときの情報: 2月22日 ・ KIX→TPE ・ 12:45発 ・ CI157 / JL5103';
+const MEMO = '公式サイトで探すときの情報: 2月22日\u00A0・ KIX→TPE\u00A0・ 12:45発\u00A0・ CI157 / JL5103';
 
 test('search memo: the same text in both places', () => {
     for (const [name, html] of both()) {

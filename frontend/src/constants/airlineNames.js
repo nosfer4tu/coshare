@@ -21,6 +21,7 @@ const airlineNames = {
     MU: '中国東方航空',
     MH: 'マレーシア航空',
     TK: 'ターキッシュ エアラインズ',
+    VJ: 'ベトジェットエア',
 };
 
 // The name to show: the Japanese one for this code, else the name from the data.

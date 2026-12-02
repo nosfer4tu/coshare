@@ -49,7 +49,11 @@ function arrivalMarker({ date, arrivalDate }) {
     return days === 1 ? '(翌日)' : `(${formatMonthDay(arrivalDate)})`;
 }
 
-// "2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行"
+// The display separator: a non-breaking space before the dot keeps "・" at the end of a line
+// instead of the start of the next one. Only for text shown on screen, never for copied text.
+const SEPARATOR = '\u00A0・ ';
+
+// "2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行" (U+00A0 before each "・")
 export function contextLine(flight) {
     const { origin, destination, departure, arrival, stops } = flight;
     const route = origin && destination ? `${airportLabel(origin)} → ${airportLabel(destination)}` : null;
@@ -57,10 +61,11 @@ export function contextLine(flight) {
     if (departure && arrival) times = `${departure} → ${arrival}${arrivalMarker(flight)}`;
     else if (departure) times = `${departure}発`;
     else if (arrival) times = `${arrival}着${arrivalMarker(flight)}`;
-    return [formatDateWithWeekday(flight.date), route, times, stops].filter(Boolean).join(' ・ ') || null;
+    return [formatDateWithWeekday(flight.date), route, times, stops].filter(Boolean).join(SEPARATOR) || null;
 }
 
 // What to type into an official site: { text } to show and { copyText } for the clipboard.
+// copyText uses plain spaces only (U+0020), never the display text's non-breaking space.
 // Airports stay as codes. Null when nothing is known.
 export function searchMemo({ date, origin, destination, departure }, flightNumbers) {
     const route = origin && destination ? `${origin}→${destination}` : null;
@@ -69,7 +74,7 @@ export function searchMemo({ date, origin, destination, departure }, flightNumbe
     const shown = [monthDay, route, departure ? `${departure}発` : null, numbers].filter(Boolean);
     if (shown.length === 0) return null;
     return {
-        text: `公式サイトで探すときの情報: ${shown.join(' ・ ')}`,
+        text: `公式サイトで探すときの情報: ${shown.join(SEPARATOR)}`,
         copyText: [monthDay ? date : null, route, departure, numbers].filter(Boolean).join(' '),
     };
 }

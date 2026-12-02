@@ -6,6 +6,7 @@ import AirlineTrustBlock from "../common/AirlineTrustBlock";
 import { groupOperator } from "../../utils/airlineTrust";
 import { airlineDisplayName } from "../../constants/airlineNames";
 import { formatYen } from "../../utils/realPrices";
+import { formatDepartureArrival } from "../../utils/formatDate";
 function FlightCard({offer, getVerifiedCheck, trust}){
     const connection = connectionLabel(offer);
     const operator = groupOperator([offer]);
@@ -13,6 +14,7 @@ function FlightCard({offer, getVerifiedCheck, trust}){
     const ownerName = airlineDisplayName(offer["Owner Airline IATA"], offer["Owner Airline"]);
     const operatingName = airlineDisplayName(offer["Operating IATA"], offer["Operating Carrier"]);
     const marketingName = airlineDisplayName(offer["Marketing IATA"], offer["Marketing Carrier"]);
+    const times = formatDepartureArrival(displayDeparture(offer), offer["Arrival Time"]);
     return(
         <div className="flight-card">
             <div className="flight-card__summary">
@@ -27,9 +29,9 @@ function FlightCard({offer, getVerifiedCheck, trust}){
                     <VerifiedBadge check={getVerifiedCheck?.(offer["Owner Airline"], offer["Total Amount"])} />
                 </div>
                 <div className="flight-card__times">
-                    <span>{new Date(displayDeparture(offer)).toLocaleString('ja-JP')}</span>
-                    <span>→</span>
-                    <span>{new Date(offer["Arrival Time"]).toLocaleString('ja-JP')}</span>
+                    {times.departure && <span>{times.departure}</span>}
+                    {times.departure && times.arrival && <span>→</span>}
+                    {times.arrival && <span>{times.arrival}</span>}
                 </div>
                 <p className="flight-card__price">
                     {formatYen(offer["Total Amount"])}

@@ -30,16 +30,16 @@ test('date: unknown, malformed or impossible dates give null', () => {
 });
 
 test('context line: date, airports with city names, times and nonstop', () => {
-    assert.equal(contextLine(flight), '2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行');
+    assert.equal(contextLine(flight), '2月22日(月)\u00A0・ 大阪(KIX) → 台北(TPE)\u00A0・ 12:45 → 15:00\u00A0・ 直行');
     assert.equal(
         contextLine({ ...flight, origin: 'NRT', destination: 'BOM' }),
-        '2月22日(月) ・ 東京(NRT) → ムンバイ(BOM) ・ 12:45 → 15:00 ・ 直行',
+        '2月22日(月)\u00A0・ 東京(NRT) → ムンバイ(BOM)\u00A0・ 12:45 → 15:00\u00A0・ 直行',
     );
 });
 
 test('context line: an unknown airport is shown by its code', () => {
-    assert.match(contextLine({ ...flight, destination: 'ICN' }), /大阪\(KIX\) → ICN ・/);
-    assert.match(contextLine({ ...flight, destination: 'constructor' }), /→ constructor ・/);
+    assert.match(contextLine({ ...flight, destination: 'ICN' }), /大阪\(KIX\) → ICN\u00A0・/);
+    assert.match(contextLine({ ...flight, destination: 'constructor' }), /→ constructor\u00A0・/);
 });
 
 test('context line: next-day arrival is marked', () => {
@@ -50,22 +50,22 @@ test('context line: next-day arrival is marked', () => {
 test('context line: unknown parts are omitted', () => {
     assert.equal(
         contextLine({ ...flight, date: null, arrival: null, stops: null }),
-        '大阪(KIX) → 台北(TPE) ・ 12:45発',
+        '大阪(KIX) → 台北(TPE)\u00A0・ 12:45発',
     );
-    assert.equal(contextLine({ ...flight, origin: null, departure: null, arrival: null }), '2月22日(月) ・ 直行');
+    assert.equal(contextLine({ ...flight, origin: null, departure: null, arrival: null }), '2月22日(月)\u00A0・ 直行');
     assert.equal(contextLine({}), null);
 });
 
 test('search memo: shown text and copied text, airports as codes', () => {
     assert.deepEqual(searchMemo(flight, ['CI157', 'JL5103']), {
-        text: '公式サイトで探すときの情報: 2月22日 ・ KIX→TPE ・ 12:45発 ・ CI157 / JL5103',
+        text: '公式サイトで探すときの情報: 2月22日\u00A0・ KIX→TPE\u00A0・ 12:45発\u00A0・ CI157 / JL5103',
         copyText: '2027-02-22 KIX→TPE 12:45 CI157 / JL5103',
     });
 });
 
 test('search memo: unknown parts are omitted; nothing known, no memo', () => {
     assert.deepEqual(searchMemo({ date: '2027-02-22' }, [null, 'JL5103']), {
-        text: '公式サイトで探すときの情報: 2月22日 ・ JL5103',
+        text: '公式サイトで探すときの情報: 2月22日\u00A0・ JL5103',
         copyText: '2027-02-22 JL5103',
     });
     assert.equal(searchMemo({}, [null, null]), null);
@@ -138,4 +138,24 @@ test('real pair: operator name falls back to the trust data, and is unknown with
     assert.equal(view({ operatingCode: 'BR', trust }).operatorName, 'EVA Air');
     assert.equal(view({ operatingCode: 'BR' }).operatorName, null);
     assert.equal(view({ operatingCode: null, trust }).operatorName, null);
+});
+
+test('search memo: the copied text has plain spaces only, never U+00A0; the shown text has the non-breaking ones', () => {
+    for (const [flight, numbers] of [
+        [{ date: '2027-02-22', origin: 'KIX', destination: 'TPE', departure: '12:45' }, ['CI157', 'JL5103']],
+        [{ date: '2027-02-22' }, [null, 'JL5103']],
+    ]) {
+        const memo = searchMemo(flight, numbers);
+        assert.ok(!memo.copyText.includes('\u00A0'), memo.copyText);
+        assert.ok(!/[^\S ]/.test(memo.copyText), 'only U+0020 whitespace');
+        assert.ok(memo.text.includes('\u00A0・ '));
+        assert.ok(!memo.text.includes(' ・'), 'no breakable space before a dot');
+    }
+});
+
+test('context line: every dot follows a non-breaking space, so none can start a line', () => {
+    const line = contextLine(flight);
+    assert.equal(line.split('・').length - 1, 3);
+    assert.ok(!line.includes(' ・'));
+    assert.equal(line.split('\u00A0・').length - 1, 3);
 });
