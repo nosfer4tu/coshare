@@ -1,7 +1,6 @@
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState} from "react";
-import FlightCard from "../components/results/FlightCard";
-import CodeShareCard from "../components/results/CodeShareCard";
+import ResultsList from "../components/results/ResultsList";
 import PriceGapExplainer from "../components/results/PriceGapExplainer";
 import Navbar from "../components/common/Navbar";
 import TestDataNotice from "../components/common/TestDataNotice";
@@ -196,13 +195,7 @@ function ResultsPage(){
             <RealPricesPanel state={realPrices.state} search={realPrices.search} trust={trust} />
             <p className="results-page__section-label">コードシェア便の価格差</p>
             <PriceGapExplainer />
-            <div className="results-page__list">
-                {sortedGroups.map((group) => (
-                    group.length > 1
-                        ? <CodeShareCard key={group[0]["Offer ID"]} offers={group} getVerifiedCheck={getVerifiedCheck} trust={trust} />
-                        : <FlightCard key={group[0]["Offer ID"]} offer={group[0]} getVerifiedCheck={getVerifiedCheck} trust={trust} />
-                ))}
-            </div>
+            <ResultsList key={searchParams.toString()} groups={sortedGroups} getVerifiedCheck={getVerifiedCheck} trust={trust} />
         </div>
 
     </>

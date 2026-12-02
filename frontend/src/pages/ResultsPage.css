@@ -30,6 +30,36 @@
     gap: 16px;
 }
 
+/* The "more" and "show connecting flights" buttons: the same outline style as the card buttons. */
+.results-page__more {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--color-ink);
+    border-radius: 8px;
+    background: none;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-ink);
+    cursor: pointer;
+}
+
+.results-page__more:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}
+
+.results-page__more:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+/* One line under the list. */
+.results-page__connecting {
+    margin-top: 16px;
+}
+
 .results-page__section-label {
     font-size: 16px;
     font-weight: 600;
