@@ -1,14 +1,20 @@
-@keyframes shimmer {
-    0% { background-position: -600px 0; }
-    100% { background-position: 600px 0; }
+/* The loading placeholder in the same flat style: grey blocks under a 2px rule. It only pulses
+   when the reader has not asked for reduced motion. */
+@keyframes skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
 
 .shimmer {
-    background: linear-gradient(90deg, var(--color-border) 25%, #f0f0f0 50%, var(--color-border) 75%);
-    background-size: 600px 100%;
-    animation: shimmer 1.5s infinite;
-    border-radius: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
     display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shimmer {
+        animation: skeleton-pulse 1.5s ease-in-out infinite;
+    }
 }
 
 .skeleton-loader {
@@ -18,17 +24,15 @@
 }
 
 .skeleton-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    padding: 16px 20px;
-    margin-bottom: 8px;
+    border-top: 2px solid var(--color-ink);
+    padding: 16px 0 0;
+    margin-bottom: 16px;
 }
 
 .skeleton-card--codeshare {
-    border-color: var(--color-teal);
-    padding: 20px;
-    margin-bottom: 8px;
+    border-top: 2px solid var(--color-ink);
+    padding: 16px 0 0;
+    margin-bottom: 16px;
 }
 
 .skeleton-row {
@@ -43,5 +47,5 @@
     justify-content: space-between;
     align-items: center;
     border-top: 1px solid var(--color-border);
-    padding-top: 12px;
+    padding-top: 16px;
 }

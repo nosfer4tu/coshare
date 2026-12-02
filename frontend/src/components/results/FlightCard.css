@@ -1,61 +1,102 @@
+/* A single-flight card in the same system as the pair card: flat, a 2px rule on top, ruled rows,
+   four text sizes (28 / 20 / 16 / 13), an 8px grid, existing colour variables only. */
 .flight-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    padding: 16px 20px;
+    background: none;
+    border: 0;
+    border-top: 2px solid var(--color-ink);
+    border-radius: 0;
+    padding: 16px 0 0;
+    margin-bottom: 16px;
 }
 
 .flight-card__summary {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 8em;
+    gap: 8px 16px;
+    align-items: baseline;
+    margin-bottom: 16px;
 }
 
 .flight-card__trust:not(:empty) {
-    margin-top: 12px;
+    margin-top: 16px;
 }
 
 .flight-card__airline {
+    min-width: 0;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.flight-card__airline p {
+    color: var(--color-ink);
+    margin: 0;
+}
+
+.flight-card__airline .verified-badge {
+    margin-top: 8px;
 }
 
 .flight-card__times {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: 13px;
-    color: var(--color-body);
+    color: var(--color-ink);
 }
 
 .flight-card__price {
+    margin: 0;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: 18px;
-    font-weight: 500;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: right;
     color: var(--color-ink);
     white-space: nowrap;
 }
 
-.flight-card__codeshare-badge {
-    font-size: 11px;
+/* Small square-cornered bordered labels, not filled pills. */
+.flight-card__codeshare-badge,
+.flight-card__connection {
+    padding: 0 8px;
+    border: 1px solid var(--color-body);
+    border-radius: 2px;
+    background: none;
+    font-size: 13px;
     font-weight: 500;
-    padding: 2px 8px;
-    border-radius: var(--radius-badge);
-    background: var(--color-teal-light);
-    color: var(--color-teal);
+    line-height: 1.6;
+    color: var(--color-ink);
+}
+
+.flight-card__codeshare-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
 }
 
 .flight-card__connection {
-    font-size: 11px;
-    font-weight: 500;
-    padding: 2px 8px;
-    border-radius: var(--radius-badge);
-    border: 1px solid var(--color-border);
-    color: var(--color-body);
+    margin-left: 8px;
+    white-space: nowrap;
+}
+
+/* Narrow screens: name and price on the first line, the times on the second. */
+@media (max-width: 600px) {
+    .flight-card__summary {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .flight-card__price {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .flight-card__times {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
 }

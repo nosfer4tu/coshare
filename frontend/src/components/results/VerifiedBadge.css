@@ -1,15 +1,16 @@
 .verified-badge {
     display: inline-block;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
-    padding: 2px 8px;
-    border-radius: var(--radius-badge);
-    border: 1px solid var(--color-border);
-    background: var(--color-paper);
-    color: var(--color-body);
+    padding: 0 8px;
+    border-radius: 2px;
+    border: 1px solid var(--color-body);
+    background: none;
+    color: var(--color-ink);
     white-space: nowrap;
 }
 
 .verified-badge:hover {
-    color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
 }

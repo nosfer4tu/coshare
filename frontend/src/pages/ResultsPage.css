@@ -4,20 +4,23 @@
     padding: 24px 16px;
 }
 
+/* The header area: the route and the search facts; the notices below bring their own rules. */
 .results-page__header {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
 
 .results-page__title {
     font-size: 20px;
     font-weight: 600;
+    line-height: 1.4;
     color: var(--color-ink);
 }
 
 .results-page__subtitle {
-    font-size: 14px;
-    color: var(--color-body);
-    margin-top: 4px;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+    margin-top: 8px;
 }
 
 .results-page__list {
@@ -27,12 +30,10 @@
 }
 
 .results-page__section-label {
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-body);
-    margin: 16px 0 8px;
+    color: var(--color-ink);
+    margin: 24px 0 8px;
 }
 
 .results-page__search {

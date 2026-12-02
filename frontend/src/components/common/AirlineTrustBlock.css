@@ -1,3 +1,4 @@
+/* A ruled row, not a box: one thin rule above it. */
 .trust-block {
     width: 100%;
     font-size: 13px;
@@ -7,20 +8,18 @@
 .trust-block__same {
     font-size: 13px;
     color: var(--color-ink);
-    margin: 0 0 4px;
+    margin: 0 0 8px;
 }
 
 .trust-block__details {
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    background: var(--color-paper);
-    padding: 8px 12px;
+    border-top: 1px solid var(--color-border);
 }
 
 .trust-block__summary {
     cursor: pointer;
-    line-height: 1.8;
-    border-radius: 4px;
+    padding: 8px 0;
+    line-height: 28px;
+    border-radius: 2px;
 }
 
 .trust-block__summary:focus-visible,
@@ -30,20 +29,21 @@
 }
 
 .trust-block__name {
+    font-size: 16px;
     font-weight: 500;
-    margin-right: 12px;
+    margin-right: 16px;
 }
 
 .trust-block__summary-score {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    gap: 8px;
+    font-size: 13px;
     color: var(--color-body);
 }
 
 .trust-block__body {
-    margin-top: 8px;
+    padding: 0 0 16px;
 }
 
 .trust-block__checks {
@@ -73,30 +73,32 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: 8px;
     margin: 0;
     line-height: 1.8;
     color: var(--color-ink);
 }
 
 .trust-block__score--secondary {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--color-body);
 }
 
 .trust-block__score-label {
-    min-width: 7em;
+    min-width: 8em;
 }
 
 .trust-block__source {
-    font-size: 12px;
+    font-size: 13px;
     margin: 8px 0 0;
     overflow-wrap: anywhere;
 }
 
 .trust-block__link {
-    display: inline-block;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
     color: var(--color-ink);
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -105,7 +107,7 @@
 /* Filled and empty dots share one neutral colour; only the fill differs. */
 .trust-dots {
     display: inline-flex;
-    gap: 3px;
+    gap: 4px;
 }
 
 .trust-dots__dot {

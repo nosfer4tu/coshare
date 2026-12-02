@@ -1,13 +1,13 @@
+/* Ruled like the test-data notice; the bold text sets it apart. */
 .snapshot-notice {
     margin: 0 0 16px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-ink);
-    border-radius: var(--radius-card);
-    padding: 12px 16px;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+    padding: 8px 0;
 }
 
 .snapshot-notice__text {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.7;
     color: var(--color-ink);

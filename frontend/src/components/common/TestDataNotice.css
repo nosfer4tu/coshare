@@ -1,13 +1,13 @@
+/* A ruled notice, not a box: a thin ink rule above and below. */
 .test-data-notice {
     margin: 0 0 16px;
-    background: var(--color-paper);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    padding: 12px 16px;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+    padding: 8px 0;
 }
 
 .test-data-notice__text {
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.7;
     color: var(--color-ink);
     margin: 0;

@@ -1,22 +1,26 @@
 .price-gap-explainer {
-    margin: 8px 0 16px;
+    margin: 8px 0 24px;
 }
 
+/* A rectangular button: 1px border, radius 2px, 44px high, inverted colours on hover. */
 .price-gap-explainer__toggle {
     display: inline-flex;
     align-items: center;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 500;
+    min-height: 44px;
+    background: none;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
     color: var(--color-ink);
     cursor: pointer;
 }
 
 .price-gap-explainer__toggle:hover {
-    background: var(--color-paper);
+    background: var(--color-ink);
+    color: var(--color-paper);
 }
 
 .price-gap-explainer__toggle:focus-visible {
@@ -24,33 +28,33 @@
     outline-offset: 2px;
 }
 
+/* The open text is a ruled block, not a box. */
 .price-gap-explainer__panel {
     margin-top: 8px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    padding: 16px;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: 16px 0;
 }
 
 .price-gap-explainer__heading {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-ink);
     margin: 0 0 8px;
 }
 
 .price-gap-explainer__body {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.7;
-    color: var(--color-body);
-    margin: 0 0 12px;
+    color: var(--color-ink);
+    margin: 0 0 16px;
     max-width: 65ch;
 }
 
 .price-gap-explainer__note {
     font-size: 13px;
     line-height: 1.7;
-    color: var(--color-body);
+    color: var(--color-ink);
     margin: 0;
     max-width: 65ch;
 }

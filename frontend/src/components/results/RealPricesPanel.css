@@ -1,28 +1,30 @@
-/* Reference data, deliberately unlike the offer cards: dashed outline on Paper, no white surface. */
+/* Reference data in a printed-timetable style: no box, thin ruled rows, a heavier rule above each
+   pair. Four text sizes only (28 / 20 / 16 / 13), an 8px grid, existing colour variables only. */
 .real-prices {
-    margin: 0 0 16px;
-    background: var(--color-paper);
-    border: 1px dashed var(--color-body);
-    border-radius: var(--radius-card);
-    padding: 16px;
+    margin: 0 0 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
 }
 
 .real-prices--empty {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 16px;
-    padding: 12px 16px;
-    border-color: var(--color-border);
+    gap: 8px 24px;
 }
 
 .real-prices__empty-text {
-    font-size: 13px;
+    font-size: 16px;
+    color: var(--color-ink);
     margin: 0;
 }
 
 .real-prices__link {
-    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
     color: var(--color-ink);
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -35,25 +37,26 @@
 }
 
 .real-prices__title {
-    font-size: 15px;
-    margin: 0 0 4px;
+    font-size: 20px;
+    margin: 0 0 8px;
 }
 
 .real-prices__intro {
     font-size: 13px;
     line-height: 1.7;
     max-width: 65ch;
+    color: var(--color-ink);
     margin: 0;
 }
 
 .real-prices__source {
-    font-size: 12px;
-    margin: 2px 0 12px;
+    font-size: 13px;
+    margin: 0 0 24px;
 }
 
 .real-prices__caption {
-    font-size: 12px;
-    margin: 0 0 4px;
+    font-size: 13px;
+    margin: 0 0 8px;
 }
 
 .real-prices__lines,
@@ -63,43 +66,45 @@
     padding: 0;
 }
 
+/* The 最安 rows are a table: label, name and times, price, seller in fixed columns. */
 .real-prices__lines {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 24px;
+    border-top: 1px solid var(--color-border);
 }
 
 .real-prices__line {
     display: grid;
-    grid-template-columns: 8.5em 1fr auto auto;
-    gap: 4px 12px;
+    grid-template-columns: 9em minmax(0, 1fr) 6em 9em;
+    gap: 8px 16px;
     align-items: baseline;
-    font-size: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 16px;
     color: var(--color-ink);
 }
 
 .real-prices__line-label {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--color-body);
 }
 
 .real-prices__line-time {
     margin-left: 8px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--color-body);
+    white-space: nowrap;
 }
 
 .real-prices__price {
-    font-weight: 500;
+    font-weight: 600;
+    text-align: right;
     color: var(--color-ink);
     white-space: nowrap;
 }
 
 .real-prices__seller {
-    font-size: 12px;
-    color: var(--color-body);
+    font-size: 13px;
+    color: var(--color-ink);
 }
 
 .real-prices__line-trust {
@@ -111,39 +116,41 @@
 }
 
 .real-prices__pairs {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 24px;
 }
 
 .real-prices__subtitle {
-    font-size: 13px;
-    margin: 0 0 8px;
+    font-size: 16px;
+    margin: 0 0 16px;
 }
 
 .real-prices__pair-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
 }
 
-.real-prices__pair + .real-prices__pair {
+/* A heavier rule at the top of each pair. */
+.real-prices__pair {
     padding-top: 16px;
-    border-top: 1px solid var(--color-border);
+    border-top: 2px solid var(--color-ink);
 }
 
 .real-prices__search {
-    padding-top: 12px;
+    padding-top: 8px;
 }
 
 .real-prices__details {
-    margin-top: 12px;
+    margin-top: 8px;
 }
 
 .real-prices__summary {
     cursor: pointer;
-    font-size: 13px;
+    padding: 8px 0;
+    font-size: 16px;
+    line-height: 28px;
     color: var(--color-ink);
-    border-radius: 4px;
+    border-radius: 2px;
 }
 
 .real-prices__table-wrap {
@@ -162,13 +169,13 @@
 .real-prices__table th,
 .real-prices__table td {
     text-align: left;
-    padding: 6px 8px;
+    padding: 8px;
     border-bottom: 1px solid var(--color-border);
     vertical-align: baseline;
 }
 
 .real-prices__table th {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--color-body);
 }
@@ -180,27 +187,32 @@
 
 .real-prices__badge {
     display: inline-block;
-    margin-left: 6px;
-    padding: 0 6px;
+    margin-left: 8px;
+    padding: 0 8px;
     border: 1px solid var(--color-body);
-    border-radius: var(--radius-badge);
-    font-size: 11px;
+    border-radius: 2px;
+    font-size: 13px;
     line-height: 1.6;
     color: var(--color-ink);
 }
 
 .real-prices__note {
     display: block;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--color-body);
 }
 
+/* Narrow screens: the label first, then name and price, then the seller. */
 @media (max-width: 600px) {
     .real-prices__line {
-        grid-template-columns: 1fr auto;
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .real-prices__line-label {
+        grid-column: 1 / -1;
+    }
+
+    .real-prices__seller {
         grid-column: 1 / -1;
     }
 }

@@ -1,38 +1,38 @@
+/* A ruled disclosure row, like くわしく見る in the pair card. */
 .flight-details {
-    margin-top: 12px;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .flight-details__toggle {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
     background: none;
     border: none;
-    padding: 4px 0;
+    padding: 8px 0;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
-    color: var(--color-body);
-    cursor: pointer;
-}
-
-.flight-details__toggle:hover {
+    text-align: left;
     color: var(--color-ink);
+    cursor: pointer;
 }
 
 .flight-details__toggle:focus-visible {
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 2px;
 }
 
 .flight-details__chevron {
-    font-size: 9px;
+    font-size: 13px;
 }
 
 .flight-details__panel {
-    margin-top: 8px;
-    padding-top: 12px;
+    padding: 8px 0 16px;
     border-top: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
