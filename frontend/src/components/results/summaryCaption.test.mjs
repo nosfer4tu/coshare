@@ -1,4 +1,4 @@
-// The small caption above the 最安LCC / 最安フルサービス rows: it says where those prices come from, so
+// The small caption above the 格安航空の最安 / 大手航空会社の最安 rows: it says where those prices come from, so
 // it follows the same rule as the panel header and is hidden when that header is the undated one.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,8 +51,8 @@ test('the caption sits above the rows, which keep their labels', () => {
     const caption = html.indexOf(CAPTION);
     const list = html.indexOf('<ul class="real-prices__lines">');
     assert.ok(caption > -1 && caption < list);
-    assert.match(html, /<span class="real-prices__line-label">最安LCC<\/span>/);
-    assert.match(html, /<span class="real-prices__line-label">最安フルサービス<\/span>/);
+    assert.match(html, /<span class="real-prices__line-label">格安航空の最安<\/span>/);
+    assert.match(html, /<span class="real-prices__line-label">大手航空会社の最安<\/span>/);
     assert.doesNotMatch(html, new RegExp(UNDATED));
 });
 
@@ -69,7 +69,7 @@ test('hidden with the undated own-site header, rows still shown', () => {
     const html = render({ full: own, pairs: [[own, entry('EVA Air', 'BR1', 'EVA Air', 300)]] });
     assert.ok(html.includes(UNDATED));
     assert.doesNotMatch(html, /real-prices__caption|Skyscanner上の最安</);
-    assert.match(html, /最安フルサービス/);
+    assert.match(html, /大手航空会社の最安/);
 });
 
 test('shown with the dated header, even when the row itself is the airline\'s own site', () => {

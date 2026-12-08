@@ -23,7 +23,7 @@ after(async () => {
     await server.close();
 });
 
-const DATED = 'Skyscannerの価格は<span class="mono">2026-11-23</span>の確認です。現在の価格とは異なる場合があります。';
+const DATED = 'Skyscannerの価格は<span>11月23日</span>の確認です。現在の価格とは異なる場合があります。';
 const UNDATED = '価格は取得した時点のものです。現在の価格とは異なる場合があります。';
 const intro = (html) => /<p class="real-prices__intro">(.*?)<\/p>/.exec(html)[1];
 
@@ -53,7 +53,7 @@ const render = ({ lcc = null, full = null, pairs = [], entries = [], summary } =
 test('every shown seller is the airline itself: no date and no Skyscanner in the header', () => {
     const html = render({ full: own, pairs: [[own, own2]] });
     assert.equal(intro(html), UNDATED);
-    assert.match(html, /<p class="real-prices__source">出典: Skyscanner・直行便のみ<\/p>/);
+    assert.match(html, /<p class="real-prices__source">出典: Skyscanner\(直行便のみ\)<\/p>/);
 });
 
 test('own sites with only 最安 rows, or only pairs: the undated header', () => {

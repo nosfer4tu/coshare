@@ -10,6 +10,7 @@
     border-radius: 12px;
     box-shadow: var(--card-shadow);
     color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
 }
 
 .pair-summary__top {
@@ -54,7 +55,6 @@
 /* "(翌日)" sits beside the arrival time, small. */
 .pair-summary__marker {
     margin-left: 4px;
-    font-family: var(--font-display);
     font-size: 13px;
     font-weight: 400;
 }

@@ -1,4 +1,4 @@
-// Pure helpers for the "実測価格との比較" panel (GET /api/real-prices). No React, no DOM.
+// Pure helpers for the "Skyscannerで見つけた価格" panel (GET /api/real-prices). No React, no DOM.
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const AIRPORT_CODE = /^[A-Z0-9]{3}$/;

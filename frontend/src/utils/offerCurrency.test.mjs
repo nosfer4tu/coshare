@@ -92,7 +92,7 @@ test('single-flight card: a numeric string is formatted like a number', () => {
 
 test('pair card: numeric strings give the right headline gap and fare boxes', () => {
     const html = renderCard({ offers: [offer('a', 'EVA Air', 'BR', '10000'), offer('b', 'ANA', 'NH', '9500000')] });
-    assert.match(html, /<span class="mono">¥9,490,000<\/span> 安い/);
+    assert.match(html, /<span>¥9,490,000<\/span> 安い/);
     assert.match(html, />¥10,000</);
     assert.match(html, />¥9,500,000</);
 });

@@ -83,7 +83,7 @@ const both = () => [['card', renderCard({ offers: [ci, jl], trust })], ['panel',
 
 test('headline: the gap in yen followed by 安い, then the two sub-lines in order', () => {
     for (const [name, html] of both()) {
-        assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)62,081<\/span> 安い<\/p>/, name);
+        assert.match(html, /class="pair-summary__headline"><span>(￥|¥)62,081<\/span> 安い<\/p>/, name);
         assert.deepEqual(texts(html, 'pair-summary__sub'), [
             '同じ飛行機に、安く乗れる売り場があります。', 'どちらもチャイナエアラインの便です',
         ], name);
@@ -92,7 +92,7 @@ test('headline: the gap in yen followed by 安い, then the two sub-lines in ord
 
 test('headline: a string amount from Duffel is formatted like a number', () => {
     const html = renderCard({ offers: [offer('ci', 'CI', 'China Airlines', '0157', '39509'), jl] });
-    assert.match(html, /<span class="mono">(￥|¥)62,081<\/span> 安い/);
+    assert.match(html, /<span>(￥|¥)62,081<\/span> 安い/);
     assert.match(html, />(￥|¥)39,509</);
 });
 
@@ -103,8 +103,8 @@ test('level 1 order: scan row, headline, fare boxes, memo, trust block, then lev
         assert.ok(order.every((i) => i > -1), `${name}: ${order}`);
         assert.deepEqual(order, [...order].sort((a, b) => a - b), name);
         assert.ok(html.includes('2月22日(月)\u00A0・ 直行'), `${name}: date and stops line`);
-        assert.match(html, /class="mono pair-summary__time">12:45</, `${name}: departure time`);
-        assert.match(html, /class="mono pair-summary__time">15:00</, `${name}: arrival time`);
+        assert.match(html, /class="pair-summary__time">12:45</, `${name}: departure time`);
+        assert.match(html, /class="pair-summary__time">15:00</, `${name}: arrival time`);
         assert.match(html, /class="pair-summary__airport">大阪\(KIX\)</, `${name}: origin`);
         assert.match(html, /class="pair-summary__airport">台北\(TPE\)</, `${name}: destination`);
     }
@@ -176,7 +176,7 @@ test('no official URL in the panel: an entry without a marketing code gets no bu
 
 test('official-site price: shown in the name cell, before the price and button, only for the fare that has one', () => {
     const [cheaper, pricier] = boxes(ciJlPanel(39510, null));
-    assert.match(cheaper, /公式サイトの価格: <span class="mono">(￥|¥)39,510<\/span>/);
+    assert.match(cheaper, /公式サイトの価格: <span>(￥|¥)39,510<\/span>/);
     assert.ok(cheaper.indexOf('pair-summary__button') > cheaper.indexOf('公式サイトの価格'));
     assert.doesNotMatch(pricier, /公式サイトの価格/);
     assert.doesNotMatch(ciJlPanel(null, null), /公式サイトの価格/);
@@ -274,7 +274,7 @@ test('level 2: the check date for real prices only; flight details on the card o
     const real = level2(ciJlPanel());
     const sellerDate = /Skyscannerの価格の確認日/;
     assert.match(real, sellerDate); // the pattern does find the line where there is one
-    assert.match(real, /Skyscannerの価格の確認日 <span class="mono">2026-11-23<\/span>/);
+    assert.match(real, /Skyscannerの価格の確認日 <span>11月23日<\/span>/);
     const duffel = level2(renderCard({ offers: [ci, jl] }));
     assert.doesNotMatch(duffel, sellerDate);
     assert.match(duffel, /※各社の最安運賃どうしの比較です。/);

@@ -60,17 +60,18 @@ after(async () => {
 
 test('found: header with check date, source and the disclaimer', () => {
     const html = render({ state: found, search });
-    assert.match(html, /実測価格との比較/);
-    assert.match(html, /Skyscannerの価格は<span[^>]*>2026-10-19<\/span>の確認です。現在の価格とは異なる場合があります。/);
-    assert.ok(html.includes('Skyscanner(手動確認)'));
+    assert.match(html, /Skyscannerで見つけた価格/);
+    assert.match(html, /Skyscannerの価格は<span[^>]*>10月19日<\/span>の確認です。現在の価格とは異なる場合があります。/);
+    assert.ok(html.includes('出典: Skyscanner(直行便のみ)'));
+    assert.match(html, /<details class="real-prices__about"><summary[^>]*>データについて<\/summary><p[^>]*>取得方法: 手動確認</);
 });
 
 test('found: cheapest LCC and cheapest full-service lines', () => {
     const html = render({ state: found, search });
-    assert.match(html, /最安LCC/);
+    assert.match(html, /格安航空の最安/);
     assert.match(html, /Jetstar Japan/);
     assert.match(html, /￥20,718|¥20,718/);
-    assert.match(html, /最安フルサービス/);
+    assert.match(html, /大手航空会社の最安/);
     assert.match(html, /CI157/);
     assert.match(html, /￥36,849|¥36,849/);
 });
@@ -81,7 +82,7 @@ test('found: codeshare pair shows both prices, both sellers and the gap', () => 
     assert.match(html, /NH5811/);
     assert.match(html, /HIS/);
     assert.match(html, /Expedia/);
-    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)154,899<\/span> 安い</);
+    assert.match(html, /class="pair-summary__headline"><span>(￥|¥)154,899<\/span> 安い</);
 });
 
 test('found: all entries in an expandable table, LCC badge only on LCC rows', () => {
@@ -107,8 +108,8 @@ test('found: exactly one Skyscanner link for the route and date, and no not-foun
 
 test('found: tolerates a missing summary without throwing', () => {
     const html = render({ state: { status: 'found', data: { ...found.data, summary: undefined } }, search });
-    assert.match(html, /実測価格との比較/);
-    assert.doesNotMatch(html, /最安LCC/);
+    assert.match(html, /Skyscannerで見つけた価格/);
+    assert.doesNotMatch(html, /格安航空の最安/);
 });
 
 test('notFound: one muted line plus a Skyscanner link for the same route and date', () => {
@@ -173,9 +174,9 @@ test('found: says the panel covers nonstop flights only', () => {
 
 test('found without LCC entries (null cheapest_lcc): no LCC line, no crash, full-service line stays', () => {
     const html = render({ state: nrtBom, search: nrtSearch });
-    assert.doesNotMatch(html, /最安LCC/);
+    assert.doesNotMatch(html, /格安航空の最安/);
     assert.doesNotMatch(html, /real-prices__badge/);
-    assert.match(html, /最安フルサービス/);
+    assert.match(html, /大手航空会社の最安/);
     assert.match(html, /AI8001/);
     assert.match(html, /Air India公式サイト/);
 });
@@ -183,14 +184,14 @@ test('found without LCC entries (null cheapest_lcc): no LCC line, no crash, full
 test('found without LCC entries: summary lines render when both cheapest entries are null', () => {
     const noLines = { ...nrtBom, data: { ...nrtBom.data, summary: { ...nrtBom.data.summary, cheapest_full_service: null } } };
     const html = render({ state: noLines, search: nrtSearch });
-    assert.doesNotMatch(html, /最安LCC|最安フルサービス/);
+    assert.doesNotMatch(html, /格安航空の最安|大手航空会社の最安/);
     assert.match(html, /同じ便の価格差/);
 });
 
 test('NRT-BOM: exactly one pair with the gap, plus the official-price note and site column', () => {
     const html = render({ state: nrtBom, search: nrtSearch });
     assert.equal((html.match(/class="real-prices__pair"/g) ?? []).length, 1);
-    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)83,100<\/span> 安い</);
+    assert.match(html, /class="pair-summary__headline"><span>(￥|¥)83,100<\/span> 安い</);
     assert.match(html, /全2件の価格を見る/);
     assert.match(html, /公式サイト/);
     assert.match(html, /外れ値のため公式価格を掲載/);
@@ -233,8 +234,8 @@ test('three pairs on one route: all render, in the order given, each with its ow
     const order = [at('NH5811'), at('JL5103'), at('JL5105')];
     assert.ok(order.every((i) => i > -1), 'every pricier flight is rendered');
     assert.deepEqual(order, [...order].sort((a, b) => a - b));
-    assert.equal((html.match(/class="pair-summary__headline"><span class="mono">(￥|¥)62,081<\/span> 安い</g) ?? []).length, 2);
-    assert.match(html, /class="pair-summary__headline"><span class="mono">(￥|¥)156,119<\/span> 安い</);
+    assert.equal((html.match(/class="pair-summary__headline"><span>(￥|¥)62,081<\/span> 安い</g) ?? []).length, 2);
+    assert.match(html, /class="pair-summary__headline"><span>(￥|¥)156,119<\/span> 安い</);
 });
 
 test('three pairs on one route: no duplicate React keys (each pair has distinct flight numbers)', () => {

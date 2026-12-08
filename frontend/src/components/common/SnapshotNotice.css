@@ -1,20 +1,12 @@
-/* Ruled like the test-data notice; the bold text sets it apart. */
+/* The small second line inside the test-data note. */
 .snapshot-notice {
-    margin: 0 0 16px;
-    border-top: 1px solid var(--color-ink);
-    border-bottom: 1px solid var(--color-ink);
-    padding: 8px 0;
+    margin-top: 4px;
 }
 
 .snapshot-notice__text {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
     line-height: 1.7;
     color: var(--color-ink);
     margin: 0;
-    max-width: 65ch;
-    overflow-wrap: anywhere;
-    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
-    word-break: auto-phrase;
-    line-break: strict;
 }

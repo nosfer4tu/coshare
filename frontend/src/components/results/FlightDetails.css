@@ -59,7 +59,6 @@
 
 .flight-details__row dd {
     color: var(--color-ink);
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }

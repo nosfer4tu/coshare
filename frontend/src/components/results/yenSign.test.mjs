@@ -92,8 +92,8 @@ test('pair card, bar graph and panel (rows, table, pairs): no full-width sign an
         assert.ok(!html.includes(FULL_WIDTH), html.slice(0, 200));
         assert.match(html, /¥39,5/);
     }
-    assert.match(panel, /class="mono real-prices__price">¥39,509</);
-    assert.match(panel, /class="mono real-prices__num">¥39,510</);
+    assert.match(panel, /class="real-prices__price">¥39,509</);
+    assert.match(panel, /class="real-prices__num">¥39,510</);
 });
 
 // Everything that prints a yen amount goes through formatYen or halfWidthYen.

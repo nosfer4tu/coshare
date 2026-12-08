@@ -1,7 +1,7 @@
 import { snapshotNoticeText } from '../../utils/snapshotNotice';
 import './SnapshotNotice.css';
 
-// Shown only when the response is a saved snapshot, in addition to TestDataNotice.
+// Shown only when the response is a saved snapshot, as the second line of TestDataNotice.
 function SnapshotNotice({ capturedAt }) {
     const text = snapshotNoticeText(capturedAt);
     if (!text) return null;

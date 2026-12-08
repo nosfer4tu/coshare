@@ -1,6 +1,7 @@
 .gap-bar {
     container-type: inline-size;
     width: 100%;
+    font-variant-numeric: tabular-nums;
 }
 
 /* One grid for both rows, so the two tracks always have the same width (one shared scale). */

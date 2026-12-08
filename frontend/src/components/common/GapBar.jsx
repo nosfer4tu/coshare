@@ -23,7 +23,7 @@ function GapBar({ cheaperLabel, cheaperPrice, pricierLabel, pricierPrice }) {
                 <div className="gap-bar__row">
                     <span className="gap-bar__label">{cheaperLabel}</span>
                     <span className="gap-bar__track">{base}</span>
-                    <span className="mono gap-bar__price">{formatYen(cheaperPrice)}</span>
+                    <span className="gap-bar__price">{formatYen(cheaperPrice)}</span>
                 </div>
                 <div className="gap-bar__row">
                     <span className="gap-bar__label">{pricierLabel}</span>
@@ -31,15 +31,15 @@ function GapBar({ cheaperLabel, cheaperPrice, pricierLabel, pricierPrice }) {
                         {base}
                         <span className="gap-bar__seg gap-bar__seg--gap">
                             {labelInside && (
-                                <span className="mono gap-bar__gap-label gap-bar__gap-label--inside">{gapText}</span>
+                                <span className="gap-bar__gap-label gap-bar__gap-label--inside">{gapText}</span>
                             )}
                         </span>
                     </span>
-                    <span className="mono gap-bar__price">{formatYen(pricierPrice)}</span>
+                    <span className="gap-bar__price">{formatYen(pricierPrice)}</span>
                     {/* A label too wide for the segment takes its own line under the bar. */}
                     {!labelInside && (
                         <span className="gap-bar__aside">
-                            <span className="mono gap-bar__gap-label gap-bar__gap-label--after">{gapText}</span>
+                            <span className="gap-bar__gap-label gap-bar__gap-label--after">{gapText}</span>
                         </span>
                     )}
                 </div>

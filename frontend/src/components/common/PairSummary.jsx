@@ -17,7 +17,7 @@ function FareBox({ fare, isCheaper }) {
     const name = airlineDisplayName(fare.airlineCode, fare.airline);
     return (
         <li className="pair-summary__fare">
-            {fare.airlineCode && <span className="mono pair-summary__code" aria-hidden="true">{fare.airlineCode}</span>}
+            {fare.airlineCode && <span className="pair-summary__code" aria-hidden="true">{fare.airlineCode}</span>}
             <div className="pair-summary__fare-main">
                 <div className="pair-summary__fare-head">
                     <p className="pair-summary__fare-name">
@@ -29,16 +29,16 @@ function FareBox({ fare, isCheaper }) {
                 {fare.badge}
                 {fare.sitePrice != null && (
                     <p className="pair-summary__other-price">
-                        {`${fare.siteLabel}: `}<span className="mono">{formatYen(fare.sitePrice)}</span>
+                        {`${fare.siteLabel}: `}<span>{formatYen(fare.sitePrice)}</span>
                     </p>
                 )}
                 {fare.sellerPrice != null && (
                     <p className="pair-summary__other-price">
-                        Skyscanner上の最安: <span className="mono">{formatYen(fare.sellerPrice)}</span>({fare.seller})
+                        Skyscanner上の最安: <span>{formatYen(fare.sellerPrice)}</span>({fare.seller})
                     </p>
                 )}
             </div>
-            <p className={`mono pair-summary__price${isCheaper ? ' pair-summary__price--cheaper' : ''}`}>
+            <p className={`pair-summary__price${isCheaper ? ' pair-summary__price--cheaper' : ''}`}>
                 {formatYen(fare.price)}
             </p>
             <div className="pair-summary__action">
@@ -66,7 +66,7 @@ function RouteEnd({ time, airport, marker }) {
     return (
         <div className="pair-summary__end">
             {time && (
-                <p className="mono pair-summary__time">
+                <p className="pair-summary__time">
                     {time}
                     {marker && <span className="pair-summary__marker">{marker}</span>}
                 </p>
@@ -96,7 +96,7 @@ function ScanRow({ flight, hasGap, gap }) {
             )}
             {hasGap ? (
                 <p className="pair-summary__headline">
-                    <span className="mono">{formatYen(gap)}</span> 安い
+                    <span>{formatYen(gap)}</span> 安い
                 </p>
             ) : (
                 <p className="pair-summary__headline pair-summary__headline--tie">どちらも同じ価格です</p>
@@ -201,7 +201,7 @@ function PairSummary({
                     <p className="pair-summary__note">運賃の種類(手荷物・変更条件)は異なる場合があります。</p>
                     {checkedOn && (
                         <p className="pair-summary__note">
-                            Skyscannerの価格の確認日 <span className="mono">{checkedOn}</span>
+                            Skyscannerの価格の確認日 <span>{checkedOn}</span>
                         </p>
                     )}
                     {children}

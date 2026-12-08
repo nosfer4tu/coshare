@@ -29,6 +29,6 @@ test('snapshotInfo: only a snapshot response yields info; live data yields null'
 
 test('snapshotNoticeText: the banner wording with the capture date', () => {
     assert.equal(snapshotNoticeText('2026-11-23T05:55:02Z'),
-        '保存済みのDuffelテストデータを表示しています(取得日 2026-11-23)');
+        '保存したデータ(11月23日取得)');
     assert.equal(snapshotNoticeText('nope'), null);
 });

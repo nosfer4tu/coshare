@@ -83,7 +83,7 @@ test('a seller price never takes the official price\'s check date', () => {
 
 test('the route-level header dates the Skyscanner prices by captured_on, not by a per-price date', () => {
     const html = render(side('A', 'AA1', 100, 'HIS', 110, '2026-12-01'), side('B', 'BB1', 200, 'HIS', 210));
-    assert.match(html, /Skyscannerの価格は<span class="mono">2026-11-23<\/span>の確認です。現在の価格とは異なる場合があります。/);
+    assert.match(html, /Skyscannerの価格は<span>11月23日<\/span>の確認です。現在の価格とは異なる場合があります。/);
 });
 
 test('stored data: BR131/NH5811 is on the official basis with a gap of 155,410, both dated', () => {
@@ -103,7 +103,7 @@ test('くわしく見る: the check date is named as the Skyscanner price date, 
     const seller = render(side('A', 'AA1', 100, 'HIS'), side('B', 'BB1', 200, 'HIS'));
     for (const html of [official, seller]) {
         const more = html.split('<details class="pair-summary__more"')[1].split('</details>')[0];
-        assert.match(more, /class="pair-summary__note">Skyscannerの価格の確認日 <span class="mono">2026-11-23<\/span><\/p>/);
+        assert.match(more, /class="pair-summary__note">Skyscannerの価格の確認日 <span>11月23日<\/span><\/p>/);
         assert.doesNotMatch(more, /手動で確認した/);
     }
     // No date wording is added for official prices that have none.
@@ -112,8 +112,8 @@ test('くわしく見る: the check date is named as the Skyscanner price date, 
 
 test('panel header: dates the Skyscanner prices; the 出典 line is unchanged', () => {
     const html = render(side('A', 'AA1', 100, 'HIS'), side('B', 'BB1', 200, 'HIS'));
-    assert.match(html, /<p class="real-prices__intro">Skyscannerの価格は<span class="mono">2026-11-23<\/span>の確認です。現在の価格とは異なる場合があります。<\/p>/);
-    assert.match(html, /<p class="real-prices__source">出典: Skyscanner・直行便のみ<\/p>/);
+    assert.match(html, /<p class="real-prices__intro">Skyscannerの価格は<span>11月23日<\/span>の確認です。現在の価格とは異なる場合があります。<\/p>/);
+    assert.match(html, /<p class="real-prices__source">出典: Skyscanner\(直行便のみ\)<\/p>/);
     assert.doesNotMatch(html, /手動で確認した/);
 });
 

@@ -4,7 +4,7 @@
     padding: 24px 16px;
 }
 
-/* The header area: the route and the search facts; the notices below bring their own rules. */
+/* The header area: the route and the search facts, then the data note. Spacing only, no rules. */
 .results-page__header {
     margin-bottom: 16px;
 }
@@ -71,4 +71,12 @@
     max-width: var(--max-width);
     margin: 0 auto;
     padding: 16px 16px 0;
+}
+
+/* No monospace on this page. The search bar is shared with the home page, so it is only
+   overridden here. */
+.results-page__search .search-bar__counter-value,
+.results-page__search .airport-input__iata {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
 }

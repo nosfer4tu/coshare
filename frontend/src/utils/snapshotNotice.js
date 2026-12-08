@@ -1,4 +1,5 @@
-// Pure helpers for the saved-data banner (a search response with data_source "snapshot").
+// Pure helpers for the saved-data line (a search response with data_source "snapshot").
+import { formatMonthDay } from './pairSummary.js';
 
 // The UTC date (YYYY-MM-DD) of a captured_at ISO string, or null when it is not a valid date.
 export function snapshotDate(capturedAt) {
@@ -15,5 +16,5 @@ export function snapshotInfo(body) {
 
 export function snapshotNoticeText(capturedAt) {
     const date = snapshotDate(capturedAt);
-    return date ? `保存済みのDuffelテストデータを表示しています(取得日 ${date})` : null;
+    return date ? `保存したデータ(${formatMonthDay(date)}取得)` : null;
 }

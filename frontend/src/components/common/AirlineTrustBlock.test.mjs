@@ -58,7 +58,7 @@ test('inside: checklist, divider, safety, service rating, source line and link, 
     const order = [
         '国際安全監査(IOSA)に登録 ・ 2027年3月11日まで', '航空連合に加盟(スターアライアンス)',
         'trust-block__divider', '安全評価', '7/7 PLUS', 'サービス評価',
-        '出典: IATA IOSA登録簿、各航空連合、AirlineRatings.com(2026-12-01確認)', 'AirlineRatings.comで見る',
+        '出典: IATA IOSA登録簿、各航空連合、AirlineRatings.com(12月1日確認)', 'AirlineRatings.comで見る',
     ].map((text) => body.indexOf(text));
     assert.ok(order.every((i) => i > -1), String(order));
     assert.deepEqual(order, [...order].sort((a, b) => a - b));
@@ -87,14 +87,14 @@ test('ratings only (Peach): no checklist or divider, exact 3.5/7 with a half dot
     assert.doesNotMatch(html, /IOSA|航空連合|✓|trust-block__divider/);
     assert.match(html, />3\.5\/7</);
     assert.equal(count(html, /trust-dots__dot--half/g), 1);
-    assert.match(html, /出典: AirlineRatings\.com\(2026-12-01確認\)/);
+    assert.match(html, /出典: AirlineRatings\.com\(12月1日確認\)/);
 });
 
 test('alliance only: name and the alliance line, no dots and no ratings link', () => {
     const html = render({ operatingCode: 'CA', trust });
     assert.match(summaryOf(html), /中国国際航空/);
     assert.match(html, /航空連合に加盟\(スターアライアンス\)/);
-    assert.match(html, /出典: 各航空連合\(2026-12-01確認\)/);
+    assert.match(html, /出典: 各航空連合\(12月1日確認\)/);
     assert.doesNotMatch(html, /trust-dots|安全評価|サービス評価|<a /);
 });
 

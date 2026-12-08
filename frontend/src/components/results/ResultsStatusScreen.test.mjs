@@ -52,18 +52,18 @@ test('empty screen: status message, then the panel with the data', () => {
     const html = renderScreen('empty', { state: found, search });
     assert.match(html, /status-message--empty/);
     assert.match(html, /結果が見つかりませんでした/);
-    assert.match(html, /実測価格との比較/);
+    assert.match(html, /Skyscannerで見つけた価格/);
     assert.match(html, /Jetstar Japan/);
-    assert.ok(html.indexOf('status-message--empty') < html.indexOf('実測価格との比較'), 'panel is below the message');
+    assert.ok(html.indexOf('status-message--empty') < html.indexOf('Skyscannerで見つけた価格'), 'panel is below the message');
 });
 
 test('error screen: error message, then the panel with the data', () => {
     const html = renderScreen('error', { state: found, search });
     assert.match(html, /status-message--error/);
     assert.match(html, /Request failed: 500/);
-    assert.match(html, /実測価格との比較/);
+    assert.match(html, /Skyscannerで見つけた価格/);
     assert.match(html, /Jetstar Japan/);
-    assert.ok(html.indexOf('status-message--error') < html.indexOf('実測価格との比較'));
+    assert.ok(html.indexOf('status-message--error') < html.indexOf('Skyscannerで見つけた価格'));
 });
 
 test('empty and error screens: notFound and noData show the muted line and the Skyscanner link', () => {
@@ -85,7 +85,7 @@ test('empty and error screens: hidden (400), loading and invalid search render t
         ]) {
             const html = renderScreen(kind, realPrices);
             assert.match(html, kind === 'empty' ? /status-message--empty/ : /status-message--error/);
-            assert.doesNotMatch(html, /実測価格との比較|実測データ|real-prices/, `${kind}/${realPrices.state.status}`);
+            assert.doesNotMatch(html, /Skyscannerで見つけた価格|実測データ|real-prices/, `${kind}/${realPrices.state.status}`);
         }
     }
 });
@@ -93,7 +93,7 @@ test('empty and error screens: hidden (400), loading and invalid search render t
 test('loading screen of ResultsPage (initial render) shows the skeleton and no panel', () => {
     const html = renderPage('/results?origin=KIX&destination=TPE&departureDate=2026-12-03&passengers=adult&cabinClass=economy&mode=codeshare');
     assert.match(html, /skeleton/);
-    assert.doesNotMatch(html, /実測価格との比較|実測データ|real-prices/);
+    assert.doesNotMatch(html, /Skyscannerで見つけた価格|実測データ|real-prices/);
 });
 
 const FOUND_SUBLINE = 'テスト環境にこの路線・日付のデータがありません。下の実測価格を参考にしてください。';
@@ -104,7 +104,7 @@ test('EmptyResultsScreen, found: same title, new subline, panel below', () => {
     assert.match(html, /結果が見つかりませんでした/);
     assert.ok(html.includes(FOUND_SUBLINE), 'found subline');
     assert.ok(!html.includes(DEFAULT_SUBLINE), 'default subline is replaced');
-    assert.match(html, /実測価格との比較/);
+    assert.match(html, /Skyscannerで見つけた価格/);
 });
 
 test('EmptyResultsScreen, not found / no data / hidden / loading: title and default subline unchanged', () => {

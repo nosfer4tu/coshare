@@ -3,7 +3,7 @@ import PairSummary from '../common/PairSummary';
 import SkyscannerLink from '../common/SkyscannerLink';
 import AirlineTrustBlock from '../common/AirlineTrustBlock';
 import { pairOperatingCode } from '../../utils/airlineTrust';
-import { allOwnSiteSellers, realPairView } from '../../utils/pairSummary';
+import { allOwnSiteSellers, formatMonthDay, realPairView } from '../../utils/pairSummary';
 import { airlineDisplayName } from '../../constants/airlineNames';
 import './RealPricesPanel.css';
 
@@ -24,9 +24,9 @@ function SummaryLine({ label, entry, trust }) {
             <span className="real-prices__line-main">
                 {entryName(entry)}
                 {entry.flight_number ? ` ${entry.flight_number}` : ''}
-                <span className="mono real-prices__line-time">{times(entry)}</span>
+                <span className="real-prices__line-time">{times(entry)}</span>
             </span>
-            <span className="mono real-prices__price">{formatYen(entry.price_jpy)}</span>
+            <span className="real-prices__price">{formatYen(entry.price_jpy)}</span>
             <span className="real-prices__seller">{entry.seller}</span>
             {trust && (
                 <div className="real-prices__line-trust">
@@ -62,11 +62,11 @@ function EntriesTable({ entries }) {
                                     {entry.kind === 'lcc' && <span className="real-prices__badge">LCC</span>}
                                     {entry.note && <span className="real-prices__note">{entry.note}</span>}
                                 </td>
-                                <td className="mono">{times(entry)}</td>
-                                <td className="mono real-prices__num">{formatYen(entry.price_jpy)}</td>
+                                <td>{times(entry)}</td>
+                                <td className="real-prices__num">{formatYen(entry.price_jpy)}</td>
                                 <td>{entry.seller}</td>
                                 {hasSitePrice && (
-                                    <td className="mono real-prices__num">
+                                    <td className="real-prices__num">
                                         {entry.airline_site_price_jpy != null ? formatYen(entry.airline_site_price_jpy) : '–'}
                                     </td>
                                 )}
@@ -79,6 +79,13 @@ function EntriesTable({ entries }) {
     );
 }
 
+// "Skyscanner(スクレイパーAPI・一部手動確認)" as its name and the method in the brackets; the method is
+// null when the source has none.
+function splitSource(source) {
+    const match = /^(.*?)[(（](.*)[)）]$/.exec(source ?? '');
+    return match ? { name: match[1], method: match[2] } : { name: source, method: null };
+}
+
 // Reference prices checked by hand. Rendered apart from the offer cards and never mixed into them.
 // `state` comes from useRealPrices; `search` is the normalised { origin, destination, departureDate };
 // `trust` is the airline trust document (useAirlineTrust), optional.
@@ -87,7 +94,7 @@ function RealPricesPanel({ state, search, trust }) {
 
     if (state.status !== 'found') {
         return (
-            <section className="real-prices real-prices--empty" aria-label="実測価格との比較">
+            <section className="real-prices real-prices--empty" aria-label="Skyscannerで見つけた価格">
                 <p className="real-prices__empty-text">この路線・日付の実測データはまだありません</p>
                 <a
                     className="real-prices__link"
@@ -129,25 +136,32 @@ function RealPricesPanel({ state, search, trust }) {
         pairItems.map((item) => item.view),
         [summary.cheapest_lcc, summary.cheapest_full_service],
     );
+    const source = splitSource(data.source);
     return (
         <section className="real-prices" aria-labelledby="real-prices-title">
-            <h2 id="real-prices-title" className="real-prices__title">実測価格との比較</h2>
+            <h2 id="real-prices-title" className="real-prices__title">Skyscannerで見つけた価格</h2>
             <p className="real-prices__intro">
                 {ownSitesOnly ? '価格は取得した時点のものです。' : (
-                    <>Skyscannerの価格は<span className="mono">{data.captured_on}</span>の確認です。</>
+                    <>Skyscannerの価格は<span>{formatMonthDay(data.captured_on) ?? data.captured_on}</span>の確認です。</>
                 )}
                 現在の価格とは異なる場合があります。
             </p>
-            <p className="real-prices__source">出典: {data.source}・直行便のみ</p>
+            <p className="real-prices__source">出典: {source.name}(直行便のみ)</p>
+            {source.method && (
+                <details className="real-prices__about">
+                    <summary className="real-prices__about-summary">データについて</summary>
+                    <p className="real-prices__about-body">取得方法: {source.method}</p>
+                </details>
+            )}
 
             {(summary.cheapest_lcc || summary.cheapest_full_service) && (
                 <>
                     {/* Same rule as the header: no Skyscanner wording when every seller is the airline itself. */}
                     {!ownSitesOnly && <p className="real-prices__caption">Skyscanner上の最安</p>}
                     <ul className="real-prices__lines">
-                        <SummaryLine label="最安LCC" entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
+                        <SummaryLine label="格安航空の最安" entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
                         <SummaryLine
-                            label="最安フルサービス"
+                            label="大手航空会社の最安"
                             entry={summary.cheapest_full_service}
                             trust={lineTrust(summary.cheapest_full_service)}
                         />
@@ -165,7 +179,7 @@ function RealPricesPanel({ state, search, trust }) {
                                     {...view}
                                     operatingCode={operatingCode}
                                     trust={trust}
-                                    checkedOn={view.ownSiteSellersOnly ? null : data.captured_on}
+                                    checkedOn={view.ownSiteSellersOnly ? null : formatMonthDay(data.captured_on) ?? data.captured_on}
                                 />
                             </li>
                         ))}

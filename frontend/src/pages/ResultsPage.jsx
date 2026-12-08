@@ -6,6 +6,7 @@ import Navbar from "../components/common/Navbar";
 import TestDataNotice from "../components/common/TestDataNotice";
 import SnapshotNotice from "../components/common/SnapshotNotice";
 import { snapshotInfo } from "../utils/snapshotNotice";
+import { searchSummary, titleAirport } from "../utils/resultsHeader";
 import "./ResultsPage.css";
 import SkeletonLoader from "../components/common/SkeletonLoader";
 import { ErrorMessage } from "../components/common/StatusMessage";
@@ -31,10 +32,6 @@ function ResultsPage(){
     const [departureDate, setDepartureDate] = useState(searchParams.get("departureDate") ?? location.state?.departureDate ?? "");
     const [adults, setAdults] = useState(initialPassengers.filter(p => p === "adult").length || 1);
     const [children, setChildren] = useState(initialPassengers.filter(p => p === "child").length);
-    const passengers = [
-        ...Array(adults).fill("adult"),
-        ...Array(children).fill("child")
-    ];
     const [cabinClass, setCabinClass] = useState(searchParams.get("cabinClass") ?? location.state?.cabinClass ?? "economy");
     const [searchMode, setSearchMode] = useState(searchParams.get("mode") ?? location.state?.mode ?? "codeshare");
     const [ results, setResults] = useState([]);
@@ -185,13 +182,17 @@ function ResultsPage(){
         </div>
         <div className="results-page">
             <div className="results-page__header">
-                <h1 className="results-page__title">{origin} → {destination}</h1>
-                <p className="results-page__subtitle">{departureDate} • {passengers?.length}名</p>
+                <h1 className="results-page__title">{titleAirport(origin)} → {titleAirport(destination)}</h1>
+                <p className="results-page__subtitle">{searchSummary(departureDate, adults, children)}</p>
             </div>
-            <TestDataNotice>
-                表示している価格は、Duffel APIのテスト環境のデータです。実際の販売価格ではありません。ご予約の前に、必ず航空会社の公式サイトで価格をご確認ください。
+            <TestDataNotice
+                variant="card"
+                detail={snapshot && <SnapshotNotice capturedAt={snapshot.capturedAt} />}
+            >
+                {/* <wbr /> marks where a line may break, so no word is split. */}
+                テスト用の<wbr />データを<wbr />表示しています。<wbr />実際の<wbr />価格ではありません。<wbr />
+                ご予約の<wbr />前に、<wbr />航空会社の<wbr />公式サイトで<wbr />価格を<wbr />ご確認ください。
             </TestDataNotice>
-            {snapshot && <SnapshotNotice capturedAt={snapshot.capturedAt} />}
             <RealPricesPanel state={realPrices.state} search={realPrices.search} trust={trust} />
             <p className="results-page__section-label">コードシェア便の価格差</p>
             <PriceGapExplainer />

@@ -20,7 +20,7 @@ after(async () => {
 
 test('shows the saved-data banner with the capture date', () => {
     const html = render({ capturedAt: '2026-11-23T05:55:02Z' });
-    assert.match(html, /保存済みのDuffelテストデータを表示しています\(取得日 2026-11-23\)/);
+    assert.match(html, /保存したデータ\(11月23日取得\)/);
     assert.match(html, /role="status"/);
 });
 

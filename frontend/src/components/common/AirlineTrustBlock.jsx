@@ -1,5 +1,6 @@
 import { buildTrustView, findTrustEntry } from '../../utils/airlineTrust';
 import { airlineDisplayName } from '../../constants/airlineNames';
+import { formatMonthDay } from '../../utils/pairSummary';
 import './AirlineTrustBlock.css';
 
 const DOTS = [1, 2, 3, 4, 5, 6, 7];
@@ -35,7 +36,7 @@ function ScoreLine({ label, score, secondary = false }) {
         <p className={`trust-block__score${secondary ? ' trust-block__score--secondary' : ''}`}>
             <span className="trust-block__score-label">{label}</span>
             <Dots value={score.value} />
-            <span className="mono">{score.text}</span>
+            <span>{score.text}</span>
         </p>
     );
 }
@@ -51,7 +52,7 @@ function AirlineTrustBlock({ operatingCode, airlineName, trust, today, sameFligh
     const name = airlineDisplayName(operatingCode, airlineName || entry.name_en || operatingCode);
     const hasChecks = Boolean(view.iosa || view.alliance);
     const hasScores = Boolean(view.safety || view.product);
-    const checkedOn = trust.checked_on ? `(${trust.checked_on}確認)` : '';
+    const checkedOn = trust.checked_on ? `(${formatMonthDay(trust.checked_on) ?? trust.checked_on}確認)` : '';
 
     return (
         <div className="trust-block">

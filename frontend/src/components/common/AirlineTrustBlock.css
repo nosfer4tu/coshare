@@ -2,6 +2,7 @@
 .trust-block {
     width: 100%;
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
     color: var(--color-ink);
 }
 

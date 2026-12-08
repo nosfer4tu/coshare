@@ -1,10 +1,8 @@
 /* Reference data: ruled rows for the 最安 lines and the table, and each pair as a card (.pair-summary,
    see DESIGN.md). Four text sizes only (28 / 20 / 16 / 13), an 8px grid, existing colour variables only. */
 .real-prices {
-    margin: 0 0 24px;
-    padding: 16px 0;
-    border-top: 1px solid var(--color-ink);
-    border-bottom: 1px solid var(--color-ink);
+    margin: 0 0 32px;
+    font-variant-numeric: tabular-nums;
 }
 
 .real-prices--empty {
@@ -31,7 +29,8 @@
 }
 
 .real-prices__link:focus-visible,
-.real-prices__summary:focus-visible {
+.real-prices__summary:focus-visible,
+.real-prices__about-summary:focus-visible {
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
 }
@@ -51,7 +50,33 @@
 
 .real-prices__source {
     font-size: 13px;
-    margin: 0 0 24px;
+    margin: 0;
+}
+
+/* The method behind the data: closed by default. */
+.real-prices__about {
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--color-ink);
+}
+
+.real-prices__about-summary {
+    width: fit-content;
+    min-height: 44px;
+    line-height: 44px;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.real-prices__about-body {
+    font-size: 13px;
+    color: var(--color-ink);
+    margin: 0;
+}
+
+/* Without the dropdown the source line keeps the space below it. */
+.real-prices__source:not(:has(+ .real-prices__about)) {
+    margin-bottom: 24px;
 }
 
 .real-prices__caption {
@@ -69,7 +94,6 @@
 /* The 最安 rows are a table: label, name and times, price, seller in fixed columns. */
 .real-prices__lines {
     margin-bottom: 24px;
-    border-top: 1px solid var(--color-border);
 }
 
 .real-prices__line {
@@ -78,9 +102,12 @@
     gap: 8px 16px;
     align-items: baseline;
     padding: 8px 0;
-    border-bottom: 1px solid var(--color-border);
     font-size: 16px;
     color: var(--color-ink);
+}
+
+.real-prices__line + .real-prices__line {
+    border-top: 1px solid var(--color-border);
 }
 
 .real-prices__line-label {

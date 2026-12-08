@@ -6,6 +6,20 @@
     padding: 8px 0;
 }
 
+/* The results page: one rounded, softly filled note in place of the rules. */
+.test-data-notice--card {
+    margin-bottom: 24px;
+    border: 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
+    padding: 12px 16px;
+}
+
+/* Breaks only at the <wbr /> marks in the text. */
+.test-data-notice--card .test-data-notice__text {
+    word-break: keep-all;
+}
+
 .test-data-notice__text {
     font-size: 16px;
     line-height: 1.7;
