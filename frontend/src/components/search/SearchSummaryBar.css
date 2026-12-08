@@ -7,22 +7,27 @@
     box-shadow: var(--card-shadow);
 }
 
+/* The route and the facts on the left, the button at the right. */
 .search-summary__bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "route toggle"
+        "facts toggle";
     align-items: center;
-    gap: 16px;
+    column-gap: 16px;
     padding: 16px var(--summary-pad);
 }
 
-.search-summary__text {
-    flex: 1;
-    min-width: 0;
-    /* Lines break at the spaces, not inside a name. */
+/* Lines break at the spaces, not inside a name. */
+.search-summary__route,
+.search-summary__facts {
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
 
 .search-summary__route {
+    grid-area: route;
     font-size: 20px;
     font-weight: 600;
     line-height: 1.4;
@@ -34,21 +39,28 @@
 }
 
 .search-summary__facts {
+    grid-area: facts;
     font-size: 13px;
     font-variant-numeric: tabular-nums;
     margin-top: 4px;
 }
 
+/* "大人1名" and "エコノミー" never break inside. */
+.search-summary__item {
+    display: inline-block;
+}
+
+/* A secondary button: 検索 is the page's only primary one. */
 .search-summary__toggle {
+    grid-area: toggle;
     display: flex;
-    flex-shrink: 0;
     align-items: center;
     gap: 8px;
     min-height: 44px;
     padding: 8px 16px;
-    border: 1px solid var(--color-ink);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: none;
+    background: var(--color-surface);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -58,8 +70,7 @@
 }
 
 .search-summary__toggle:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
 }
 
 .search-summary__toggle:focus-visible {
@@ -95,13 +106,23 @@
     white-space: nowrap;
 }
 
+/* The facts take the card's full width under the route and button. Beside the button, the longest
+   line (a child in プレミアムエコノミー) would wrap just above 600px and leave a "・" at its end. */
+@media (max-width: 640px) {
+    .search-summary__bar {
+        grid-template-areas:
+            "route toggle"
+            "facts facts";
+    }
+}
+
 @media (max-width: 600px) {
     .search-summary {
         --summary-pad: 16px;
     }
 
     .search-summary__bar {
-        gap: 12px;
+        column-gap: 12px;
     }
 
     .search-summary__route {
@@ -115,5 +136,28 @@
 
     .search-summary__panel .mode-selector__btn {
         padding: 8px 14px;
+    }
+}
+
+/* The date on its own line, with no separator before the rest. */
+@media (max-width: 480px) {
+    .search-summary__date,
+    .search-summary__details {
+        display: block;
+    }
+
+    .search-summary__date-separator {
+        display: none;
+    }
+}
+
+/* The narrowest phones: a little more room, so that longest line still fits. */
+@media (max-width: 359px) {
+    .search-summary {
+        --summary-pad: 12px;
+    }
+
+    .search-summary__details {
+        word-spacing: -0.15em;
     }
 }

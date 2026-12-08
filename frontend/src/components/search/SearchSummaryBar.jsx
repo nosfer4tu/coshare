@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
+import { SEPARATOR } from '../../utils/pairSummary';
 import { searchSummary, titleAirport } from '../../utils/resultsHeader';
 import './SearchSummaryBar.css';
 
@@ -12,26 +13,39 @@ function SearchSummaryBar({ searchParams, children, initialExpanded = false }) {
     const panelId = useId();
     const passengers = (searchParams.get('passengers') ?? '').split(',');
     const count = (type) => passengers.filter((passenger) => passenger === type).length;
+    const { date, details } = searchSummary(
+        searchParams.get('departureDate') ?? '',
+        // A search without passengers is for one adult.
+        count('adult') || 1,
+        count('child'),
+        searchParams.get('cabinClass') ?? 'economy',
+    );
 
     return (
         <section className="search-summary">
             <div className="search-summary__bar">
-                <div className="search-summary__text">
-                    <h1 className="search-summary__route">
-                        <span className="search-summary__airport">{titleAirport(searchParams.get('origin') ?? '')}</span>
-                        {' → '}
-                        <span className="search-summary__airport">{titleAirport(searchParams.get('destination') ?? '')}</span>
-                    </h1>
-                    <p className="search-summary__facts">
-                        {searchSummary(
-                            searchParams.get('departureDate') ?? '',
-                            // A search without passengers is for one adult.
-                            count('adult') || 1,
-                            count('child'),
-                            searchParams.get('cabinClass') ?? 'economy',
-                        )}
-                    </p>
-                </div>
+                <h1 className="search-summary__route">
+                    <span className="search-summary__airport">{titleAirport(searchParams.get('origin') ?? '')}</span>
+                    {' → '}
+                    <span className="search-summary__airport">{titleAirport(searchParams.get('destination') ?? '')}</span>
+                </h1>
+                <p className="search-summary__facts">
+                    {date && (
+                        <>
+                            <span className="search-summary__item search-summary__date">{date}</span>
+                            {/* Hidden on narrow screens, where the date has its own line. */}
+                            <span className="search-summary__date-separator">{SEPARATOR}</span>
+                        </>
+                    )}
+                    <span className="search-summary__details">
+                        {details.map((detail, index) => (
+                            <Fragment key={detail}>
+                                {index > 0 && SEPARATOR}
+                                <span className="search-summary__item">{detail}</span>
+                            </Fragment>
+                        ))}
+                    </span>
+                </p>
                 <button
                     type="button"
                     className="search-summary__toggle"

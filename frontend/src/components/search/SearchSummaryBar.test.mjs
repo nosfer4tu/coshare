@@ -37,7 +37,9 @@ const render = (params = {}, { live, ...props } = {}) => renderToStaticMarkup(
 );
 
 const route = (html) => /<h1[^>]*>(.*?)<\/h1>/.exec(html)[1].replace(/<[^>]+>/g, '');
-const facts = (html) => /<p class="search-summary__facts">(.*?)<\/p>/.exec(html)[1];
+const factsHtml = (html) => /<p class="search-summary__facts">(.*?)<\/p>/.exec(html)[1];
+// The line's text, without the elements that let it break.
+const facts = (html) => factsHtml(html).replace(/<[^>]+>/g, '');
 const toggle = (html) => /<button[^>]*class="search-summary__toggle"[^>]*>.*?<\/button>/.exec(html)[0];
 const panel = (html) => /<div[^>]*class="search-summary__panel"[^>]*>/.exec(html)[0];
 
@@ -82,6 +84,13 @@ test('summary line, adults only: date with year, adults, cabin; no children and 
 test('summary line with children, and the submitted cabin class', () => {
     const html = render({ passengers: 'adult,adult,child', cabinClass: 'business' });
     assert.equal(facts(html), '2027年2月22日(月) ・ 大人2名 ・ 子供1名 ・ ビジネス');
+});
+
+test('summary line: each item is one unit, and the separator after the date stands alone', () => {
+    const html = factsHtml(render({ passengers: 'adult,child' }));
+    const items = [...html.matchAll(/class="search-summary__item[^"]*">([^<]+)</g)].map((match) => match[1]);
+    assert.deepEqual(items, ['2027年2月22日(月)', '大人1名', '子供1名', 'エコノミー']);
+    assert.match(html, /<span class="search-summary__date-separator">\u00A0・ <\/span><span class="search-summary__details">/);
 });
 
 test('unknown airport code is shown alone', () => {

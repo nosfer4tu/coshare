@@ -46,6 +46,10 @@
     max-width: 65ch;
     color: var(--color-ink);
     margin: 0;
+    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    word-break: auto-phrase;
+    line-break: strict;
+    overflow-wrap: anywhere;
 }
 
 .real-prices__source {
