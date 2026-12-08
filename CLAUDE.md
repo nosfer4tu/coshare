@@ -94,6 +94,11 @@ Small, reviewable diffs. Show the diff before explaining it.
   offers with `'Segment Count'` 1 or absent (older cache rows) group as before. Codeshare mode
   drops connecting offers (and single nonstop offers whose `is Codeshare` is false); 両方 mode
   renders each connecting offer as its own FlightCard, after the nonstop groups.
+- **Results header**: `SearchSummaryBar` (`frontend/src/components/search/`) shows the submitted
+  search from the URL params, collapsed; the mode tabs and the shared `SearchBar` open inside it.
+- **One airport-name map**: `frontend/src/constants/airportNames.js`, read through `airportLabel`
+  (`frontend/src/utils/pairSummary.js`). The fare cards use it directly and `titleAirport`
+  (`resultsHeader.js`, the summary bar's route) calls it, so they agree. Do not add a second map.
 - `api/_lib/db.py` Neon PostgreSQL: `search_cache`, `price_history`.
 - `seed_trend_data.py` (repo root) populates price history for demo routes (GET loop via :8000).
 
@@ -162,8 +167,10 @@ Small, reviewable diffs. Show the diff before explaining it.
 - Data: `api/_lib/real_prices.json`; loader/validator/lookup: `api/_lib/real_prices.py`
   (`lookup_response`, shared by `local_server.py` and `api/real-prices/index.py`); tests:
   `tests/test_real_prices.py`, `tests/test_real_price_pair_fields.py`,
-  `tests/test_real_price_site_check.py`. Shown on ResultsPage as 「実測価格との比較」, nonstop flights
-  only, apart from the Duffel cards. One record per (origin, destination, flight_date).
+  `tests/test_real_price_site_check.py`. Shown on ResultsPage in a panel apart from the Duffel cards,
+  nonstop flights only. The panel heading is 「公式サイトの価格」 when every seller in its pairs and
+  最安 rows is the airline's own site (`allOwnSiteSellers`), else 「Skyscannerで見つけた価格」.
+  One record per (origin, destination, flight_date).
 - `real_prices.json` is re-read on every request, so JSON edits need no restart.
   `airline_trust.json` is cached per process: restart Flask after editing it or the Python (the
   debug reloader normally covers Python edits; see Run / Dev).
@@ -185,6 +192,8 @@ Small, reviewable diffs. Show the diff before explaining it.
   the date must be a real ISO date and the source a non-empty string, or the whole file fails to
   load (500). Pair sides carry them only when the entry has them. The date is shown beside the
   official price; the source is stored (and returned by the API) but not shown.
+- **Check dates are shown without a year** (「12月1日確認」, `formatMonthDay`), so a check made in
+  2027 would also show only month and day and could not be told apart from a 2026 one.
 - Official prices entered before 2026-12-01 have no recorded date or source (any entry without the
   two fields). Do not invent them.
 - **Pre-assessment freeze** (owner), in this order:
@@ -201,8 +210,8 @@ Small, reviewable diffs. Show the diff before explaining it.
 ## Demo mode (saved test data)
 So the demo does not depend on what Duffel returns that day, two searches can be served from saved
 Duffel test-environment results (`api/_lib/demo_snapshots/`). The results page then shows
-「保存済みのDuffelテストデータを表示しています(取得日 YYYY-MM-DD)」 (the UTC date of `captured_at`)
-next to the usual test-data notice.
+「保存したデータ(M月D日取得)」 (the UTC date of `captured_at`, without the year) as a second line
+inside the test-data note.
 - Run the backend in demo mode (after the `lsof` check above): `DEMO_SNAPSHOT=1 python3 local_server.py`
   (or put `DEMO_SNAPSHOT=1` in `.env.local`; values `1`, `true`, `yes`, `on` count). The variable is
   read on every request. On Vercel it is a project environment variable.
@@ -225,6 +234,8 @@ next to the usual test-data notice.
   Do not present prices as real-market data.
 - ResultsPage and TrendPage show a non-dismissible `TestDataNotice`; gated by
   `SHOW_TEST_DATA_NOTICE` in `frontend/src/constants/testDataNotice.js` (set false only when real prices are wired in and verified).
+  ResultsPage: 「テスト用のデータを表示しています。実際の価格ではありません。ご予約の前に、航空会社の公式サイトで価格をご確認ください。」
+  TrendPage: 「価格トレンドは、テスト環境で取得した価格データに基づく参考値です。実際の運賃の推移ではありません。」
 - Secrets: `DUFFEL_ACCESS_TOKEN` via `api/_lib/config.py` / `.env.local`. Never print or commit tokens.
 
 ## Testing discipline
@@ -239,6 +250,14 @@ next to the usual test-data notice.
 - `database/schemas/*.sql` may be stale: `search_cache.passengers` is declared `INTEGER` but
   the code writes strings like `'adult'` / `'adult,adult'`. Check the live Neon schema before
   writing SQL against it.
+
+## Frontend tests and lint
+- Run from `frontend/` (there is no `npm test` script): `node --test 'src/**/*.test.mjs'`.
+- `frontend/src/testing/ssrServer.mjs` is the shared SSR helper: component tests create their Vite
+  server with `createSsrServer()`. It sets `configLoader: 'native'` to avoid a sporadic hang in which
+  `createServer()` never returns. **Do not remove that option** or call `createServer` directly.
+- **ESLint rules cover only `.js` / `.jsx`** (`frontend/eslint.config.js`). The `.mjs` files (every
+  test and the SSR helper) get no rules, so a clean `npx eslint .` says nothing about them.
 
 ## verified_checks (manual ground-truth price checks)
 - Table (Neon, created by hand; never write to it from code except `seed_verified_checks.py`, which
