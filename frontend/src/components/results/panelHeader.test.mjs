@@ -56,6 +56,12 @@ test('every shown seller is the airline itself: no date and no Skyscanner in the
     assert.match(html, /<p class="real-prices__source">出典: Skyscannerで見つけた公式サイトの価格\(直行便のみ\)<\/p>/);
 });
 
+test('heading: 公式サイトの価格 when every shown seller is the airline itself, else Skyscanner', () => {
+    const heading = (html) => /<h2[^>]*>(.*?)<\/h2>/.exec(html)[1];
+    assert.equal(heading(render({ full: own, pairs: [[own, own2]] })), '公式サイトの価格');
+    assert.equal(heading(render({ lcc: other, full: own, pairs: [[own, own2]] })), 'Skyscannerで見つけた価格');
+});
+
 test('own sites with only 最安 rows, or only pairs: the undated header', () => {
     assert.equal(intro(render({ full: own })), UNDATED);
     assert.equal(intro(render({ pairs: [[own, own2]] })), UNDATED);

@@ -460,3 +460,22 @@
         font-size: 16px;
     }
 }
+
+/* On the narrowest screens the line between the times is too short for the date, so the date takes
+   its own full-width row above them and never climbs out of the card. */
+@media (max-width: 399px) {
+    .pair-summary__route {
+        position: relative;
+        padding-top: 24px;
+    }
+
+    .pair-summary__path,
+    .pair-summary__path-line {
+        position: static;
+    }
+
+    .pair-summary__path-text {
+        top: 0;
+        bottom: auto;
+    }
+}
