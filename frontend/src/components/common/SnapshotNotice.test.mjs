@@ -1,7 +1,7 @@
 // Renders the banner to static HTML through Vite's SSR loader (no DOM, no extra dependency).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -9,7 +9,7 @@ let server;
 let render;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const mod = await server.ssrLoadModule('/src/components/common/SnapshotNotice.jsx');
     render = (props) => renderToStaticMarkup(createElement(mod.default, props));
 });

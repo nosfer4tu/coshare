@@ -2,7 +2,7 @@
 // import, so no DOM or extra test dependency is needed.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -45,11 +45,7 @@ let server;
 let render;
 
 before(async () => {
-    server = await createServer({
-        server: { middlewareMode: true },
-        appType: 'custom',
-        logLevel: 'silent',
-    });
+    server = await createSsrServer();
     const mod = await server.ssrLoadModule('/src/components/results/RealPricesPanel.jsx');
     render = (props) => renderToStaticMarkup(createElement(mod.default, props));
 });
@@ -98,7 +94,7 @@ test('found: all entries in an expandable table, LCC badge only on LCC rows', ()
 
 test('found: exactly one Skyscanner link for the route and date, and no not-found line', () => {
     const html = render({ state: found, search });
-    assert.doesNotMatch(html, /実測データはまだありません/);
+    assert.doesNotMatch(html, /価格データはまだありません/);
     assert.equal((html.match(/skyscanner\.jp/g) ?? []).length, 1);
     assert.match(
         html,
@@ -114,7 +110,7 @@ test('found: tolerates a missing summary without throwing', () => {
 
 test('notFound: one muted line plus a Skyscanner link for the same route and date', () => {
     const html = render({ state: { status: 'notFound' }, search });
-    assert.match(html, /この路線・日付の実測データはまだありません/);
+    assert.match(html, /この路線・日付の価格データはまだありません/);
     assert.match(
         html,
         /href="https:\/\/www\.skyscanner\.jp\/transport\/flights\/kix\/tpe\/261203\/\?adultsv2=1&amp;cabinclass=economy"/,
@@ -126,7 +122,7 @@ test('notFound: one muted line plus a Skyscanner link for the same route and dat
 
 test('error / no data: same muted line as notFound, no error banner', () => {
     const html = render({ state: { status: 'noData' }, search });
-    assert.match(html, /この路線・日付の実測データはまだありません/);
+    assert.match(html, /この路線・日付の価格データはまだありません/);
     assert.match(html, /skyscanner\.jp/);
     assert.doesNotMatch(html, /エラー|status-message--error/);
 });

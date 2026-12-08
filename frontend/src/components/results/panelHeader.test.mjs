@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -14,7 +14,7 @@ let server;
 let renderPanel;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const mod = await server.ssrLoadModule('/src/components/results/RealPricesPanel.jsx');
     renderPanel = (props) => renderToStaticMarkup(createElement(mod.default, props));
 });
@@ -53,7 +53,7 @@ const render = ({ lcc = null, full = null, pairs = [], entries = [], summary } =
 test('every shown seller is the airline itself: no date and no Skyscanner in the header', () => {
     const html = render({ full: own, pairs: [[own, own2]] });
     assert.equal(intro(html), UNDATED);
-    assert.match(html, /<p class="real-prices__source">出典: Skyscanner\(直行便のみ\)<\/p>/);
+    assert.match(html, /<p class="real-prices__source">出典: Skyscannerで見つけた公式サイトの価格\(直行便のみ\)<\/p>/);
 });
 
 test('own sites with only 最安 rows, or only pairs: the undated header', () => {

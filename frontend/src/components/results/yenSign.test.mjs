@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { formatYen, halfWidthYen } from '../../utils/realPrices.js';
@@ -20,7 +20,7 @@ let renderPanel;
 let renderBar;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const load = async (path) => {
         const mod = await server.ssrLoadModule(path);
         return (props) => renderToStaticMarkup(createElement(mod.default, props));

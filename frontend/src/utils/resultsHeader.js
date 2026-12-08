@@ -7,10 +7,12 @@ export function titleAirport(code) {
     return Object.hasOwn(titleAirportNames, code) ? `${titleAirportNames[code]}(${code})` : code;
 }
 
-// "2月22日(月)・大人1名", with "・子供1名" when there are children. An unreadable date is left out.
+// "2027年2月22日(月)・大人1名", with "・子供1名" when there are children. An unreadable date is left out.
 export function searchSummary(departureDate, adults, children) {
+    const day = formatDateWithWeekday(departureDate);
     return [
-        formatDateWithWeekday(departureDate),
+        // The header names the year; a readable date starts with it.
+        day && `${departureDate.slice(0, 4)}年${day}`,
         `大人${adults}名`,
         children > 0 ? `子供${children}名` : null,
     ].filter(Boolean).join('・');

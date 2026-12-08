@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { airlineDisplayName } from '../../constants/airlineNames.js';
@@ -19,7 +19,7 @@ let renderPanel;
 let renderCard;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const load = async (path) => {
         const mod = await server.ssrLoadModule(path);
         return (props) => renderToStaticMarkup(createElement(mod.default, props));

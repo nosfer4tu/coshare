@@ -2,7 +2,7 @@
 // (no DOM, no extra dependency).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -12,7 +12,7 @@ let renderPanel;
 let renderCard;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const bar = await server.ssrLoadModule('/src/components/common/GapBar.jsx');
     const panel = await server.ssrLoadModule('/src/components/results/RealPricesPanel.jsx');
     const card = await server.ssrLoadModule('/src/components/results/CodeShareCard.jsx');

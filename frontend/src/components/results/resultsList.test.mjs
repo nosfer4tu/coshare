@@ -2,7 +2,7 @@
 // a button, the toggle's two labels, de-duplicated single cards and the ten-card cap.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -11,7 +11,7 @@ let renderList;
 let groupOffers;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const list = await server.ssrLoadModule('/src/components/results/ResultsList.jsx');
     ({ groupOffers } = await server.ssrLoadModule('/src/utils/groupOffers.js'));
     renderList = (offers, props = {}, mode = 'both') => renderToStaticMarkup(

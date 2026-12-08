@@ -95,7 +95,7 @@ function RealPricesPanel({ state, search, trust }) {
     if (state.status !== 'found') {
         return (
             <section className="real-prices real-prices--empty" aria-label="Skyscannerで見つけた価格">
-                <p className="real-prices__empty-text">この路線・日付の実測データはまだありません</p>
+                <p className="real-prices__empty-text">この路線・日付の価格データはまだありません</p>
                 <a
                     className="real-prices__link"
                     href={skyscannerUrl(search)}
@@ -131,7 +131,8 @@ function RealPricesPanel({ state, search, trust }) {
         });
         return { key: `${pair.cheaper.flight_number}-${pair.pricier.flight_number}`, operatingCode, view };
     });
-    // With no Skyscanner seller among the shown prices, the header names neither it nor its date.
+    // With no Skyscanner seller among the shown prices, the heading and the line under it name
+    // neither Skyscanner nor its date.
     const ownSitesOnly = allOwnSiteSellers(
         pairItems.map((item) => item.view),
         [summary.cheapest_lcc, summary.cheapest_full_service],
@@ -139,14 +140,18 @@ function RealPricesPanel({ state, search, trust }) {
     const source = splitSource(data.source);
     return (
         <section className="real-prices" aria-labelledby="real-prices-title">
-            <h2 id="real-prices-title" className="real-prices__title">Skyscannerで見つけた価格</h2>
+            <h2 id="real-prices-title" className="real-prices__title">
+                {ownSitesOnly ? '公式サイトの価格' : 'Skyscannerで見つけた価格'}
+            </h2>
             <p className="real-prices__intro">
                 {ownSitesOnly ? '価格は取得した時点のものです。' : (
                     <>Skyscannerの価格は<span>{formatMonthDay(data.captured_on) ?? data.captured_on}</span>の確認です。</>
                 )}
                 現在の価格とは異なる場合があります。
             </p>
-            <p className="real-prices__source">出典: {source.name}(直行便のみ)</p>
+            <p className="real-prices__source">
+                出典: {source.name}{ownSitesOnly && 'で見つけた公式サイトの価格'}(直行便のみ)
+            </p>
             {source.method && (
                 <details className="real-prices__about">
                     <summary className="real-prices__about-summary">データについて</summary>

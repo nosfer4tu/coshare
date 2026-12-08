@@ -25,7 +25,7 @@ function ResultsStatusScreen({ children, realPrices }) {
 
 // Shown instead of the default subline only when the panel below has real prices to point at.
 const EMPTY_BODY_WITH_REAL_PRICES =
-    'テスト環境にこの路線・日付のデータがありません。下の実測価格を参考にしてください。';
+    'この路線・日付の検索結果はありません。下に掲載している価格を参考にしてください。';
 
 // Empty-results screen. The title stays the same; the subline changes only in the "found" state.
 export function EmptyResultsScreen({ realPrices }) {

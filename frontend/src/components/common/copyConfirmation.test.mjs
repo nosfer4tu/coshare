@@ -1,7 +1,7 @@
 // The copy button's "コピーしました" state: the timing logic with fake timers, and the markup.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { COPIED_LABEL_MS, createCopyConfirmation } from '../../utils/pairSummary.js';
@@ -10,7 +10,7 @@ let server;
 let renderPanel;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const mod = await server.ssrLoadModule('/src/components/results/RealPricesPanel.jsx');
     renderPanel = (props) => renderToStaticMarkup(createElement(mod.default, props));
 });

@@ -1,7 +1,7 @@
 // Amounts are compared as numbers, and only offers priced in JPY are shown or paired.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { getPriceExtremes, hasRealGap } from './codeshareGap.js';
@@ -12,7 +12,7 @@ let renderFlight;
 let renderCard;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const load = async (path) => {
         const mod = await server.ssrLoadModule(path);
         return (props) => renderToStaticMarkup(createElement(mod.default, props));

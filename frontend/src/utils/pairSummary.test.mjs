@@ -58,14 +58,14 @@ test('context line: unknown parts are omitted', () => {
 
 test('search memo: shown text and copied text, airports as codes', () => {
     assert.deepEqual(searchMemo(flight, ['CI157', 'JL5103']), {
-        text: '公式サイトで探すときの情報: 2月22日\u00A0・ KIX→TPE\u00A0・ 12:45発\u00A0・ CI157 / JL5103',
+        text: '公式サイトで探すときの情報: 2027年2月22日\u00A0・ KIX→TPE\u00A0・ 12:45発\u00A0・ CI157 / JL5103',
         copyText: '2027-02-22 KIX→TPE 12:45 CI157 / JL5103',
     });
 });
 
 test('search memo: unknown parts are omitted; nothing known, no memo', () => {
     assert.deepEqual(searchMemo({ date: '2027-02-22' }, [null, 'JL5103']), {
-        text: '公式サイトで探すときの情報: 2月22日\u00A0・ JL5103',
+        text: '公式サイトで探すときの情報: 2027年2月22日\u00A0・ JL5103',
         copyText: '2027-02-22 JL5103',
     });
     assert.equal(searchMemo({}, [null, null]), null);

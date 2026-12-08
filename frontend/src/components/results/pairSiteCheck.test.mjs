@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -13,7 +13,7 @@ let server;
 let renderPanel;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const mod = await server.ssrLoadModule('/src/components/results/RealPricesPanel.jsx');
     renderPanel = (props) => renderToStaticMarkup(createElement(mod.default, props));
 });

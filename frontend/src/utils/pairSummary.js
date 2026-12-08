@@ -28,6 +28,12 @@ export function formatMonthDay(isoDate) {
     return date ? `${date.getMonth() + 1}月${date.getDate()}日` : null;
 }
 
+// "2027年2月22日", for the search memo.
+function formatFullDate(isoDate) {
+    const date = localDate(isoDate);
+    return date ? `${date.getFullYear()}年${formatMonthDay(isoDate)}` : null;
+}
+
 // "2月22日(月)"
 export function formatDateWithWeekday(isoDate) {
     const date = localDate(isoDate);
@@ -70,12 +76,12 @@ export function contextLine(flight) {
 export function searchMemo({ date, origin, destination, departure }, flightNumbers) {
     const route = origin && destination ? `${origin}→${destination}` : null;
     const numbers = flightNumbers.filter(Boolean).join(' / ') || null;
-    const monthDay = formatMonthDay(date);
-    const shown = [monthDay, route, departure ? `${departure}発` : null, numbers].filter(Boolean);
+    const fullDate = formatFullDate(date);
+    const shown = [fullDate, route, departure ? `${departure}発` : null, numbers].filter(Boolean);
     if (shown.length === 0) return null;
     return {
         text: `公式サイトで探すときの情報: ${shown.join(SEPARATOR)}`,
-        copyText: [monthDay ? date : null, route, departure, numbers].filter(Boolean).join(' '),
+        copyText: [fullDate ? date : null, route, departure, numbers].filter(Boolean).join(' '),
     };
 }
 

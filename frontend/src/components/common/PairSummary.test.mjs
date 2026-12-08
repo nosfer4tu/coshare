@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -16,7 +16,7 @@ let renderPanel;
 let renderBar;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const load = async (path) => {
         const mod = await server.ssrLoadModule(path);
         return (props) => renderToStaticMarkup(createElement(mod.default, props));
@@ -212,7 +212,7 @@ test('Skyscanner: the panel has one link below all pairs and none inside a pair'
     assert.doesNotMatch(html, /安い売り場を探す/);
 });
 
-const MEMO = '公式サイトで探すときの情報: 2月22日\u00A0・ KIX→TPE\u00A0・ 12:45発\u00A0・ CI157 / JL5103';
+const MEMO = '公式サイトで探すときの情報: 2027年2月22日\u00A0・ KIX→TPE\u00A0・ 12:45発\u00A0・ CI157 / JL5103';
 
 test('search memo: the same text in both places', () => {
     for (const [name, html] of both()) {

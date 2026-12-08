@@ -2,7 +2,7 @@
 // and VietJet Air has a Japanese name. Rendered with Vite's SSR loader, as the other card tests are.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { airlineDisplayName } from '../../constants/airlineNames.js';
@@ -11,7 +11,7 @@ let server;
 let renderFlight;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const mod = await server.ssrLoadModule('/src/components/results/FlightCard.jsx');
     renderFlight = (props) => renderToStaticMarkup(createElement(mod.default, props));
 });

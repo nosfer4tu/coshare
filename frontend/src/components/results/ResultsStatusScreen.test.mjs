@@ -2,7 +2,7 @@
 // loader (see RealPricesPanel.test.mjs). The Link inside the status messages needs a router.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
+import { createSsrServer } from '../../testing/ssrServer.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -25,7 +25,7 @@ let renderEmptyScreen;
 let renderPage;
 
 before(async () => {
-    server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+    server = await createSsrServer();
     const { default: ResultsStatusScreen, EmptyResultsScreen } = await server.ssrLoadModule('/src/components/results/ResultsStatusScreen.jsx');
     const { EmptyMessage, ErrorMessage } = await server.ssrLoadModule('/src/components/common/StatusMessage.jsx');
     const { default: ResultsPage } = await server.ssrLoadModule('/src/pages/ResultsPage.jsx');
@@ -70,7 +70,7 @@ test('empty and error screens: notFound and noData show the muted line and the S
     for (const kind of ['empty', 'error']) {
         for (const status of ['notFound', 'noData']) {
             const html = renderScreen(kind, { state: { status }, search });
-            assert.match(html, /この路線・日付の実測データはまだありません/, `${kind}/${status}`);
+            assert.match(html, /この路線・日付の価格データはまだありません/, `${kind}/${status}`);
             assert.match(html, /skyscanner\.jp\/transport\/flights\/kix\/tpe\/261203\//, `${kind}/${status}`);
         }
     }
@@ -85,7 +85,7 @@ test('empty and error screens: hidden (400), loading and invalid search render t
         ]) {
             const html = renderScreen(kind, realPrices);
             assert.match(html, kind === 'empty' ? /status-message--empty/ : /status-message--error/);
-            assert.doesNotMatch(html, /Skyscannerで見つけた価格|実測データ|real-prices/, `${kind}/${realPrices.state.status}`);
+            assert.doesNotMatch(html, /Skyscannerで見つけた価格|価格データはまだ|real-prices/, `${kind}/${realPrices.state.status}`);
         }
     }
 });
@@ -93,10 +93,10 @@ test('empty and error screens: hidden (400), loading and invalid search render t
 test('loading screen of ResultsPage (initial render) shows the skeleton and no panel', () => {
     const html = renderPage('/results?origin=KIX&destination=TPE&departureDate=2026-12-03&passengers=adult&cabinClass=economy&mode=codeshare');
     assert.match(html, /skeleton/);
-    assert.doesNotMatch(html, /Skyscannerで見つけた価格|実測データ|real-prices/);
+    assert.doesNotMatch(html, /Skyscannerで見つけた価格|価格データはまだ|real-prices/);
 });
 
-const FOUND_SUBLINE = 'テスト環境にこの路線・日付のデータがありません。下の実測価格を参考にしてください。';
+const FOUND_SUBLINE = 'この路線・日付の検索結果はありません。下に掲載している価格を参考にしてください。';
 const DEFAULT_SUBLINE = '別の路線や日付で試してみてください';
 
 test('EmptyResultsScreen, found: same title, new subline, panel below', () => {
