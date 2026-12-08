@@ -1,26 +1,7 @@
 .results-page {
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: 24px 16px;
-}
-
-/* The header area: the route and the search facts, then the data note. Spacing only, no rules. */
-.results-page__header {
-    margin-bottom: 16px;
-}
-
-.results-page__title {
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--color-ink);
-}
-
-.results-page__subtitle {
-    font-size: 16px;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink);
-    margin-top: 8px;
+    padding: 16px 16px 24px;
 }
 
 /* The result cards sit directly on the page, 16px apart. */

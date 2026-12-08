@@ -15,7 +15,7 @@
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 
   /* Card shadow: falls on the bottom and right edges only (offset down-right, negative spread).
-     Used by .pair-summary and .flight-card. To switch to the crisp variant, use instead:
+     Used by .pair-summary, .flight-card and .search-summary. To switch to the crisp variant, use instead:
        --card-shadow: 3px 3px 0 var(--color-border); */
   --card-shadow: 4px 4px 10px -2px color-mix(in srgb, var(--color-ink) 12%, transparent);
 

@@ -1,0 +1,53 @@
+import { useId, useState } from 'react';
+import { searchSummary, titleAirport } from '../../utils/resultsHeader';
+import './SearchSummaryBar.css';
+
+// The results page's search, collapsed to two lines with a button that opens the form in place.
+// The lines read `searchParams` (the submitted search), never the form fields being edited.
+// `children` is a function that gets `collapse` and returns the form; it stays mounted while
+// hidden, so what was typed survives closing. `initialExpanded` only sets where the toggle starts
+// (for rendering that state without a click); the page leaves it out.
+function SearchSummaryBar({ searchParams, children, initialExpanded = false }) {
+    const [expanded, setExpanded] = useState(initialExpanded);
+    const panelId = useId();
+    const passengers = (searchParams.get('passengers') ?? '').split(',');
+    const count = (type) => passengers.filter((passenger) => passenger === type).length;
+
+    return (
+        <section className="search-summary">
+            <div className="search-summary__bar">
+                <div className="search-summary__text">
+                    <h1 className="search-summary__route">
+                        <span className="search-summary__airport">{titleAirport(searchParams.get('origin') ?? '')}</span>
+                        {' → '}
+                        <span className="search-summary__airport">{titleAirport(searchParams.get('destination') ?? '')}</span>
+                    </h1>
+                    <p className="search-summary__facts">
+                        {searchSummary(
+                            searchParams.get('departureDate') ?? '',
+                            // A search without passengers is for one adult.
+                            count('adult') || 1,
+                            count('child'),
+                            searchParams.get('cabinClass') ?? 'economy',
+                        )}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    className="search-summary__toggle"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    onClick={() => setExpanded((open) => !open)}
+                >
+                    {expanded ? 'とじる' : '条件を変える'}
+                    <span className="search-summary__chevron" aria-hidden="true" />
+                </button>
+            </div>
+            <div id={panelId} className="search-summary__panel" hidden={!expanded}>
+                {children(() => setExpanded(false))}
+            </div>
+        </section>
+    );
+}
+
+export default SearchSummaryBar;

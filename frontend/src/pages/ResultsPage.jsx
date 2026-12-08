@@ -6,12 +6,12 @@ import Navbar from "../components/common/Navbar";
 import TestDataNotice from "../components/common/TestDataNotice";
 import SnapshotNotice from "../components/common/SnapshotNotice";
 import { snapshotInfo } from "../utils/snapshotNotice";
-import { searchSummary, titleAirport } from "../utils/resultsHeader";
 import "./ResultsPage.css";
 import SkeletonLoader from "../components/common/SkeletonLoader";
 import { ErrorMessage } from "../components/common/StatusMessage";
 import SearchBar from "../components/search/SearchBar";
 import SearchModeSelector from "../components/search/SearchModeSelector";
+import SearchSummaryBar from "../components/search/SearchSummaryBar";
 import { groupOffers } from "../utils/groupOffers";
 import { findBadgeCheck } from "../utils/verifiedChecks";
 import RealPricesPanel from "../components/results/RealPricesPanel";
@@ -163,28 +163,30 @@ function ResultsPage(){
     <>
         <Navbar />
         <div className="results-page__search">
-            <SearchModeSelector mode={searchMode} onModeChange={setSearchMode} />
-            <SearchBar
-                origin={origin}
-                setOrigin={setOrigin}
-                destination={destination}
-                setDestination={setDestination}
-                departureDate={departureDate}
-                setDepartureDate={setDepartureDate}
-                adults={adults}
-                setAdults={setAdults}
-                children={children}
-                setChildren={setChildren}
-                cabinClass={cabinClass}
-                setCabinClass={setCabinClass}
-                onSearch={handleSearch}
-            />
+            <SearchSummaryBar searchParams={searchParams}>
+                {(collapse) => (
+                    <>
+                        <SearchModeSelector mode={searchMode} onModeChange={setSearchMode} />
+                        <SearchBar
+                            origin={origin}
+                            setOrigin={setOrigin}
+                            destination={destination}
+                            setDestination={setDestination}
+                            departureDate={departureDate}
+                            setDepartureDate={setDepartureDate}
+                            adults={adults}
+                            setAdults={setAdults}
+                            children={children}
+                            setChildren={setChildren}
+                            cabinClass={cabinClass}
+                            setCabinClass={setCabinClass}
+                            onSearch={() => { handleSearch(); collapse(); }}
+                        />
+                    </>
+                )}
+            </SearchSummaryBar>
         </div>
         <div className="results-page">
-            <div className="results-page__header">
-                <h1 className="results-page__title">{titleAirport(origin)} → {titleAirport(destination)}</h1>
-                <p className="results-page__subtitle">{searchSummary(departureDate, adults, children)}</p>
-            </div>
             <TestDataNotice
                 variant="card"
                 detail={snapshot && <SnapshotNotice capturedAt={snapshot.capturedAt} />}

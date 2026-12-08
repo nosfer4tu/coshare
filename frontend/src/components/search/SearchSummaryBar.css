@@ -1,0 +1,119 @@
+/* The same card as the fare cards: white, 1px border, 12px radius, bottom-right shadow. */
+.search-summary {
+    --summary-pad: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+}
+
+.search-summary__bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px var(--summary-pad);
+}
+
+.search-summary__text {
+    flex: 1;
+    min-width: 0;
+    /* Lines break at the spaces, not inside a name. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.search-summary__route {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* A narrow line breaks between the two airports, not between a name and its code. */
+.search-summary__airport {
+    display: inline-block;
+}
+
+.search-summary__facts {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    margin-top: 4px;
+}
+
+.search-summary__toggle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--color-ink);
+    border-radius: 8px;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.search-summary__toggle:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}
+
+.search-summary__toggle:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+.search-summary__chevron {
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-25%) rotate(45deg);
+}
+
+.search-summary__toggle[aria-expanded="true"] .search-summary__chevron {
+    transform: translateY(25%) rotate(-135deg);
+}
+
+/* The tabs and the form, under a hairline. No display rule here, so `hidden` keeps working. */
+.search-summary__panel {
+    border-top: 1px solid var(--color-border);
+    padding: 16px var(--summary-pad) var(--summary-pad);
+}
+
+/* Inside this card the form drops its own box. The home page's form is unaffected. */
+.search-summary__panel .search-bar {
+    border: 0;
+    padding: 0;
+}
+
+.search-summary__panel .mode-selector__btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .search-summary {
+        --summary-pad: 16px;
+    }
+
+    .search-summary__bar {
+        gap: 12px;
+    }
+
+    .search-summary__route {
+        font-size: 16px;
+    }
+
+    /* Tighter tabs, so the three fit one row inside the card; a narrower phone wraps whole tabs. */
+    .search-summary__panel .mode-selector {
+        flex-wrap: wrap;
+    }
+
+    .search-summary__panel .mode-selector__btn {
+        padding: 8px 14px;
+    }
+}
