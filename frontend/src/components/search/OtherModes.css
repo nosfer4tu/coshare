@@ -1,30 +1,69 @@
+/* "調べ方: A ・ B ・ C". The label and the three modes sit on one line and wrap on narrow screens. */
 .other-modes {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: 16px;
-    margin-top: 12px;
+    column-gap: 8px;
+    margin-bottom: 10px;
     font-size: 13px;
     color: var(--color-body);
 }
 
-/* A button that reads as a text link: ink, underlined in teal like the page's other links. */
+.other-modes__item {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 8px;
+}
+
+.other-modes__sep {
+    color: var(--color-body);
+}
+
+.other-modes__current,
 .other-modes__link {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
+    /* The 44px touch target is kept, but the row's layout box is only the text's height, so the gap to
+       the card below is the 10px margin. */
+    margin-block: -13px;
     padding: 0;
-    border: 0;
-    background: none;
     font-family: inherit;
     font-size: 13px;
     color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-color: var(--color-teal);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 4px;
+}
+
+/* The current mode: bold, underlined in teal (the page's one signal). */
+.other-modes__current {
+    font-weight: 600;
+    text-decoration-color: var(--color-teal);
+}
+
+/* A button that reads as a text link: regular weight, a neutral underline. */
+.other-modes__link {
+    border: 0;
+    background: none;
+    font-weight: 400;
+    text-decoration-color: var(--color-body);
     cursor: pointer;
+}
+
+.other-modes__link:hover {
+    text-decoration-color: var(--color-ink);
 }
 
 .other-modes__link:focus-visible {
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
+}
+
+/* Narrow screens: tighter gaps so the label and the three modes keep to one line at 400px. */
+@media (max-width: 560px) {
+    .other-modes,
+    .other-modes__item {
+        column-gap: 4px;
+    }
 }

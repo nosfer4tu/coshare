@@ -12,7 +12,7 @@ const airportNames = {
 const airportNamesByLanguage = {
     ja: airportNames,
     en: { KIX: 'Osaka', TPE: 'Taipei', NRT: 'Tokyo', BOM: 'Mumbai' },
-    pt: { KIX: 'Osaka', TPE: 'Taipé', NRT: 'Tóquio', BOM: 'Mumbai' },
+    pt: { KIX: 'Osaka', TPE: 'Taipei', NRT: 'Tóquio', BOM: 'Mumbai' },
 };
 
 // The city name in a language; for an airport without one, the Japanese name, else the code.

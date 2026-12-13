@@ -125,7 +125,7 @@ test('exampleParams in ja, en and pt', () => {
     assert.equal(en.operator, 'EVA Air');
     assert.equal(en.checkedOn, 'Dec 1');
     const pt = exampleParams({ ...example, checkedOn: '2026-12-01' }, 'pt');
-    assert.equal(pt.route, 'Osaka → Taipé');
+    assert.equal(pt.route, 'Osaka → Taipei');
     assert.equal(pt.date, 'seg., 22 de fev. de 2027');
     assert.equal(pt.checkedOn, '1 de dez.');
     assert.equal(pt.operator, 'EVA Air');

@@ -70,7 +70,7 @@ test('the shared navbar is on the page, with About as the current page', () => {
     assert.doesNotMatch(html, /<h1[^>]*>[^<]*<\/h1>[^]*<h1/);
 });
 
-test('the Japanese text is the owner’s wording, and no price-gap example is on the page yet', () => {
+test('the Japanese text is the owner’s wording, and there is no example block when there is no example data', () => {
     const html = render('ja');
     assert.ok(text(html).includes('これを「コードシェア」といいます。'));
     assert.ok(text(html).includes('CoShare.jp は航空券を販売していません。'));

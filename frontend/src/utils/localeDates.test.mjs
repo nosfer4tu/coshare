@@ -50,7 +50,7 @@ test('anything that is not a real date is null, and an unknown language is Japan
 
 test('airport names in three languages; the Japanese map is the one the fare cards read', () => {
     const expected = {
-        KIX: ['大阪', 'Osaka', 'Osaka'], TPE: ['台北', 'Taipei', 'Taipé'],
+        KIX: ['大阪', 'Osaka', 'Osaka'], TPE: ['台北', 'Taipei', 'Taipei'],
         NRT: ['東京', 'Tokyo', 'Tóquio'], BOM: ['ムンバイ', 'Mumbai', 'Mumbai'],
     };
     for (const [code, [ja, en, pt]] of Object.entries(expected)) {

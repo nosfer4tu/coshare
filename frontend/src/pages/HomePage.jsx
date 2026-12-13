@@ -5,19 +5,21 @@ import OtherModes from "../components/search/OtherModes";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { DEMO_SEARCH } from "../constants/demoExample.js";
-import { useGapExample } from "../hooks/useGapExample.js";
+import { useHeroExample } from "../hooks/useGapExample.js";
 import { useLanguage, useT } from "../i18n/context.js";
 import { exampleParams, resultsUrl, splitAfterComma } from "../utils/heroExample.js";
 import "./HomePage.css";
 
 // `example` replaces the loaded price-gap example (tests, previews): an example, or null for none.
-function HomePage({ example: provided }) {
+// `phase` forces the hero's phase ('pending' | 'example' | 'fallback'); by default it follows the example.
+function HomePage({ example: provided, phase: providedPhase }) {
     const [mode, setMode] = useState("codeshare");
     const navigate = useNavigate();
     const t = useT();
     const { lang } = useLanguage();
-    const loaded = useGapExample();
-    const example = provided !== undefined ? provided : loaded;
+    const loaded = useHeroExample();
+    const example = provided !== undefined ? provided : loaded.example;
+    const phase = providedPhase ?? (provided !== undefined ? (provided ? 'example' : 'fallback') : loaded.phase);
     const [origin, setOrigin] = useState("");
     const [destination, setDestination] = useState("");
     const [departureDate, setDepartureDate] = useState("");
@@ -38,12 +40,20 @@ function HomePage({ example: provided }) {
     <div>
         <Navbar />
         <div className="home-page">
+            {phase === 'pending' ? (
+                // The request is running: empty blocks keep the text's and the card's height, so the form
+                // does not move when the example arrives.
+                <section className="home-hero home-hero--pending" aria-busy="true">
+                    <div className="home-hero__reserve-text" aria-hidden="true" />
+                    <div className="home-hero__reserve-card" aria-hidden="true" />
+                </section>
+            ) : (
             <section className={`home-hero${example ? " home-hero--with-example" : ""}`}>
                 <div className="home-hero__text">
                     <h1 className="home-hero__title">
-                        {/* A break is allowed after "、"; the sentence is otherwise kept together. */}
+                        {/* A break is allowed after "、"; what follows it ("{gap} 違う。") never breaks inside. */}
                         {(example ? splitAfterComma(t('hero.headline', { gap: params.gap })) : [t('hero.headlineFallback')]).map((part, index) => (
-                            <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>
+                            <Fragment key={index}>{index > 0 && <wbr />}{index > 0 ? <span className="home-hero__keep">{part}</span> : part}</Fragment>
                         ))}
                     </h1>
                     {example && (
@@ -60,6 +70,8 @@ function HomePage({ example: provided }) {
                     </div>
                 )}
             </section>
+            )}
+            <OtherModes mode={mode} onModeChange={setMode} />
             <SearchBar 
                 variant="home"
                 origin={origin}
@@ -76,7 +88,6 @@ function HomePage({ example: provided }) {
                 setCabinClass={setCabinClass}
                 onSearch={handleSearch}
             />
-            <OtherModes mode={mode} onModeChange={setMode} />
         </div>
     </div>
 )

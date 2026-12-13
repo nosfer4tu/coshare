@@ -16,7 +16,8 @@
 }
 
 @media (min-width: 900px) {
-    .home-hero--with-example {
+    .home-hero--with-example,
+    .home-hero--pending {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         column-gap: 48px;
     }
@@ -70,6 +71,31 @@
     outline-offset: 2px;
 }
 
+/* While the request runs: two empty blocks as tall as the loaded text and card (measured at the widths
+   below; the text wraps to the same number of lines in ja, en and pt). */
+.home-hero__reserve-text {
+    min-height: 236px;
+}
+
+.home-hero__reserve-card {
+    min-height: 130px;
+}
+
+@media (min-width: 900px) {
+    .home-hero__reserve-text {
+        min-height: 288px;
+    }
+
+    .home-hero__reserve-card {
+        min-height: 182px;
+    }
+}
+
+/* The part of the headline after "、" stays on one line. */
+.home-hero__keep {
+    white-space: nowrap;
+}
+
 /* Japanese only: breaks between phrases where supported. */
 .home-hero__title:where(:lang(ja)),
 .home-hero__sub:where(:lang(ja)),
@@ -90,5 +116,19 @@
 
     .home-hero__title {
         font-size: 26px;
+    }
+
+    .home-hero__reserve-text {
+        min-height: 267px;
+    }
+
+    .home-hero__reserve-card {
+        min-height: 172px;
+    }
+}
+
+@media (max-width: 360px) {
+    .home-hero__reserve-text {
+        min-height: 296px;
     }
 }

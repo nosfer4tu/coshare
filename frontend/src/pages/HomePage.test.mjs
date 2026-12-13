@@ -43,13 +43,13 @@ test('en and pt: the same sentences in their language, airline names from the da
     const en = render('en');
     assert.equal(inner(en, /<h1[^>]*>(.*?)<\/h1>/), 'Same plane, yet ¥155,410 apart.');
     assert.equal(inner(en, /<p class="home-hero__sub">(.*?)<\/p>/),
-        'Osaka → Taipei, Mon, Feb 22, 2027. On EVA Air’s aircraft, you can fly as BR131 for ¥51,100, or as ANA NH5811 for ¥206,510.');
+        'Osaka → Taipei on Mon, Feb 22, 2027. On EVA Air’s aircraft, you can fly as BR131 for ¥51,100, or as ANA NH5811 for ¥206,510.');
     assert.equal(inner(en, /<p class="home-hero__checked">(.*?)<\/p>/), 'Checked on each airline’s official site on Dec 1');
     assert.match(en, />See this example →</);
     const pt = render('pt');
     assert.equal(inner(pt, /<h1[^>]*>(.*?)<\/h1>/), 'O mesmo avião, mas ¥155,410 de diferença.');
     assert.equal(inner(pt, /<p class="home-hero__sub">(.*?)<\/p>/),
-        'Osaka → Taipé, seg., 22 de fev. de 2027. No avião da EVA Air, você voa como BR131 por ¥51,100 ou como ANA NH5811 por ¥206,510.');
+        'Osaka → Taipei em seg., 22 de fev. de 2027. No avião da EVA Air, você voa como BR131 por ¥51,100 ou como ANA NH5811 por ¥206,510.');
     assert.equal(inner(pt, /<p class="home-hero__checked">(.*?)<\/p>/), 'Conferido no site oficial de cada companhia em 1 de dez.');
 });
 
@@ -87,20 +87,25 @@ test('the old centred headline and subtitle are gone', () => {
     assert.equal((html.match(/<h1/g) ?? []).length, 1);
 });
 
-test('no mode tabs; the two other modes are text links, in ja, en and pt', () => {
-    for (const [lang, label, links] of [
-        ['ja', 'ほかの調べ方:', ['価格トレンド', '両方']],
-        ['en', 'Other ways to search:', ['Price trends', 'Both']],
-        ['pt', 'Outras formas de buscar:', ['Tendência de preços', 'Ambos']],
+test('no mode tabs; the three modes in one line, the current one marked, the other two text links', () => {
+    for (const [lang, label, names] of [
+        ['ja', '調べ方:', ['コードシェア', '価格トレンド', '両方']],
+        ['en', 'Search by:', ['Codeshare', 'Price trends', 'Both']],
+        ['pt', 'Pesquisar por:', ['Codeshare', 'Tendência de preços', 'Ambos']],
     ]) {
         const html = render(lang);
         assert.doesNotMatch(html, /mode-selector/, lang);
         const [, section] = /<p class="other-modes">(.*?)<\/p>/.exec(html);
-        assert.equal(plain(section), label + links.join(''), lang);
+        const sep = lang === 'ja' ? '・' : '·';
+        assert.equal(plain(section), label + names.join(sep), lang);
+        // The default mode is the current one: a span with aria-current, not a button; the other two are buttons.
+        assert.match(section, new RegExp(`<span class="other-modes__current" aria-current="true">${names[0]}</span>`), lang);
+        assert.equal((section.match(/aria-current/g) ?? []).length, 1, lang);
         assert.equal((section.match(/<button type="button" class="other-modes__link"/g) ?? []).length, 2, lang);
+        assert.match(section, new RegExp(`<button[^>]*>${names[1]}</button>`), lang);
+        assert.match(section, new RegExp(`<button[^>]*>${names[2]}</button>`), lang);
     }
-    assert.doesNotMatch(plain(/<p class="other-modes">(.*?)<\/p>/.exec(render('ja'))[1]), /コードシェア/);
-    assert.ok(render('ja').indexOf('search-bar') < render('ja').indexOf('other-modes'), 'below the form');
+    assert.ok(render('ja').indexOf('other-modes') < render('ja').indexOf('search-bar'), 'directly above the form');
 });
 
 test('the passenger line, with a button that opens the counters in place', () => {
@@ -134,4 +139,45 @@ test('the home page source keeps no Japanese text of its own', () => {
         const text = readFileSync(new URL(file, import.meta.url), 'utf-8').replace(/\/\/.*$/gm, '').replace(/\/\*[^]*?\*\//g, '');
         assert.doesNotMatch(text.replace(/\{\/\*.*?\*\/\}/g, ''), /[぀-ヿ一-鿿]/, file);
     }
+});
+
+test('pending: an empty reserved block, no headline (so no fallback flash), the form still in place', () => {
+    const html = render('ja', { phase: 'pending', example: null });
+    assert.match(html, /home-hero--pending/);
+    assert.match(html, /aria-busy="true"/);
+    assert.match(html, /home-hero__reserve-text/);
+    assert.match(html, /home-hero__reserve-card/);
+    assert.doesNotMatch(html, /<h1|同じ飛行機|home-hero__sub|home-hero__cta|price-gap-example/);
+    assert.match(html, /search-bar--home/);
+    assert.match(html, /other-modes/);
+    assert.doesNotMatch(render('ja', { example }), /home-hero--pending|home-hero__reserve/);
+    assert.doesNotMatch(render('ja', { example: null }), /home-hero--pending|home-hero__reserve/);
+});
+
+test('the reserved blocks have heights from the first breakpoint to the widest, in the stylesheet', () => {
+    const css = readFileSync(new URL('./HomePage.css', import.meta.url), 'utf-8');
+    for (const cls of ['home-hero__reserve-text', 'home-hero__reserve-card']) {
+        assert.ok([...css.matchAll(new RegExp(`\\.${cls}\\s*\\{[^}]*min-height:\\s*(\\d+)px`, 'g'))].length >= 3, cls);
+    }
+});
+
+test('the Japanese headline keeps "{gap} 違う。" together after the break point; en and pt have no such span', () => {
+    const ja = render('ja');
+    assert.match(ja, /<h1[^>]*>同じ飛行機なのに、<wbr\/><span class="home-hero__keep">(¥|￥)155,410 違う。<\/span><\/h1>/);
+    for (const lang of ['en', 'pt']) assert.doesNotMatch(render(lang), /home-hero__keep/, lang);
+    const css = readFileSync(new URL('./HomePage.css', import.meta.url), 'utf-8');
+    assert.match(css, /\.home-hero__keep\s*\{[^}]*white-space:\s*nowrap/);
+});
+
+test('the route and date are joined by a word in en and pt, by 、 in ja', () => {
+    assert.match(plain(render('en')), /Osaka → Taipei on Mon, Feb 22, 2027\./);
+    assert.match(plain(render('pt')), /Osaka → Taipei em seg\., 22 de fev\. de 2027\./);
+    assert.match(plain(render('ja')), /大阪 → 台北、2027年2月22日\(月\)。/);
+});
+
+test('the mode row is directly above the form card, with nothing between them', () => {
+    const html = render('ja');
+    const row = /<p class="other-modes">.*?<\/p>/s.exec(html);
+    assert.ok(row);
+    assert.match(html.slice(row.index + row[0].length), /^<div class="search-bar search-bar--home"/);
 });

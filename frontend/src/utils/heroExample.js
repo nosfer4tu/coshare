@@ -54,6 +54,20 @@ export function pickGapExample(state, search) {
     return best;
 }
 
+// How long the top page waits for the real-prices request before it shows the fallback headline.
+export const HERO_PENDING_MS = 1500;
+
+// What the hero shows. status is the useRealPrices state's status; example is pickGapExample's result;
+// timedOut is true once HERO_PENDING_MS has passed.
+//   'example'  an example is available (also when it arrives after the time-out)
+//   'pending'  the request is still running and has not timed out: an empty reserved block
+//   'fallback' the request failed, answered without a usable pair, or took too long
+export function heroPhase(status, example, timedOut) {
+    if (example) return 'example';
+    if (status === 'loading' && !timedOut) return 'pending';
+    return 'fallback';
+}
+
 // The values the hero and example texts take, in one language. Prices go through formatYen; the
 // airlines are Japanese names in ja and the data's English name otherwise. checkedOn is null when
 // the example has no check date.
