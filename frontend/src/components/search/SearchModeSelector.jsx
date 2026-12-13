@@ -1,23 +1,20 @@
 import './SearchModeSelector.css'
+import { useT } from '../../i18n/context.js'
+
+const MODES = ['codeshare', 'trend', 'both']
 
 function SearchModeSelector({mode, onModeChange}){
+    const t = useT()
     return (
         <div className="mode-selector">
-            <button 
-                className={`mode-selector__btn ${mode === "codeshare" ? "mode-selector__btn--active" : ""}`}
-                onClick={() => onModeChange("codeshare")}>
-                コードシェア
-            </button>
-            <button 
-                className={`mode-selector__btn ${mode === "trend" ? "mode-selector__btn--active" : ""}`}
-                onClick={() => onModeChange("trend")}>
-                価格トレンド
-            </button>
-            <button 
-                className={`mode-selector__btn ${mode === "both" ? "mode-selector__btn--active" : ""}`}
-                onClick={() => onModeChange("both")}>
-                両方
-            </button>
+            {MODES.map((id) => (
+                <button
+                    key={id}
+                    className={`mode-selector__btn ${mode === id ? "mode-selector__btn--active" : ""}`}
+                    onClick={() => onModeChange(id)}>
+                    {t(`mode.${id}`)}
+                </button>
+            ))}
         </div>
     )
 }

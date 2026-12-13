@@ -1,4 +1,5 @@
 import { computeGapBars } from '../../utils/gapBars';
+import { useT } from '../../i18n/context.js';
 import { formatYen } from '../../utils/realPrices';
 import './GapBar.css';
 
@@ -9,12 +10,16 @@ const INSIDE_LABEL_MIN_PCT = 40;
 // The two fares of one flight as bars on one scale, the difference marked on the pricier one.
 // Renders nothing without a real gap.
 function GapBar({ cheaperLabel, cheaperPrice, pricierLabel, pricierPrice }) {
+    const t = useT();
     const bars = computeGapBars(cheaperPrice, pricierPrice);
     if (!bars) return null;
 
-    const gapText = `差額 ${formatYen(bars.gap)}`;
+    const gapText = t('gapBar.gap', { amount: formatYen(bars.gap) });
     const labelInside = bars.gapPct >= INSIDE_LABEL_MIN_PCT;
-    const description = `${cheaperLabel} ${formatYen(cheaperPrice)}、${pricierLabel} ${formatYen(pricierPrice)}、${gapText}`;
+    const description = t('gapBar.description', {
+        cheaper: cheaperLabel, cheaperPrice: formatYen(cheaperPrice),
+        pricier: pricierLabel, pricierPrice: formatYen(pricierPrice), gap: gapText,
+    });
     const base = <span className="gap-bar__seg gap-bar__seg--base" style={{ width: `${bars.cheaperPct}%` }} />;
 
     return (

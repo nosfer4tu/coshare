@@ -1,23 +1,94 @@
+/* Aligned with the navbar: its 800px content box plus the side padding. */
 .home-page {
-    max-width: var(--max-width);
+    max-width: calc(var(--max-width) + 48px);
     margin: 0 auto;
-    padding: 48px 16px 24px;
+    padding: 48px 24px 48px;
 }
 
-.home-page__hero {
-    text-align: center;
+/* Left-aligned. With an example: the text left and the card right from 900px, stacked below that
+   (the text, then the card). Without one, the headline alone. */
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
     margin-bottom: 40px;
 }
 
-.home-page__title {
-    font-size: 40px;
-    font-weight: 700;
-    letter-spacing: -1px;
-    color: var(--color-ink);
-    margin-bottom: 12px;
+@media (min-width: 900px) {
+    .home-hero--with-example {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 48px;
+    }
 }
 
-.home-page__subtitle {
+.home-hero__title {
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 16px;
+}
+
+.home-hero__title:last-child {
+    margin-bottom: 0;
+}
+
+.home-hero__sub {
     font-size: 16px;
+    line-height: 1.8;
+    color: var(--color-ink);
+}
+
+.home-hero__checked {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.7;
     color: var(--color-body);
+}
+
+/* The outline button of the fare cards. 検索 stays the page's only filled one. */
+.home-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 20px;
+    padding: 8px 16px;
+    border: 1px solid var(--color-ink);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+}
+
+.home-hero__cta:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}
+
+.home-hero__cta:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+/* Japanese only: breaks between phrases where supported. */
+.home-hero__title:where(:lang(ja)),
+.home-hero__sub:where(:lang(ja)),
+.home-hero__checked:where(:lang(ja)) {
+    word-break: auto-phrase;
+    line-break: strict;
+}
+
+@media (max-width: 560px) {
+    .home-page {
+        padding: 32px 16px 40px;
+    }
+
+    .home-hero {
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .home-hero__title {
+        font-size: 26px;
+    }
 }

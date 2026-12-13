@@ -1,13 +1,23 @@
 import Navbar from "../components/common/Navbar";
-import SearchModeSelector from "../components/search/SearchModeSelector";
+import PriceGapExample from "../components/common/PriceGapExample";
 import SearchBar from "../components/search/SearchBar";
-import { useState } from "react";
-import { useNavigate } from 'react-router-dom';
+import OtherModes from "../components/search/OtherModes";
+import { Fragment, useState } from "react";
+import { Link, useNavigate } from 'react-router-dom';
+import { DEMO_SEARCH } from "../constants/demoExample.js";
+import { useGapExample } from "../hooks/useGapExample.js";
+import { useLanguage, useT } from "../i18n/context.js";
+import { exampleParams, resultsUrl, splitAfterComma } from "../utils/heroExample.js";
 import "./HomePage.css";
 
-function HomePage() {
+// `example` replaces the loaded price-gap example (tests, previews): an example, or null for none.
+function HomePage({ example: provided }) {
     const [mode, setMode] = useState("codeshare");
     const navigate = useNavigate();
+    const t = useT();
+    const { lang } = useLanguage();
+    const loaded = useGapExample();
+    const example = provided !== undefined ? provided : loaded;
     const [origin, setOrigin] = useState("");
     const [destination, setDestination] = useState("");
     const [departureDate, setDepartureDate] = useState("");
@@ -23,16 +33,35 @@ function HomePage() {
             state:{ origin, destination, departureDate, passengers, cabinClass, mode}
         })
     }
+    const params = example ? exampleParams(example, lang) : null;
     return (
     <div>
         <Navbar />
         <div className="home-page">
-            <section className="home-page__hero">
-                <h1 className="home-page__title">賢く飛ぼう、日本から</h1>
-                <p className="home-page__subtitle">同じ飛行機でも、予約する便名で価格は変わる。安く買えるコードを見つけよう。</p>
+            <section className={`home-hero${example ? " home-hero--with-example" : ""}`}>
+                <div className="home-hero__text">
+                    <h1 className="home-hero__title">
+                        {/* A break is allowed after "、"; the sentence is otherwise kept together. */}
+                        {(example ? splitAfterComma(t('hero.headline', { gap: params.gap })) : [t('hero.headlineFallback')]).map((part, index) => (
+                            <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>
+                        ))}
+                    </h1>
+                    {example && (
+                        <>
+                            <p className="home-hero__sub">{t('hero.sub', params)}</p>
+                            {params.checkedOn && <p className="home-hero__checked">{t('hero.checked', { checkedOn: params.checkedOn })}</p>}
+                            <Link className="home-hero__cta" to={resultsUrl(DEMO_SEARCH)}>{t('hero.cta')}</Link>
+                        </>
+                    )}
+                </div>
+                {example && (
+                    <div className="home-hero__example">
+                        <PriceGapExample example={example} />
+                    </div>
+                )}
             </section>
-            <SearchModeSelector mode={mode} onModeChange={setMode} />
             <SearchBar 
+                variant="home"
                 origin={origin}
                 setOrigin={setOrigin}
                 destination={destination}
@@ -47,6 +76,7 @@ function HomePage() {
                 setCabinClass={setCabinClass}
                 onSearch={handleSearch}
             />
+            <OtherModes mode={mode} onModeChange={setMode} />
         </div>
     </div>
 )

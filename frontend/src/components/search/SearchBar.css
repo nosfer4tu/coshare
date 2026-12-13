@@ -111,3 +111,65 @@
 .search-bar__submit:hover {
     opacity: 0.9;
 }
+
+/* The top page's form: the search button beside the date, the passengers on one line below. */
+.search-bar--home .search-bar__row--main {
+    align-items: flex-end;
+}
+
+/* The fields fill their column, so stacked fields line up with the search button. */
+.search-bar--home .search-bar__input,
+.search-bar--home .search-bar__select {
+    width: 100%;
+}
+
+/* .search-bar__row sets display, which would beat the hidden attribute of the closed passengers panel. */
+.search-bar__row[hidden] {
+    display: none;
+}
+
+.search-bar__passengers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 14px;
+    color: var(--color-ink);
+    white-space: pre-wrap;
+}
+
+/* The button that opens the counters reads as a text link. */
+.search-bar__passengers-toggle {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-teal);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.search-bar__passengers-toggle:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+/* Fields stack on small screens; the search button takes the full width. */
+@media (max-width: 600px) {
+    .search-bar--home .search-bar__row--main {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-bar--home .search-bar__row--main > .search-bar__field {
+        flex: 0 0 auto;
+    }
+
+    .search-bar--home .search-bar__submit {
+        min-height: 44px;
+    }
+}

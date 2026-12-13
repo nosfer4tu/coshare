@@ -1,0 +1,30 @@
+.other-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--color-body);
+}
+
+/* A button that reads as a text link: ink, underlined in teal like the page's other links. */
+.other-modes__link {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-teal);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.other-modes__link:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}

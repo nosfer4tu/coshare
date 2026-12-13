@@ -24,7 +24,8 @@ const airlineNames = {
     VJ: 'ベトジェットエア',
 };
 
-// The name to show: the Japanese one for this code, else the name from the data.
-export function airlineDisplayName(code, dataName) {
-    return Object.hasOwn(airlineNames, code) ? airlineNames[code] : dataName;
+// The name to show: in Japanese, the Japanese one for this code, else the name from the data. In
+// any other language the name from the data (English), which is the only other one there is.
+export function airlineDisplayName(code, dataName, lang = 'ja') {
+    return lang === 'ja' && Object.hasOwn(airlineNames, code) ? airlineNames[code] : dataName;
 }

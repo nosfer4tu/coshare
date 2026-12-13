@@ -1,0 +1,22 @@
+/* A fare-card look: white, 1px border, 12px radius, the bottom-right card shadow. */
+.price-gap-example {
+    margin: 0;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+}
+
+.price-gap-example__caption {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink);
+}
+
+@media (max-width: 600px) {
+    .price-gap-example {
+        padding: 16px;
+    }
+}

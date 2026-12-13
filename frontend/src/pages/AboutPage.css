@@ -35,6 +35,10 @@
     overflow-wrap: break-word;
 }
 
+.about-page__example-line {
+    margin-top: 16px;
+}
+
 /* Progressive enhancement for Japanese: breaks between phrases where supported. */
 .about-page__text:where(:lang(ja)),
 .about-page__disclaimer:where(:lang(ja)) {
