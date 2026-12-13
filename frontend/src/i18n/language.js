@@ -22,6 +22,15 @@ export function resolveLanguage({ search, saved } = {}) {
     return languageFromSearch(search) ?? (isLanguage(saved) ? saved : DEFAULT_LANGUAGE);
 }
 
+// The query string with ?lang= set to `lang`. Other parameters keep their order and values. A URL
+// without ?lang= comes back untouched: the parameter is never added.
+export function searchWithLanguage(search, lang) {
+    const params = new URLSearchParams(search ?? '');
+    if (!params.has('lang')) return search ?? '';
+    params.set('lang', lang);
+    return `?${params}`;
+}
+
 // Storage can be missing (server rendering) or throw (blocked, private mode, full).
 export function readSavedLanguage() {
     try {
@@ -41,3 +50,15 @@ export function saveLanguage(lang) {
 
 // The query string of the address bar; empty during server rendering.
 export const currentSearch = () => (typeof window === 'undefined' ? '' : window.location.search);
+
+// After a language change: rewrites ?lang= in the address bar when it is there. No navigation and no
+// reload; history.state is passed on as it was, so React Router keeps its own bookkeeping.
+export function syncLanguageInUrl(lang) {
+    try {
+        const { pathname, search, hash } = window.location;
+        const next = searchWithLanguage(search, lang);
+        if (next !== search) window.history.replaceState(window.history.state, '', `${pathname}${next}${hash}`);
+    } catch {
+        // No window (server rendering) or a browser that refuses: the URL stays as it is.
+    }
+}

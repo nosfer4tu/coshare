@@ -1,4 +1,4 @@
-import './Navbar.css'
+import './NavBar.css'
 import { Link } from 'react-router-dom';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useT } from '../../i18n/context.js';

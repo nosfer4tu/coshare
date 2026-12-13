@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import { LanguageContext } from './context.js';
 import {
     currentSearch, htmlLang, isLanguage, languageFromSearch, readSavedLanguage, resolveLanguage, saveLanguage,
+    syncLanguageInUrl,
 } from './language.js';
 
 function I18nProvider({ children }) {
@@ -10,7 +11,7 @@ function I18nProvider({ children }) {
         () => resolveLanguage({ search: currentSearch(), saved: readSavedLanguage() }),
     );
 
-    // A valid ?lang= is remembered. The URL itself is left alone.
+    // A valid ?lang= is remembered. On load the URL is left alone; a later switch updates it (setLang).
     useEffect(() => {
         const fromUrl = languageFromSearch(currentSearch());
         if (fromUrl) saveLanguage(fromUrl);
@@ -25,6 +26,7 @@ function I18nProvider({ children }) {
         if (!isLanguage(next)) return;
         setLangState(next);
         saveLanguage(next);
+        syncLanguageInUrl(next);
     }, []);
 
     const value = useMemo(() => ({ lang, setLang }), [lang, setLang]);
