@@ -91,7 +91,7 @@ function SearchBar({origin, setOrigin, destination, setDestination, departureDat
                     <span className="search-bar__passengers-summary">
                         {passengerSummary({ adults, children, cabinClass }, t)}
                     </span>
-                    {t('home.summarySeparator')}
+                    <span className="search-bar__passengers-sep" aria-hidden="true">{t('home.summarySeparator')}</span>
                     <button
                         type="button"
                         className="search-bar__passengers-toggle"

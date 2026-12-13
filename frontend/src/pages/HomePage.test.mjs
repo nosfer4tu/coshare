@@ -110,7 +110,7 @@ test('no mode tabs; the three modes in one line, the current one marked, the oth
 
 test('the passenger line, with a button that opens the counters in place', () => {
     const html = render('ja');
-    assert.match(html, /<span class="search-bar__passengers-summary">大人1名・エコノミー<\/span> ・ <button[^>]*aria-expanded="false"[^>]*>人数・クラスを変える<\/button>/);
+    assert.match(html, /<span class="search-bar__passengers-summary">大人1名・エコノミー<\/span><span class="search-bar__passengers-sep" aria-hidden="true">[^<]+<\/span><button[^>]*aria-expanded="false"[^>]*>人数・クラスを変える<\/button>/);
     assert.match(html, /<button type="button" class="search-bar__passengers-toggle" aria-expanded="false" aria-controls="([^"]+)"/);
     const id = /aria-controls="([^"]+)"/.exec(html)[1];
     assert.match(html, new RegExp(`<div id="${id.replace(/:/g, ':')}" class="search-bar__row" hidden="">`));
@@ -161,12 +161,29 @@ test('the reserved blocks have heights from the first breakpoint to the widest, 
     }
 });
 
-test('the Japanese headline keeps "{gap} 違う。" together after the break point; en and pt have no such span', () => {
-    const ja = render('ja');
-    assert.match(ja, /<h1[^>]*>同じ飛行機なのに、<wbr\/><span class="home-hero__keep">(¥|￥)155,410 違う。<\/span><\/h1>/);
-    for (const lang of ['en', 'pt']) assert.doesNotMatch(render(lang), /home-hero__keep/, lang);
+test('the headline is a lead and a no-break part in ja, en and pt', () => {
+    for (const [lang, lead, gap] of [
+        ['ja', '同じ飛行機なのに、', '¥155,410 違う。'],
+        ['en', 'Same plane, yet ', '¥155,410 apart.'],
+        ['pt', 'O mesmo avião, mas ', '¥155,410 de diferença.'],
+    ]) {
+        const html = render(lang).replaceAll('￥', '¥');
+        assert.ok(html.includes(`<h1 class="home-hero__title">${lead}<wbr/><span class="home-hero__keep">${gap}</span></h1>`), lang);
+    }
     const css = readFileSync(new URL('./HomePage.css', import.meta.url), 'utf-8');
     assert.match(css, /\.home-hero__keep\s*\{[^}]*white-space:\s*nowrap/);
+});
+
+test('the fallback headline has no no-break part', () => {
+    assert.doesNotMatch(render('ja', { example: null }), /home-hero__keep/);
+});
+
+test('the passenger line: at 480px and below, two lines and no separator; the separator is hidden from screen readers', () => {
+    const css = readFileSync(new URL('../components/search/SearchBar.css', import.meta.url), 'utf-8');
+    const block = /@media \(max-width: 480px\) \{(.*?)\n\}/s.exec(css)[1];
+    assert.match(block, /\.search-bar__passengers\s*\{[^}]*flex-direction:\s*column/);
+    assert.match(block, /\.search-bar__passengers-sep\s*\{[^}]*display:\s*none/);
+    for (const lang of ['ja', 'en', 'pt']) assert.match(render(lang), /<span class="search-bar__passengers-sep" aria-hidden="true">[^<]+<\/span>/, lang);
 });
 
 test('the route and date are joined by a word in en and pt, by 、 in ja', () => {

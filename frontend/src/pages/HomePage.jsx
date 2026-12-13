@@ -2,12 +2,12 @@ import Navbar from "../components/common/Navbar";
 import PriceGapExample from "../components/common/PriceGapExample";
 import SearchBar from "../components/search/SearchBar";
 import OtherModes from "../components/search/OtherModes";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { DEMO_SEARCH } from "../constants/demoExample.js";
 import { useHeroExample } from "../hooks/useGapExample.js";
 import { useLanguage, useT } from "../i18n/context.js";
-import { exampleParams, resultsUrl, splitAfterComma } from "../utils/heroExample.js";
+import { exampleParams, resultsUrl } from "../utils/heroExample.js";
 import "./HomePage.css";
 
 // `example` replaces the loaded price-gap example (tests, previews): an example, or null for none.
@@ -51,10 +51,13 @@ function HomePage({ example: provided, phase: providedPhase }) {
             <section className={`home-hero${example ? " home-hero--with-example" : ""}`}>
                 <div className="home-hero__text">
                     <h1 className="home-hero__title">
-                        {/* A break is allowed after "、"; what follows it ("{gap} 違う。") never breaks inside. */}
-                        {(example ? splitAfterComma(t('hero.headline', { gap: params.gap })) : [t('hero.headlineFallback')]).map((part, index) => (
-                            <Fragment key={index}>{index > 0 && <wbr />}{index > 0 ? <span className="home-hero__keep">{part}</span> : part}</Fragment>
-                        ))}
+                        {/* The headline is a lead and a part that never breaks inside ("{gap} 違う。", "{gap} apart."),
+                            so a line breaks before the gap and never leaves the last word alone. */}
+                        {example ? (
+                            <>
+                                {t('hero.headlineLead')}<wbr /><span className="home-hero__keep">{t('hero.headlineGap', { gap: params.gap })}</span>
+                            </>
+                        ) : t('hero.headlineFallback')}
                     </h1>
                     {example && (
                         <>
