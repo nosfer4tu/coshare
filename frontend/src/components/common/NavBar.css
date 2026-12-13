@@ -39,3 +39,10 @@
 .navbar__link:hover {
     color: var(--color-ink);
 }
+
+/* With the language switcher the tagline no longer fits on a phone. */
+@media (max-width: 480px) {
+    .navbar__tagline {
+        display: none;
+    }
+}

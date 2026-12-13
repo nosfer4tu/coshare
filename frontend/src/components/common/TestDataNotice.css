@@ -16,7 +16,7 @@
 }
 
 /* Breaks only at the <wbr /> marks in the text. */
-.test-data-notice--card .test-data-notice__text {
+.test-data-notice--card .test-data-notice__text:where(:lang(ja)) {
     word-break: keep-all;
 }
 
@@ -27,7 +27,10 @@
     margin: 0;
     max-width: 65ch;
     overflow-wrap: anywhere;
-    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+}
+
+/* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+.test-data-notice__text:where(:lang(ja)) {
     word-break: auto-phrase;
     line-break: strict;
 }

@@ -63,8 +63,11 @@
     font-size: 13px;
     color: var(--color-ink);
     margin: 4px 0 0;
-    word-break: keep-all;
     overflow-wrap: anywhere;
+}
+
+.pair-summary__airport:where(:lang(ja)) {
+    word-break: keep-all;
 }
 
 /* The thin line between the two times, carrying the date and "直行". It is centred on the time
@@ -88,8 +91,11 @@
     left: 0;
     right: 0;
     bottom: calc(50% + 4px);
-    word-break: keep-all;
     overflow-wrap: anywhere;
+}
+
+.pair-summary__path-text:where(:lang(ja)) {
+    word-break: keep-all;
 }
 
 .pair-summary__path-line {
@@ -124,10 +130,13 @@
     font-size: 16px;
     color: var(--color-ink);
     margin: 0;
-    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    overflow-wrap: anywhere;
+}
+
+/* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+.pair-summary__sub:where(:lang(ja)) {
     word-break: auto-phrase;
     line-break: strict;
-    overflow-wrap: anywhere;
 }
 
 /* 3. One row per fare: code badge | name and small lines | price | button. */
@@ -244,9 +253,12 @@
     font-weight: 600;
     line-height: 1.4;
     text-align: center;
-    word-break: auto-phrase;
     overflow-wrap: anywhere;
     color: var(--color-ink);
+}
+
+.pair-summary__button:where(:lang(ja)) {
+    word-break: auto-phrase;
 }
 
 .pair-summary__button:hover,
@@ -272,10 +284,13 @@
     max-width: 65ch;
     color: var(--color-ink);
     margin: 0;
-    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    overflow-wrap: anywhere;
+}
+
+/* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+.pair-summary__price-note:where(:lang(ja)) {
     word-break: auto-phrase;
     line-break: strict;
-    overflow-wrap: anywhere;
 }
 
 .pair-summary__search {
@@ -297,8 +312,11 @@
     font-size: 13px;
     color: var(--color-body);
     margin: 0;
-    word-break: keep-all;
     overflow-wrap: anywhere;
+}
+
+.pair-summary__memo-text:where(:lang(ja)) {
+    word-break: keep-all;
 }
 
 .pair-summary__copy {
@@ -405,10 +423,13 @@
     max-width: 65ch;
     color: var(--color-ink);
     margin: 0;
-    /* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+    overflow-wrap: anywhere;
+}
+
+/* Progressive enhancement: breaks between phrases where supported, ignored elsewhere. */
+.pair-summary__note:where(:lang(ja)) {
     word-break: auto-phrase;
     line-break: strict;
-    overflow-wrap: anywhere;
 }
 
 /* Narrow screens: the gap headline goes under the route; each fare becomes badge + name, then the

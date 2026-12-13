@@ -22,8 +22,12 @@
 /* Lines break at the spaces, not inside a name. */
 .search-summary__route,
 .search-summary__facts {
-    word-break: keep-all;
     overflow-wrap: anywhere;
+}
+
+.search-summary__route:where(:lang(ja)),
+.search-summary__facts:where(:lang(ja)) {
+    word-break: keep-all;
 }
 
 .search-summary__route {
@@ -157,7 +161,7 @@
         --summary-pad: 12px;
     }
 
-    .search-summary__details {
+    .search-summary__details:where(:lang(ja)) {
         word-spacing: -0.15em;
     }
 }

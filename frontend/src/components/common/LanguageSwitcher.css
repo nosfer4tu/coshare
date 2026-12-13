@@ -1,0 +1,24 @@
+/* A form control like the search form's selects, sized for the header. */
+.language-switcher {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--color-ink);
+    cursor: pointer;
+}
+
+.language-switcher:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .language-switcher {
+        min-height: 44px;
+    }
+}
