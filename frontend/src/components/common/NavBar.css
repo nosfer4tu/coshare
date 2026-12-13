@@ -4,45 +4,133 @@
     padding: 0 24px;
 }
 
+/* One row: the brand at the left, the links and the language select at the right. */
 .navbar__inner {
     max-width: var(--max-width);
     margin: 0 auto;
-    height: 56px;
+    min-height: 56px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand links lang";
+    align-items: center;
+    column-gap: 24px;
+}
+
+.navbar__inner > .language-switcher {
+    grid-area: lang;
+}
+
+.navbar__brand {
+    grid-area: brand;
     display: flex;
     align-items: center;
     gap: 8px;
-}
-
-.navbar__logo {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--color-teal);
-    letter-spacing: -0.5px;
-    margin: 0;
-    text-decoration: none !important;
-    color: var(--color-teal) !important;
-}
-
-.navbar__tagline {
-    font-size: 13px;
-    color: var(--color-body);
-    margin: 0;
-}
-
-.navbar__link {
-    margin-left: auto;
-    font-size: 13px;
-    color: var(--color-body);
-    white-space: nowrap;
-}
-
-.navbar__link:hover {
     color: var(--color-ink);
 }
 
-/* With the language switcher the tagline no longer fits on a phone. */
-@media (max-width: 480px) {
-    .navbar__tagline {
-        display: none;
+/* The logo mark, about 26 x 15px: the two fare bars of the GapBar in miniature. Same colours as the
+   bar: a grey block with a grey border, and the dashed teal outline of the gap. */
+.navbar__mark {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 26px;
+    height: 15px;
+}
+
+.navbar__mark-row {
+    display: flex;
+    height: 6px;
+}
+
+.navbar__mark-base {
+    width: 14px;
+    box-sizing: border-box;
+    background: var(--color-border);
+    border: 1px solid var(--color-body);
+}
+
+.navbar__mark-gap {
+    width: 12px;
+    box-sizing: border-box;
+    border: 1px dashed var(--color-teal);
+}
+
+.navbar__wordmark {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+}
+
+.navbar__tld {
+    color: var(--color-teal);
+}
+
+.navbar__links {
+    grid-area: links;
+    justify-self: end;
+    display: flex;
+    gap: 24px;
+}
+
+.navbar__link {
+    padding: 4px 0;
+    font-size: 14px;
+    color: var(--color-ink);
+    white-space: nowrap;
+    text-decoration-line: none;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+}
+
+.navbar__link:hover {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-border);
+}
+
+/* The current page. */
+.navbar__link[aria-current="page"] {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-teal);
+}
+
+.navbar__brand:focus-visible,
+.navbar__link:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+/* Phones: two rows. The brand and the language select, then the two links. */
+@media (max-width: 560px) {
+    .navbar {
+        padding: 0 16px;
+    }
+
+    .navbar__inner {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand lang"
+            "links links";
+        column-gap: 12px;
+    }
+
+    .navbar__brand {
+        min-height: 52px;
+    }
+
+    .navbar__links {
+        justify-self: start;
+        flex-wrap: wrap;
+        column-gap: 24px;
+    }
+
+    .navbar__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0;
     }
 }

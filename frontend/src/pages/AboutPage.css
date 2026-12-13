@@ -1,0 +1,83 @@
+/* A reading page: one column, left-aligned, no cards. It lines up with the logo in the navbar. */
+.about-page {
+    /* The 800px content box of the navbar plus the side padding, so the text starts under the logo. */
+    max-width: calc(var(--max-width) + 48px);
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+}
+
+.about-page__column {
+    max-width: 640px;
+}
+
+.about-page__title {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 32px;
+}
+
+.about-page__section {
+    margin-bottom: 40px;
+}
+
+.about-page__heading {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+
+.about-page__text {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+}
+
+/* Progressive enhancement for Japanese: breaks between phrases where supported. */
+.about-page__text:where(:lang(ja)),
+.about-page__disclaimer:where(:lang(ja)) {
+    word-break: auto-phrase;
+    line-break: strict;
+}
+
+.about-page__list {
+    padding-left: 1.5em;
+    margin-bottom: 16px;
+}
+
+.about-page__list > li + li {
+    margin-top: 8px;
+}
+
+.about-page__link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-teal);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+}
+
+.about-page__link:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+.about-page__disclaimer {
+    margin-top: 48px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--color-body);
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 560px) {
+    .about-page {
+        padding: 32px 16px 64px;
+    }
+
+    .about-page__title {
+        font-size: 24px;
+        margin-bottom: 24px;
+    }
+}
