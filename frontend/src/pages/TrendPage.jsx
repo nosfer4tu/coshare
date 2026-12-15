@@ -6,8 +6,12 @@ import PriceTrendChart from "../components/results/PriceTrendChart";
 import '../components/common/SkeletonLoader.css'
 import { ErrorMessage, EmptyMessage } from "../components/common/StatusMessage";
 import { formatYen } from "../utils/realPrices";
+import { formatMonthName } from "../utils/localeDates";
+import { useLanguage, useT } from "../i18n/context.js";
 
 function TrendPage(){
+    const t = useT();
+    const { lang } = useLanguage();
     const location = useLocation();
     const { origin, destination} = location.state || {};
     const [ results, setResults] = useState([]);
@@ -84,37 +88,37 @@ function TrendPage(){
         <Navbar />
         <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px 16px' }}>
             <h1 style={{ fontSize: '20px', fontWeight: '600', marginBottom: '4px' }}>
-                {origin} → {destination} 価格トレンド
+                {t('trend.title', { origin: origin ?? '', destination: destination ?? '' })}
             </h1>
             <p style={{ fontSize: '14px', color: '#6B7280', marginBottom: '24px' }}>
-                取得データ: {results.length}件
+                {t('trend.count', { n: results.length })}
             </p>
             <TestDataNotice>
-                価格トレンドは、テスト環境で取得した価格データに基づく参考値です。実際の運賃の推移ではありません。
+                {t('trend.testNotice')}
             </TestDataNotice>
             {recommendation?.reason === 'no_data' ? (
-                <EmptyMessage title="この路線の価格データはまだありません。" body="別の路線で試してみてください" />
+                <EmptyMessage title={t('trend.noRouteTitle')} body={t('trend.noRouteBody')} />
             ) : (
             <>
             <PriceTrendChart data={results} />
             {recommendation && (
                 <div style={{ marginTop: 24, display: 'flex', gap: 16 }}>
                     <div style={{ flex: 1, padding: 16, background: '#CCFBF1', borderRadius: 12 }}>
-                        <p style={{ fontSize: 12, color: '#0D9488', fontWeight: 600, marginBottom: 4 }}>最安月</p>
+                        <p style={{ fontSize: 12, color: '#0D9488', fontWeight: 600, marginBottom: 4 }}>{t('trend.cheapestMonth')}</p>
                         <p style={{ fontSize: 20, fontFamily: 'JetBrains Mono', color: '#111827', fontWeight: 600 }}>
-                            {recommendation.cheapest_month}月
+                            {formatMonthName(recommendation.cheapest_month, lang)}
                         </p>
                         <p style={{ fontSize: 13, color: '#6B7280', marginTop: 4 }}>
-                            平均 {formatYen(recommendation.cheapest_price)}
+                            {t('trend.average', { price: formatYen(recommendation.cheapest_price) })}
                         </p>
                     </div>
                     <div style={{ flex: 1, padding: 16, background: '#FEF2F2', borderRadius: 12 }}>
-                        <p style={{ fontSize: 12, color: '#EF4444', fontWeight: 600, marginBottom: 4 }}>最高値月</p>
+                        <p style={{ fontSize: 12, color: '#EF4444', fontWeight: 600, marginBottom: 4 }}>{t('trend.priciestMonth')}</p>
                         <p style={{ fontSize: 20, fontFamily: 'JetBrains Mono', color: '#111827', fontWeight: 600 }}>
-                            {recommendation.most_expensive_month}月
+                            {formatMonthName(recommendation.most_expensive_month, lang)}
                         </p>
                         <p style={{ fontSize: 13, color: '#6B7280', marginTop: 4 }}>
-                            平均 {formatYen(recommendation.most_expensive_price)}
+                            {t('trend.average', { price: formatYen(recommendation.most_expensive_price) })}
                         </p>
                     </div>
                 </div>

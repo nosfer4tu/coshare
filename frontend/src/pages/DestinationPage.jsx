@@ -1,6 +1,9 @@
+import { useT } from "../i18n/context.js";
+
 function DestinationPage(){
+    const t = useT();
     return (
-        <h1>DestinationPage</h1>
+        <h1>{t('destination.title')}</h1>
     )
 }
 

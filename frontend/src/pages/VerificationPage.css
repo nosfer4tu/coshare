@@ -59,6 +59,18 @@
     text-align: right;
 }
 
+/* The en and pt headers and source names are longer than the Japanese ones. They may wrap, with
+   less side padding, so the notes column stays in view on a desktop screen. */
+.verification-page__table th:where(:lang(en), :lang(pt)),
+.verification-page__table td:where(:lang(en), :lang(pt)) {
+    padding-inline: 8px;
+}
+
+.verification-page__table th:where(:lang(en), :lang(pt)),
+.verification-page__table td:nth-child(4):where(:lang(en), :lang(pt)) {
+    white-space: normal;
+}
+
 .verification-page__table td.verification-page__notes {
     min-width: 200px;
     max-width: 320px;

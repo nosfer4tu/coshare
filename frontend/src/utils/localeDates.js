@@ -24,6 +24,12 @@ function parts(isoDate) {
     return { year, month, day, weekday: date.getUTCDay() };
 }
 
+// Full month names, for a month that stands on its own (the trend page's month cards).
+const MONTH_NAMES = {
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    pt: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'],
+};
+
 const known = (lang) => (Object.hasOwn(WEEKDAYS, lang) ? lang : 'ja');
 
 // ja "2027年2月22日(月)"  en "Mon, Feb 22, 2027"  pt "seg., 22 de fev. de 2027"
@@ -66,4 +72,11 @@ export function formatFullDateIn(isoDate, lang) {
     if (code === 'en') return `${MONTHS.en[date.month - 1]} ${date.day}, ${date.year}`;
     if (code === 'pt') return `${date.day} de ${MONTHS.pt[date.month - 1]} de ${date.year}`;
     return `${date.year}年${date.month}月${date.day}日`;
+}
+
+// ja "2月"  en "February"  pt "Fevereiro", for a month number 1-12. Null for anything else.
+export function formatMonthName(month, lang) {
+    if (!Number.isInteger(month) || month < 1 || month > 12) return null;
+    const code = known(lang);
+    return code === 'ja' ? `${month}月` : MONTH_NAMES[code][month - 1];
 }
