@@ -2,6 +2,7 @@ import Navbar from '../common/Navbar';
 import { EmptyMessage } from '../common/StatusMessage';
 import RealPricesPanel from './RealPricesPanel';
 import { isPanelVisible } from '../../utils/realPrices';
+import { useT } from '../../i18n/context.js';
 import './RealPricesPanel.css';
 
 // Empty-results and error screens: the status message (children) with the real-prices
@@ -23,13 +24,11 @@ function ResultsStatusScreen({ children, realPrices }) {
     );
 }
 
-// Shown instead of the default subline only when the panel below has real prices to point at.
-const EMPTY_BODY_WITH_REAL_PRICES =
-    'この路線・日付の検索結果はありません。下に掲載している価格を参考にしてください。';
-
 // Empty-results screen. The title stays the same; the subline changes only in the "found" state.
+// The subline changes only when the panel below has real prices to point at.
 export function EmptyResultsScreen({ realPrices }) {
-    const body = realPrices.state.status === 'found' ? EMPTY_BODY_WITH_REAL_PRICES : undefined;
+    const t = useT();
+    const body = realPrices.state.status === 'found' ? t('status.emptyBodyWithPrices') : undefined;
     return (
         <ResultsStatusScreen realPrices={realPrices}>
             <EmptyMessage body={body} />

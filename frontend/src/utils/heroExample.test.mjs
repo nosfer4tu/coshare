@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { exampleParams, pickGapExample, resultsUrl, splitAfterComma } from './heroExample.js';
+import { exampleParams, pickGapExample, resultsUrl } from './heroExample.js';
 import { DEMO_SEARCH } from '../constants/demoExample.js';
 
 const search = { origin: 'KIX', destination: 'TPE', departureDate: '2027-02-22' };
@@ -132,9 +132,7 @@ test('exampleParams in ja, en and pt', () => {
     assert.equal(exampleParams({ ...example, checkedOn: null }, 'ja').checkedOn, null);
 });
 
-test('splitAfterComma and resultsUrl', () => {
-    assert.deepEqual(splitAfterComma('同じ飛行機なのに、¥155,410 違う。'), ['同じ飛行機なのに、', '¥155,410 違う。']);
-    assert.deepEqual(splitAfterComma('Same plane, yet apart.'), ['Same plane, yet apart.']);
+test('resultsUrl', () => {
     assert.equal(resultsUrl(DEMO_SEARCH),
         '/results?origin=KIX&destination=TPE&departureDate=2027-02-22&passengers=adult&cabinClass=economy&mode=codeshare');
     assert.equal(resultsUrl({ ...DEMO_SEARCH, passengers: ['adult', 'adult', 'child'] }).includes('passengers=adult%2Cadult%2Cchild'), true);

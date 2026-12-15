@@ -86,11 +86,6 @@ export function exampleParams(example, lang) {
     };
 }
 
-// The text cut after each "、", so the headline may break there (the caller puts a <wbr> between).
-export function splitAfterComma(text) {
-    return text.split(/(?<=、)/);
-}
-
 // "/results?origin=KIX&…": the address the results page's own search writes (same keys, same order).
 export function resultsUrl({ origin, destination, departureDate, passengers, cabinClass, mode }) {
     const params = new URLSearchParams({

@@ -3,28 +3,39 @@ import PairSummary from '../common/PairSummary';
 import SkyscannerLink from '../common/SkyscannerLink';
 import AirlineTrustBlock from '../common/AirlineTrustBlock';
 import { pairOperatingCode } from '../../utils/airlineTrust';
-import { allOwnSiteSellers, formatMonthDay, realPairView } from '../../utils/pairSummary';
+import { allOwnSiteSellers, realPairView } from '../../utils/pairSummary';
+import { formatMonthDayIn } from '../../utils/localeDates';
+import { useLanguage, useT } from '../../i18n/context.js';
 import { airlineDisplayName } from '../../constants/airlineNames';
 import './RealPricesPanel.css';
 
-function times(entry) {
-    return `${entry.dep}–${entry.arr}${entry.arr_next_day ? '(翌日)' : ''}`;
+function times(entry, t) {
+    return `${entry.dep}–${entry.arr}${entry.arr_next_day ? t('prices.nextDay') : ''}`;
 }
 
-// The airline as shown; sellers are never translated.
-function entryName(entry) {
-    return airlineDisplayName(entry.marketing_code, entry.airline);
+// The airline as shown (the Japanese name in ja, the data's English name otherwise); sellers are never translated.
+function entryName(entry, lang) {
+    return airlineDisplayName(entry.marketing_code, entry.airline, lang);
+}
+
+// "Skyscannerの価格は{date}の確認です。…" with the date in its own element: the text is split where the
+// {date} mark stands.
+function withDate(text, date) {
+    const [before, after = ''] = text.split('{date}');
+    return <>{before}<span>{date}</span>{after}</>;
 }
 
 function SummaryLine({ label, entry, trust }) {
+    const t = useT();
+    const { lang } = useLanguage();
     if (!entry) return null;
     return (
         <li className="real-prices__line">
             <span className="real-prices__line-label">{label}</span>
             <span className="real-prices__line-main">
-                {entryName(entry)}
+                {entryName(entry, lang)}
                 {entry.flight_number ? ` ${entry.flight_number}` : ''}
-                <span className="real-prices__line-time">{times(entry)}</span>
+                <span className="real-prices__line-time">{times(entry, t)}</span>
             </span>
             <span className="real-prices__price">{formatYen(entry.price_jpy)}</span>
             <span className="real-prices__seller">{entry.seller}</span>
@@ -38,31 +49,33 @@ function SummaryLine({ label, entry, trust }) {
 }
 
 function EntriesTable({ entries }) {
+    const t = useT();
+    const { lang } = useLanguage();
     const hasSitePrice = entries.some((e) => e.airline_site_price_jpy != null);
     return (
         <details className="real-prices__details">
-            <summary className="real-prices__summary">全{entries.length}件の価格を見る</summary>
+            <summary className="real-prices__summary">{t('prices.tableSummary', { n: entries.length })}</summary>
             <div className="real-prices__table-wrap">
                 <table className="real-prices__table">
                     <thead>
                         <tr>
-                            <th scope="col">航空会社</th>
-                            <th scope="col">出発–到着</th>
-                            <th scope="col" className="real-prices__num">価格</th>
-                            <th scope="col">販売元</th>
-                            {hasSitePrice && <th scope="col" className="real-prices__num">公式サイト</th>}
+                            <th scope="col">{t('prices.colAirline')}</th>
+                            <th scope="col">{t('prices.colTimes')}</th>
+                            <th scope="col" className="real-prices__num">{t('prices.colPrice')}</th>
+                            <th scope="col">{t('prices.colSeller')}</th>
+                            {hasSitePrice && <th scope="col" className="real-prices__num">{t('prices.colSite')}</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {entries.map((entry, index) => (
                             <tr key={`${entry.flight_number ?? entry.airline}-${entry.dep}-${index}`}>
                                 <td>
-                                    {entryName(entry)}
+                                    {entryName(entry, lang)}
                                     {entry.flight_number ? ` ${entry.flight_number}` : ''}
                                     {entry.kind === 'lcc' && <span className="real-prices__badge">LCC</span>}
                                     {entry.note && <span className="real-prices__note">{entry.note}</span>}
                                 </td>
-                                <td>{times(entry)}</td>
+                                <td>{times(entry, t)}</td>
                                 <td className="real-prices__num">{formatYen(entry.price_jpy)}</td>
                                 <td>{entry.seller}</td>
                                 {hasSitePrice && (
@@ -90,19 +103,21 @@ function splitSource(source) {
 // `state` comes from useRealPrices; `search` is the normalised { origin, destination, departureDate };
 // `trust` is the airline trust document (useAirlineTrust), optional.
 function RealPricesPanel({ state, search, trust }) {
+    const t = useT();
+    const { lang } = useLanguage();
     if (!isPanelVisible(state, search)) return null;
 
     if (state.status !== 'found') {
         return (
-            <section className="real-prices real-prices--empty" aria-label="Skyscannerで見つけた価格">
-                <p className="real-prices__empty-text">この路線・日付の価格データはまだありません</p>
+            <section className="real-prices real-prices--empty" aria-label={t('prices.titleSkyscanner')}>
+                <p className="real-prices__empty-text">{t('prices.emptyText')}</p>
                 <a
                     className="real-prices__link"
                     href={skyscannerUrl(search)}
                     target="_blank"
                     rel="noopener noreferrer"
                 >
-                    Skyscannerで同じ路線・日付を見る
+                    {t('prices.emptyLink')}
                 </a>
             </section>
         );
@@ -138,35 +153,34 @@ function RealPricesPanel({ state, search, trust }) {
         [summary.cheapest_lcc, summary.cheapest_full_service],
     );
     const source = splitSource(data.source);
+    const checkedOn = formatMonthDayIn(data.captured_on, lang) ?? data.captured_on;
     return (
         <section className="real-prices" aria-labelledby="real-prices-title">
             <h2 id="real-prices-title" className="real-prices__title">
-                {ownSitesOnly ? '公式サイトの価格' : 'Skyscannerで見つけた価格'}
+                {ownSitesOnly ? t('prices.titleOwn') : t('prices.titleSkyscanner')}
             </h2>
             <p className="real-prices__intro">
-                {ownSitesOnly ? '価格は取得した時点のものです。' : (
-                    <>Skyscannerの価格は<span>{formatMonthDay(data.captured_on) ?? data.captured_on}</span>の確認です。</>
-                )}
-                現在の価格とは異なる場合があります。
+                {ownSitesOnly ? t('prices.introOwn') : withDate(t('prices.introChecked'), checkedOn)}
             </p>
+            {/* The name and the method are the data file's own text. */}
             <p className="real-prices__source">
-                出典: {source.name}{ownSitesOnly && 'で見つけた公式サイトの価格'}(直行便のみ)
+                {t(ownSitesOnly ? 'prices.sourceOwn' : 'prices.source', { name: source.name })}
             </p>
             {source.method && (
                 <details className="real-prices__about">
-                    <summary className="real-prices__about-summary">データについて</summary>
-                    <p className="real-prices__about-body">取得方法: {source.method}</p>
+                    <summary className="real-prices__about-summary">{t('prices.aboutSummary')}</summary>
+                    <p className="real-prices__about-body">{t('prices.aboutMethod', { method: source.method })}</p>
                 </details>
             )}
 
             {(summary.cheapest_lcc || summary.cheapest_full_service) && (
                 <>
                     {/* Same rule as the header: no Skyscanner wording when every seller is the airline itself. */}
-                    {!ownSitesOnly && <p className="real-prices__caption">Skyscanner上の最安</p>}
+                    {!ownSitesOnly && <p className="real-prices__caption">{t('prices.caption')}</p>}
                     <ul className="real-prices__lines">
-                        <SummaryLine label="格安航空の最安" entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
+                        <SummaryLine label={t('prices.cheapestLcc')} entry={summary.cheapest_lcc} trust={lineTrust(summary.cheapest_lcc)} />
                         <SummaryLine
-                            label="大手航空会社の最安"
+                            label={t('prices.cheapestFull')}
                             entry={summary.cheapest_full_service}
                             trust={lineTrust(summary.cheapest_full_service)}
                         />
@@ -176,7 +190,7 @@ function RealPricesPanel({ state, search, trust }) {
 
             {pairs.length > 0 && (
                 <div className="real-prices__pairs">
-                    <h3 className="real-prices__subtitle">同じ便の価格差</h3>
+                    <h3 className="real-prices__subtitle">{t('prices.pairsTitle')}</h3>
                     <ul className="real-prices__pair-list">
                         {pairItems.map(({ key, operatingCode, view }) => (
                             <li key={key} className="real-prices__pair">
@@ -184,7 +198,7 @@ function RealPricesPanel({ state, search, trust }) {
                                     {...view}
                                     operatingCode={operatingCode}
                                     trust={trust}
-                                    checkedOn={view.ownSiteSellersOnly ? null : formatMonthDay(data.captured_on) ?? data.captured_on}
+                                    checkedOn={view.ownSiteSellersOnly ? null : checkedOn}
                                 />
                             </li>
                         ))}

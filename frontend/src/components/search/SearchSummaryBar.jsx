@@ -1,5 +1,5 @@
 import { Fragment, useId, useState } from 'react';
-import { SEPARATOR } from '../../utils/pairSummary';
+import { useLanguage, useT } from '../../i18n/context.js';
 import { searchSummary, titleAirport } from '../../utils/resultsHeader';
 import './SearchSummaryBar.css';
 
@@ -11,6 +11,9 @@ import './SearchSummaryBar.css';
 function SearchSummaryBar({ searchParams, children, initialExpanded = false }) {
     const [expanded, setExpanded] = useState(initialExpanded);
     const panelId = useId();
+    const t = useT();
+    const { lang } = useLanguage();
+    const separator = t('summary.separator');
     const passengers = (searchParams.get('passengers') ?? '').split(',');
     const count = (type) => passengers.filter((passenger) => passenger === type).length;
     const { date, details } = searchSummary(
@@ -19,28 +22,29 @@ function SearchSummaryBar({ searchParams, children, initialExpanded = false }) {
         count('adult') || 1,
         count('child'),
         searchParams.get('cabinClass') ?? 'economy',
+        lang,
     );
 
     return (
         <section className="search-summary">
             <div className="search-summary__bar">
                 <h1 className="search-summary__route">
-                    <span className="search-summary__airport">{titleAirport(searchParams.get('origin') ?? '')}</span>
+                    <span className="search-summary__airport">{titleAirport(searchParams.get('origin') ?? '', lang)}</span>
                     {' → '}
-                    <span className="search-summary__airport">{titleAirport(searchParams.get('destination') ?? '')}</span>
+                    <span className="search-summary__airport">{titleAirport(searchParams.get('destination') ?? '', lang)}</span>
                 </h1>
                 <p className="search-summary__facts">
                     {date && (
                         <>
                             <span className="search-summary__item search-summary__date">{date}</span>
                             {/* Hidden on narrow screens, where the date has its own line. */}
-                            <span className="search-summary__date-separator">{SEPARATOR}</span>
+                            <span className="search-summary__date-separator">{separator}</span>
                         </>
                     )}
                     <span className="search-summary__details">
                         {details.map((detail, index) => (
                             <Fragment key={detail}>
-                                {index > 0 && SEPARATOR}
+                                {index > 0 && separator}
                                 <span className="search-summary__item">{detail}</span>
                             </Fragment>
                         ))}
@@ -53,7 +57,7 @@ function SearchSummaryBar({ searchParams, children, initialExpanded = false }) {
                     aria-controls={panelId}
                     onClick={() => setExpanded((open) => !open)}
                 >
-                    {expanded ? 'とじる' : '条件を変える'}
+                    {expanded ? t('summary.close') : t('summary.change')}
                     <span className="search-summary__chevron" aria-hidden="true" />
                 </button>
             </div>

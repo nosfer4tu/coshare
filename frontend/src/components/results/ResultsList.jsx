@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import FlightCard from "./FlightCard";
 import CodeShareCard from "./CodeShareCard";
 import { splitGroups, visibleSingles } from "../../utils/singleFlights";
+import { useT } from "../../i18n/context.js";
 
 // The cards of one search: the codeshare pairs first, then the single flights. Connecting flights
 // stay hidden behind a button under the list, and a long single-flight list is cut with a
 // "more" button. `groups` is what groupOffers returned. The two initial* props only set where the
 // two toggles start (for rendering a state without a click); the page leaves them out.
 function ResultsList({ groups, getVerifiedCheck, trust, initialShowConnecting = false, initialShowAll = false }) {
+    const t = useT();
     const [showConnecting, setShowConnecting] = useState(initialShowConnecting);
     const [showAll, setShowAll] = useState(initialShowAll);
     const { pairs, nonstop, connecting } = useMemo(() => splitGroups(groups), [groups]);
@@ -24,7 +26,7 @@ function ResultsList({ groups, getVerifiedCheck, trust, initialShowConnecting = 
                 ))}
                 {hiddenCount > 0 && (
                     <button type="button" className="results-page__more" onClick={() => setShowAll(true)}>
-                        {`さらに${hiddenCount}件を見る`}
+                        {t('results.more', { n: hiddenCount })}
                     </button>
                 )}
             </div>
@@ -36,7 +38,7 @@ function ResultsList({ groups, getVerifiedCheck, trust, initialShowConnecting = 
                         aria-expanded={showConnecting}
                         onClick={() => setShowConnecting((shown) => !shown)}
                     >
-                        {showConnecting ? "乗り継ぎ便をかくす" : `乗り継ぎ便も見る(${connecting.length}件)`}
+                        {showConnecting ? t('results.connectingHide') : t('results.connectingShow', { n: connecting.length })}
                     </button>
                 </div>
             )}

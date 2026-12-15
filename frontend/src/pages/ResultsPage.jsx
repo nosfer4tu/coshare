@@ -5,6 +5,8 @@ import PriceGapExplainer from "../components/results/PriceGapExplainer";
 import Navbar from "../components/common/Navbar";
 import TestDataNotice from "../components/common/TestDataNotice";
 import SnapshotNotice from "../components/common/SnapshotNotice";
+import BreakableText from "../components/common/BreakableText";
+import { useT } from "../i18n/context.js";
 import { snapshotInfo } from "../utils/snapshotNotice";
 import "./ResultsPage.css";
 import SkeletonLoader from "../components/common/SkeletonLoader";
@@ -19,6 +21,7 @@ import ResultsStatusScreen, { EmptyResultsScreen } from "../components/results/R
 import { useRealPrices } from "../hooks/useRealPrices";
 import { useAirlineTrust } from "../hooks/useAirlineTrust";
 function ResultsPage(){
+    const t = useT();
     const location = useLocation();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -191,12 +194,11 @@ function ResultsPage(){
                 variant="card"
                 detail={snapshot && <SnapshotNotice capturedAt={snapshot.capturedAt} />}
             >
-                {/* <wbr /> marks where a line may break, so no word is split. */}
-                テスト用の<wbr />データを<wbr />表示しています。<wbr />実際の<wbr />価格ではありません。<wbr />
-                ご予約の<wbr />前に、<wbr />航空会社の<wbr />公式サイトで<wbr />価格を<wbr />ご確認ください。
+                {/* Japanese breaks only at the marks in its text, so no word is split. */}
+                <BreakableText text={t('results.testNotice')} />
             </TestDataNotice>
             <RealPricesPanel state={realPrices.state} search={realPrices.search} trust={trust} />
-            <p className="results-page__section-label">コードシェア便の価格差</p>
+            <p className="results-page__section-label">{t('results.sectionLabel')}</p>
             <PriceGapExplainer />
             <ResultsList key={searchParams.toString()} groups={sortedGroups} getVerifiedCheck={getVerifiedCheck} trust={trust} />
         </div>

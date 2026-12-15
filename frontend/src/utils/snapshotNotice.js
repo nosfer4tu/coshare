@@ -1,5 +1,6 @@
 // Pure helpers for the saved-data line (a search response with data_source "snapshot").
-import { formatMonthDay } from './pairSummary.js';
+import { formatMonthDayIn } from './localeDates.js';
+import { translate } from '../i18n/translate.js';
 
 // The UTC date (YYYY-MM-DD) of a captured_at ISO string, or null when it is not a valid date.
 export function snapshotDate(capturedAt) {
@@ -14,7 +15,8 @@ export function snapshotInfo(body) {
     return { capturedAt: body.captured_at };
 }
 
-export function snapshotNoticeText(capturedAt) {
+// ja "保存したデータ(11月23日取得)"  en "Saved data (captured Nov 23)"  pt "Dados salvos (obtidos em 23 de nov.)"
+export function snapshotNoticeText(capturedAt, lang = 'ja') {
     const date = snapshotDate(capturedAt);
-    return date ? `保存したデータ(${formatMonthDay(date)}取得)` : null;
+    return date ? translate(lang, 'snapshot.text', { date: formatMonthDayIn(date, lang) }) : null;
 }
