@@ -92,8 +92,8 @@ test('stored data: BR131/NH5811 is on the official basis with a gap of 165,550, 
     const html = render(br, nh, route.entries);
     assert.equal(headline(html), '¥165,550 安い');
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /BR131安い公式サイトの価格\(12月15日確認\)Skyscanner上の最安: ¥40,688\(Flightnetwork\)¥40,960/);
-    assert.match(pricier, /NH5811公式サイトの価格\(12月15日確認\)Skyscanner上の最安: ¥196,807\(Kiwi\.com\)¥206,510/);
+    assert.match(cheaper, /BR131安い公式サイトの価格\(12月15日確認\)Skyscanner上の最安: ¥38,898\(最安の予約サイト\)¥40,960/);
+    assert.match(pricier, /NH5811公式サイトの価格\(12月15日確認\)Skyscanner上の最安: ¥205,456\(最安の予約サイト\)¥206,510/);
     assert.match(plain(html), /差額 ¥165,550/);
     assert.doesNotMatch(html, /表示価格はSkyscannerで見つかった/);
 });

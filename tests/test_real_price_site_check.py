@@ -10,7 +10,7 @@ from real_prices import build_summary, lookup_response, validate_entry
 
 NEW_FIELDS = ("airline_site_checked_on", "airline_site_source")
 CHECKED = {"airline_site_checked_on": "2026-12-01", "airline_site_source": "Air公式サイト(手動確認)"}
-TODAY = date(2026, 12, 1)
+TODAY = date(2026, 12, 15)
 
 
 def entry(flight_number, price_jpy, **extra):
@@ -66,15 +66,15 @@ class StoredRecordsTest(unittest.TestCase):
         body = self.lookup()
         pair = next(p for p in body["summary"]["codeshare_pairs"] if p["cheaper"]["flight_number"] == "BR131")
         expected = {
-            "cheaper": (40688, "Flightnetwork", 40960, "2026-12-15", "EVA Air公式サイト(手動確認)"),
-            "pricier": (196807, "Kiwi.com", 206510, "2026-12-15", "ANA公式サイト(手動確認)"),
+            "cheaper": (38898, "最安の予約サイト", 40960, "2026-12-15", "EVA Air公式サイト(手動確認)"),
+            "pricier": (205456, "最安の予約サイト", 206510, "2026-12-15", "ANA公式サイト(手動確認)"),
         }
         for name, values in expected.items():
             side = pair[name]
             self.assertEqual(
                 (side["price_jpy"], side["seller"], side["airline_site_price_jpy"],
                  side["airline_site_checked_on"], side["airline_site_source"]), values, name)
-        self.assertEqual(body["captured_on"], "2026-11-23")
+        self.assertEqual(body["captured_on"], "2026-12-15")
 
     def test_only_the_hand_checked_entries_have_a_check_date_or_source(self):
         found = []
