@@ -66,8 +66,8 @@ class StoredRecordsTest(unittest.TestCase):
         body = self.lookup()
         pair = next(p for p in body["summary"]["codeshare_pairs"] if p["cheaper"]["flight_number"] == "BR131")
         expected = {
-            "cheaper": (40688, "Flightnetwork", 51100, "2026-12-01", "EVA Air公式サイト(手動確認)"),
-            "pricier": (196807, "Kiwi.com", 206510, "2026-12-01", "ANA公式サイト(手動確認)"),
+            "cheaper": (40688, "Flightnetwork", 40960, "2026-12-15", "EVA Air公式サイト(手動確認)"),
+            "pricier": (196807, "Kiwi.com", 206510, "2026-12-15", "ANA公式サイト(手動確認)"),
         }
         for name, values in expected.items():
             side = pair[name]
@@ -76,13 +76,16 @@ class StoredRecordsTest(unittest.TestCase):
                  side["airline_site_checked_on"], side["airline_site_source"]), values, name)
         self.assertEqual(body["captured_on"], "2026-11-23")
 
-    def test_no_other_entry_has_a_check_date_or_source(self):
+    def test_only_the_hand_checked_entries_have_a_check_date_or_source(self):
         found = []
         for route in (("KIX", "TPE", "2026-12-03"), ("KIX", "TPE", "2027-02-22"), ("NRT", "BOM", "2027-02-22")):
             for item in self.lookup(*route)["entries"]:
                 if any(field in item for field in NEW_FIELDS):
                     found.append((route[2], item["flight_number"]))
-        self.assertEqual(sorted(found), [("2027-02-22", "BR131"), ("2027-02-22", "NH5811")])
+        self.assertEqual(sorted(found), sorted(
+            [("2027-02-22", n) for n in (
+                "BR131", "BR129", "BR177", "NH5811", "NH5827", "NH5833",
+                "CI153", "CI157", "CI173", "JL5103", "JL5105", "JL5107", "AI8001", "NH829")]))
 
 
 if __name__ == "__main__":

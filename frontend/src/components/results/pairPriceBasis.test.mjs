@@ -154,10 +154,13 @@ test('stored data: every pair\'s headline and GapBar agree, on the expected basi
     const expected = {
         'BR131-NH5811@2026-12-03': ['seller', 154899],
         'BR177-NH5833@2026-12-03': ['seller', 222588],
-        'CI157-JL5103@2027-02-22': ['official', 63720],
-        'BR131-NH5811@2027-02-22': ['official', 155410],
-        'CI153-JL5105@2027-02-22': ['official', 63720],
-        'AI8001-NH829@2027-02-22': ['official', 83100],
+        'CI157-JL5103@2027-02-22': ['official', 64970],
+        'BR131-NH5811@2027-02-22': ['official', 165550],
+        'CI153-JL5105@2027-02-22': ['official', 64970],
+        'BR177-NH5833@2027-02-22': ['official', 165550],
+        'BR129-NH5827@2027-02-22': ['official', 165550],
+        'CI173-JL5107@2027-02-22': ['official', 39770],
+        'AI8001-NH829@2027-02-22': ['official', 82950],
     };
     let seen = 0;
     for (const route of data.routes) {

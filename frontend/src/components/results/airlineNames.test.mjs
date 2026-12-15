@@ -108,6 +108,7 @@ test('comparisons use the data name: own-site sellers still match and the NRT-BO
 
     const html = nrtPanel();
     assert.match(html, /<p class="real-prices__intro">価格は取得した時点のものです。現在の価格とは異なる場合があります。<\/p>/);
-    assert.deepEqual(texts(html, 'pair-summary__seller'), ['公式サイトの価格', '公式サイトの価格']);
+    // Both fares were hand-checked on 2026-12-15 and show the date.
+    assert.deepEqual(texts(html, 'pair-summary__seller'), ['公式サイトの価格(12月15日確認)', '公式サイトの価格(12月15日確認)']);
     assert.doesNotMatch(html, /公式サイトでの価格|Skyscannerの価格の確認日/);
 });

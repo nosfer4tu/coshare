@@ -312,19 +312,19 @@ class Feb2027RecordsTest(unittest.TestCase):
     def pairs_by_cheaper(self, body):
         return {p["cheaper"]["flight_number"]: p for p in body["summary"]["codeshare_pairs"]}
 
-    def test_kix_tpe_has_three_confirmed_pairs(self):
+    def test_kix_tpe_has_six_confirmed_pairs(self):
         body = self.lookup("KIX", "TPE")
-        nh = self.entry(body, "NH5811")
-        self.assertEqual((nh["operating_code"], nh["same_flight_as"]), ("BR", "BR131"))
-        # Unconfirmed codeshares are plain entries: no link and no operating carrier.
-        for number in ("NH5833", "NH5827", "JL5107"):
+        # Operating carrier confirmed on the official sites (2026-12-15); the link sits on the pricier flight.
+        for number, operating, same in (
+            ("NH5811", "BR", "BR131"), ("NH5833", "BR", "BR177"), ("NH5827", "BR", "BR129"),
+            ("JL5103", "CI", "CI157"), ("JL5105", "CI", "CI153"), ("JL5107", "CI", "CI173"),
+        ):
             entry = self.entry(body, number)
-            self.assertNotIn("same_flight_as", entry, number)
-            self.assertNotIn("operating_code", entry, number)
+            self.assertEqual((entry["operating_code"], entry["same_flight_as"]), (operating, same), number)
         linked = sorted(e["flight_number"] for e in body["entries"] if "same_flight_as" in e)
-        self.assertEqual(linked, ["JL5103", "JL5105", "NH5811"])
+        self.assertEqual(linked, ["JL5103", "JL5105", "JL5107", "NH5811", "NH5827", "NH5833"])
         pairs = body["summary"]["codeshare_pairs"]
-        self.assertEqual(len(pairs), 3)
+        self.assertEqual(len(pairs), 6)
         br_pair = self.pairs_by_cheaper(body)["BR131"]
         self.assertEqual(br_pair["pricier"]["flight_number"], "NH5811")
         self.assertEqual(br_pair["gap_jpy"], 196807 - 40688)
@@ -334,7 +334,7 @@ class Feb2027RecordsTest(unittest.TestCase):
         for number in ("CI157", "CI153"):
             ci = self.entry(body, number)
             self.assertEqual((ci["price_jpy"], ci["seller"], ci["airline_site_price_jpy"]),
-                             (39509, "Kiwi.com", 39510), number)
+                             (39509, "Kiwi.com", 38260), number)
             self.assertNotIn("same_flight_as", ci, number)
             self.assertNotIn("operating_code", ci, number)
         for number, ci in (("JL5103", "CI157"), ("JL5105", "CI153")):
@@ -346,7 +346,7 @@ class Feb2027RecordsTest(unittest.TestCase):
     def test_kix_tpe_jal_codeshare_pairs(self):
         body = self.lookup("KIX", "TPE")
         pairs = self.pairs_by_cheaper(body)
-        self.assertEqual(set(pairs), {"BR131", "CI157", "CI153"})
+        self.assertEqual(set(pairs), {"BR131", "BR177", "BR129", "CI157", "CI153", "CI173"})
         for cheaper, pricier in (("CI157", "JL5103"), ("CI153", "JL5105")):
             pair = pairs[cheaper]
             self.assertEqual(pair["pricier"]["flight_number"], pricier)
@@ -356,13 +356,15 @@ class Feb2027RecordsTest(unittest.TestCase):
             self.assertEqual(pair["gap_jpy"], 62081)
 
     def test_kix_tpe_pair_order_is_by_gap_descending(self):
-        # build_summary sorts the pairs by gap, largest first; the two 62081 ties keep the order
-        # in which they were found (CI157/JL5103 before CI153/JL5105).
+        # build_summary sorts the pairs by the seller-price gap, largest first; the two 62081 ties keep
+        # the order in which they were found (CI157/JL5103 before CI153/JL5105).
         body = self.lookup("KIX", "TPE")
         order = [(p["cheaper"]["flight_number"], p["pricier"]["flight_number"])
                  for p in body["summary"]["codeshare_pairs"]]
-        self.assertEqual(order, [("BR131", "NH5811"), ("CI157", "JL5103"), ("CI153", "JL5105")])
-        self.assertEqual([p["gap_jpy"] for p in body["summary"]["codeshare_pairs"]], [156119, 62081, 62081])
+        self.assertEqual(order, [("BR177", "NH5833"), ("BR129", "NH5827"), ("BR131", "NH5811"),
+                                 ("CI157", "JL5103"), ("CI153", "JL5105"), ("CI173", "JL5107")])
+        self.assertEqual([p["gap_jpy"] for p in body["summary"]["codeshare_pairs"]],
+                         [161831, 160622, 156119, 62081, 62081, 47257])
 
     def test_kix_tpe_summary(self):
         summary = self.lookup("KIX", "TPE")["summary"]
@@ -389,12 +391,12 @@ class Feb2027RecordsTest(unittest.TestCase):
         body = self.lookup("NRT", "BOM")
         nh = self.entry(body, "NH829")
         self.assertEqual((nh["price_jpy"], nh["seller"], nh["airline_site_price_jpy"]),
-                         (299970, "ANA公式サイト", 299970))
+                         (299980, "ANA公式サイト", 299980))
         self.assertIn("103,336", nh["note"])
         self.assertIn("30%", nh["note"])
         ai = self.entry(body, "AI8001")
         self.assertEqual((ai["price_jpy"], ai["seller"], ai["airline_site_price_jpy"]),
-                         (216870, "Air India公式サイト", 216870))
+                         (217030, "Air India公式サイト", 217030))
         self.assertEqual(ai["operating_code"], "NH")
 
     def test_nrt_bom_exactly_one_pair_linked_from_the_pricier_flight(self):
@@ -405,7 +407,7 @@ class Feb2027RecordsTest(unittest.TestCase):
         self.assertEqual(len(pairs), 1)
         self.assertEqual(pairs[0]["cheaper"]["flight_number"], "AI8001")
         self.assertEqual(pairs[0]["pricier"]["flight_number"], "NH829")
-        self.assertEqual(pairs[0]["gap_jpy"], 299970 - 216870)
+        self.assertEqual(pairs[0]["gap_jpy"], 299980 - 217030)
         self.assertEqual(body["summary"]["cheapest_full_service"]["flight_number"], "AI8001")
 
     def test_official_price_replaces_a_lowest_price_over_30_percent_below_it(self):

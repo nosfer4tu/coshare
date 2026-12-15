@@ -86,15 +86,15 @@ test('the route-level header dates the Skyscanner prices by captured_on, not by 
     assert.match(html, /Skyscannerの価格は<span>11月23日<\/span>の確認です。現在の価格とは異なる場合があります。/);
 });
 
-test('stored data: BR131/NH5811 is on the official basis with a gap of 155,410, both dated', () => {
+test('stored data: BR131/NH5811 is on the official basis with a gap of 165,550, both dated', () => {
     const route = data.routes.find((r) => r.origin === 'KIX' && r.flight_date === '2027-02-22');
     const [br, nh] = ['BR131', 'NH5811'].map((n) => route.entries.find((entry) => entry.flight_number === n));
     const html = render(br, nh, route.entries);
-    assert.equal(headline(html), '¥155,410 安い');
+    assert.equal(headline(html), '¥165,550 安い');
     const [cheaper, pricier] = boxes(html);
-    assert.match(cheaper, /BR131安い公式サイトの価格\(12月1日確認\)Skyscanner上の最安: ¥40,688\(Flightnetwork\)¥51,100/);
-    assert.match(pricier, /NH5811公式サイトの価格\(12月1日確認\)Skyscanner上の最安: ¥196,807\(Kiwi\.com\)¥206,510/);
-    assert.match(plain(html), /差額 ¥155,410/);
+    assert.match(cheaper, /BR131安い公式サイトの価格\(12月15日確認\)Skyscanner上の最安: ¥40,688\(Flightnetwork\)¥40,960/);
+    assert.match(pricier, /NH5811公式サイトの価格\(12月15日確認\)Skyscanner上の最安: ¥196,807\(Kiwi\.com\)¥206,510/);
+    assert.match(plain(html), /差額 ¥165,550/);
     assert.doesNotMatch(html, /表示価格はSkyscannerで見つかった/);
 });
 
