@@ -3,9 +3,9 @@ import Navbar from "../components/common/Navbar";
 import { ErrorMessage } from "../components/common/StatusMessage";
 import "../components/common/StatusMessage.css";
 import "../components/common/SkeletonLoader.css";
-import { MATCH_TOLERANCE_PERCENT, priceDifferencePercent } from "../utils/verifiedChecks";
+import { MATCH_TOLERANCE_PERCENT, noteForLanguage, priceDifferencePercent } from "../utils/verifiedChecks";
 import { formatYen } from "../utils/realPrices";
-import { useT } from "../i18n/context.js";
+import { useLanguage, useT } from "../i18n/context.js";
 import "./VerificationPage.css";
 
 const EMPTY = "—";
@@ -41,6 +41,58 @@ function formatSourceHost(url) {
     } catch {
         return url;
     }
+}
+
+// The checks table. Exported for the tests: the page loads its data in an effect, which static
+// rendering does not run.
+export function VerificationTable({ checks }) {
+    const t = useT();
+    const { lang } = useLanguage();
+    return (
+        <div className="verification-page__table-wrap">
+            <table className="verification-page__table">
+                <thead>
+                    <tr>
+                        <th scope="col">{t('verification.colRoute')}</th>
+                        <th scope="col">{t('verification.colFlightDate')}</th>
+                        <th scope="col">{t('verification.colAirline')}</th>
+                        <th scope="col">{t('verification.colSource')}</th>
+                        <th scope="col" className="verification-page__num">{t('verification.colToolPrice')}</th>
+                        <th scope="col" className="verification-page__num">{t('verification.colSitePrice')}</th>
+                        <th scope="col" className="verification-page__num">{t('verification.colDifference')}</th>
+                        <th scope="col">{t('verification.colVerdict')}</th>
+                        <th scope="col">{t('verification.colCheckDate')}</th>
+                        <th scope="col">{t('verification.colNotes')}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {checks.map((check) => (
+                        <tr key={check.id}>
+                            <td className="mono">{check.route}</td>
+                            <td className="mono">{check.flight_date}</td>
+                            <td>{check.carrier_checked}</td>
+                            <td>{SOURCE_KEYS[check.sandbox_source]
+                                ? t(SOURCE_KEYS[check.sandbox_source])
+                                : SOURCE_NAMES[check.sandbox_source] ?? check.sandbox_source}</td>
+                            <td className="verification-page__num mono">{yenOrEmpty(check.sandbox_price_jpy)}</td>
+                            <td className="verification-page__num mono">{yenOrEmpty(check.real_price_jpy)}</td>
+                            <td className="verification-page__num mono">{formatDifference(check)}</td>
+                            <td>
+                                <span className={`verification-page__verdict verification-page__verdict--${check.verdict}`}>
+                                    {VERDICT_KEYS[check.verdict] ? t(VERDICT_KEYS[check.verdict]) : check.verdict}
+                                </span>
+                            </td>
+                            <td className="mono">{check.check_date}</td>
+                            <td className="verification-page__notes">
+                                {noteForLanguage(check, lang) && <span>{noteForLanguage(check, lang)} </span>}
+                                <SourceLink url={check.real_source_url} />
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
 }
 
 function VerificationPage() {
@@ -83,51 +135,7 @@ function VerificationPage() {
             </div>
         );
     } else {
-        body = (
-            <div className="verification-page__table-wrap">
-                <table className="verification-page__table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{t('verification.colRoute')}</th>
-                            <th scope="col">{t('verification.colFlightDate')}</th>
-                            <th scope="col">{t('verification.colAirline')}</th>
-                            <th scope="col">{t('verification.colSource')}</th>
-                            <th scope="col" className="verification-page__num">{t('verification.colToolPrice')}</th>
-                            <th scope="col" className="verification-page__num">{t('verification.colSitePrice')}</th>
-                            <th scope="col" className="verification-page__num">{t('verification.colDifference')}</th>
-                            <th scope="col">{t('verification.colVerdict')}</th>
-                            <th scope="col">{t('verification.colCheckDate')}</th>
-                            <th scope="col">{t('verification.colNotes')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {checks.map((check) => (
-                            <tr key={check.id}>
-                                <td className="mono">{check.route}</td>
-                                <td className="mono">{check.flight_date}</td>
-                                <td>{check.carrier_checked}</td>
-                                <td>{SOURCE_KEYS[check.sandbox_source]
-                                    ? t(SOURCE_KEYS[check.sandbox_source])
-                                    : SOURCE_NAMES[check.sandbox_source] ?? check.sandbox_source}</td>
-                                <td className="verification-page__num mono">{yenOrEmpty(check.sandbox_price_jpy)}</td>
-                                <td className="verification-page__num mono">{yenOrEmpty(check.real_price_jpy)}</td>
-                                <td className="verification-page__num mono">{formatDifference(check)}</td>
-                                <td>
-                                    <span className={`verification-page__verdict verification-page__verdict--${check.verdict}`}>
-                                        {VERDICT_KEYS[check.verdict] ? t(VERDICT_KEYS[check.verdict]) : check.verdict}
-                                    </span>
-                                </td>
-                                <td className="mono">{check.check_date}</td>
-                                <td className="verification-page__notes">
-                                    {check.notes && <span>{check.notes} </span>}
-                                    <SourceLink url={check.real_source_url} />
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        );
+        body = <VerificationTable checks={checks} />;
     }
 
     return (

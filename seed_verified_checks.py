@@ -1,5 +1,5 @@
 """
-seed_verified_checks.py — verified_checks_data.json の照合記録を Neon の verified_checks に登録する
+seed_verified_checks.py — api/_lib/verified_checks_data.json の照合記録を Neon の verified_checks に登録する
 
 使い方:
   python3 seed_verified_checks.py --dry-run   # 検証と登録予定の表示のみ(DBには接続しない)
@@ -13,6 +13,9 @@ seed_verified_checks.py — verified_checks_data.json の照合記録を Neon �
   - INSERT は1トランザクション。途中で失敗したら全件ロールバックする
   - --dry-run は DB に接続しないため、既存行との重複は判定できない
     (ファイル内の重複のみ検出する)
+  - notes_ja / notes_pt (メモの日本語・ポルトガル語訳)は検証するが INSERT しない。
+    テーブルに列がないため、API が読み出し時にこのファイルから付ける
+    (api/_lib/verified_checks.py の attach_note_translations)
 """
 
 import argparse
@@ -25,7 +28,7 @@ sys.path.insert(0, str(ROOT / "api" / "_lib"))
 
 from verified_checks import validate_check  # noqa: E402
 
-DATA_FILE = ROOT / "verified_checks_data.json"
+DATA_FILE = ROOT / "api" / "_lib" / "verified_checks_data.json"
 
 DUPLICATE_KEY_FIELDS = ("route", "flight_date", "carrier_checked", "sandbox_source", "check_date")
 INSERT_FIELDS = (

@@ -2,7 +2,6 @@ from flask import Flask, request, Response
 import sys
 import os
 import json
-from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'api', '_lib'))
 
@@ -72,20 +71,13 @@ def trends_recommend():
 @app.route('/api/verified-checks')
 def verified_checks():
     from db import get_verified_checks
+    from verified_checks import verified_checks_response
 
-    route = request.args.get('route')
-    flight_date = request.args.get('flightDate')
-    if flight_date:
-        try:
-            date.fromisoformat(flight_date)
-        except ValueError:
-            return Response(json.dumps({"error": "flightDateはYYYY-MM-DD形式で指定してください"}), status=400, mimetype='application/json')
-
-    try:
-        result = get_verified_checks(route, flight_date)
-    except Exception:
-        return Response(json.dumps({"error": "照合記録の取得に失敗しました"}), status=500, mimetype='application/json')
-    return Response(json.dumps({"data": result}, default=str), status=200, mimetype='application/json')
+    # Shared with api/verified-checks/index.py: the same validation, the same notes_ja / notes_pt
+    # attached from verified_checks_data.json (see attach_note_translations).
+    status, body = verified_checks_response(
+        request.args.get('route'), request.args.get('flightDate'), get_verified_checks)
+    return Response(json.dumps(body, default=str), status=status, mimetype='application/json')
 
 @app.route('/api/real-prices')
 def real_prices():

@@ -53,7 +53,16 @@ export function findBadgeCheck(checks, card) {
     return latest.find((c) => pricesEqual(card.displayedPrice, c.sandbox_price_jpy)) ?? null;
 }
 
-const isPresentPrice = (value) => typeof value === 'number' && Number.isFinite(value) && value !== 0;
+// The note a check shows in a language: the translation (notes_ja / notes_pt) when the check has a
+// non-blank one, else the English note. English never looks for a translation. null when there is no
+// note at all. Checks that only know `notes` keep working.
+export function noteForLanguage(check, lang) {
+    const translated = lang === 'ja' || lang === 'pt' ? check?.[`notes_${lang}`] : null;
+    if (typeof translated === 'string' && translated.trim()) return translated;
+    return check?.notes ?? null;
+}
+
+const isPresentPrice =(value) => typeof value === 'number' && Number.isFinite(value) && value !== 0;
 
 // round((sandbox - real) / real * 100): positive when the tool price is higher.
 // null when either price is missing (null/undefined/0) so the page shows 「—」.

@@ -211,7 +211,7 @@ research task. Evidence of the FlightLabs investigation: `scripts/flightlabs_rep
       Neon, and creating it if not, is a human step (DDL: output SQL, do not run).
       Files: api/_lib/db.py (read function), local_server.py (+ matching `api/` handler).
       Done when: curl returns a seeded row; empty list for an unverified route.
-      Status: done (api/_lib/db.py, local_server.py, api/_lib/verified_checks.py; Vercel handler skipped by decision)
+      Status: done (api/_lib/db.py, local_server.py, api/_lib/verified_checks.py; Vercel handler skipped by decision at first, added December 2026 as api/verified-checks/index.py when the note translations needed it in production)
 - 4.4 Verified badge on CodeShareCard: shows check date and source link when a row matches
       route + carrier; nothing otherwise. Files: frontend/src/components/results/
       CodeShareCard.jsx (+ css). Done when: SUCCESS verified-badge item passes.

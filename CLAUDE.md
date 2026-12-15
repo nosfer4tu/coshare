@@ -269,12 +269,24 @@ inside the test-data note.
   (`MATCH_TOLERANCE` in `api/_lib/verified_checks.py`, mirrored by `MATCH_TOLERANCE_PERCENT` in
   `frontend/src/utils/verifiedChecks.js`; change both). It does NOT mean identical.
   `not_comparable` = the itinerary could not be matched on the official site (prices may be null/0).
-- Data in via `verified_checks_data.json` + `python3 seed_verified_checks.py [--dry-run]`;
+- Data in via `api/_lib/verified_checks_data.json` + `python3 seed_verified_checks.py [--dry-run]`;
   `validate_check` in `api/_lib/verified_checks.py` is the single validator. No real check data
   is committed except what the owner adds to that JSON.
 - Read path: `GET /api/verified-checks?route=KIX-TPE&flightDate=YYYY-MM-DD` (both optional, camelCase)
-  → `{"data": [...]}` with the table's column names. `local_server.py` only; there is NO Vercel
-  handler (`/api/places/suggestions` has none either).
+  → `{"data": [...]}` with the table's column names. Served by `local_server.py` and by the Vercel
+  handler `api/verified-checks/index.py` (added December 2026; PRD 4.3 had skipped it). Both call
+  `verified_checks_response` in `api/_lib/verified_checks.py`, so validation, errors and the note
+  translations are one code path. (`/api/places/suggestions` still has no Vercel handler.)
+- **Note translations**: `notes` is the English note. Optional `notes_ja` / `notes_pt` live **only in
+  `api/_lib/verified_checks_data.json`** (the table has no such columns; adding them is DDL). The file
+  sits beside its loader like `real_prices.json` and `airline_trust.json`, so it ships with the Vercel
+  functions the same way (no `vercel.json` setting). If it cannot be read, the endpoint still answers 200
+  with the English notes. `/api/verified-checks`
+  adds them to a row at read time (`attach_note_translations`, matched on route + flight_date +
+  carrier_checked + sandbox_source + check_date) and only while the row's `notes` equals the file's
+  `notes`. The page shows the current language's note, English when it is missing
+  (`noteForLanguage`). Keep every number, time, date, flight number, fare code and URL identical to the
+  English note; `tests/test_verified_check_notes.py` checks this. The file is re-read per request.
 - Verification page `/verification` (linked from the navbar) lists every check, mismatches included.
 - Card badge (`VerifiedBadge`, on CodeShareCard rows and FlightCard): shown only when
   route + `flight_date == searched departure date` + carrier name (trimmed, case-insensitive,

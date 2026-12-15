@@ -87,7 +87,7 @@ TODO(Gabriel): 一般論として妥当か、提出前に確認する。
 
 ### 4.1 手動照合 (manual ground-truth checks)
 
-Duffel(または FlightLabs)の価格を、航空会社の公式サイトで同じ便について目視確認し、`verified_checks_data.json` に記録しました。
+Duffel(または FlightLabs)の価格を、航空会社の公式サイトで同じ便について目視確認し、`api/_lib/verified_checks_data.json` に記録しました。
 データは `seed_verified_checks.py` で Neon の `verified_checks` テーブルに入り、`/verification` ページに不一致も含めて全件表示されます。
 
 判定ルール (5% rule): `abs(sandbox - real) / real <= 5%` なら `match`、超えれば `mismatch` です。
@@ -97,7 +97,7 @@ Duffel(または FlightLabs)の価格を、航空会社の公式サイトで同�
 
 ### 4.2 記録されている 5 件
 
-実在の照合は **5 件** です(`verified_checks_data.json` の example 行は書式見本で、実データではありません)。
+実在の照合は **5 件** です(`api/_lib/verified_checks_data.json` の example 行は書式見本で、実データではありません)。
 内訳は、比較可能 3 件(`match` 2 件、`mismatch` 1 件)と、比較不能 2 件です。
 
 | 路線 | 搭乗日 | 航空会社 | 価格の参照元 | ツール価格 (JPY) | 公式サイト価格 (JPY) | 差 | 判定 | 照合日 |
