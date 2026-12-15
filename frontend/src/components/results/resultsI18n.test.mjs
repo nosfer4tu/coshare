@@ -155,14 +155,14 @@ test('panel rows, captions, table and the data\'s own text, in three languages',
     const html = (lang) => panel(lang, args);
     assert.match(html('ja'), />格安航空の最安<[\s\S]*>大手航空会社の最安</);
     assert.match(html('en'), />Cheapest budget airline<[\s\S]*>Cheapest full-service airline</);
-    assert.match(html('pt'), />Companhia de baixo custo mais barata<[\s\S]*>Companhia tradicional mais barata</);
+    assert.match(html('pt'), />Low cost mais barata<[\s\S]*>Tradicional mais barata</);
     assert.match(html('ja'), />Skyscanner上の最安</);
     assert.match(html('en'), />Cheapest on Skyscanner</);
     assert.match(html('pt'), />Mais barato no Skyscanner</);
     assert.match(html('en'), />See all 2 prices<\/summary>/);
     assert.match(html('pt'), />Ver todos os 2 preços<\/summary>/);
-    assert.match(html('en'), /12:45–03:00\(next day\)/);
-    assert.match(html('pt'), /12:45–03:00\(dia seguinte\)/);
+    assert.match(html('en'), /12:45–03:00\(\+1 day\)/);
+    assert.match(html('pt'), /12:45–03:00\(\+1 dia\)/);
     assert.match(html('ja'), /12:45–03:00\(翌日\)/);
     assert.match(html('en'), /<th scope="col">Airline<\/th><th scope="col">Departs–arrives<\/th>/);
     // The method after the label and the sellers come from the data file, so they stay as written.
@@ -210,29 +210,29 @@ const moreButtons = (html) => [...html.matchAll(/<button type="button" class="re
 test('"show more" and "show connecting flights" carry their counts in three languages', () => {
     assert.deepEqual(moreButtons(list('ja')), ['さらに3件を見る', '乗り継ぎ便も見る(3件)']);
     assert.deepEqual(moreButtons(list('en')), ['Show 3 more', 'Show connecting flights (3)']);
-    assert.deepEqual(moreButtons(list('pt')), ['Ver mais 3', 'Ver voos com conexão (3)']);
+    assert.deepEqual(moreButtons(list('pt')), ['Ver mais 3 resultados', 'Ver voos com conexão (3)']);
 });
 
 test('the connecting button reads "hide" once the connecting flights are shown', () => {
     // 13 nonstop + 3 connecting shown: 16 cards, cap 10, so 6 are behind "more".
     assert.deepEqual(moreButtons(list('ja', { initialShowConnecting: true })), ['さらに6件を見る', '乗り継ぎ便をかくす']);
     assert.deepEqual(moreButtons(list('en', { initialShowConnecting: true })), ['Show 6 more', 'Hide connecting flights']);
-    assert.deepEqual(moreButtons(list('pt', { initialShowConnecting: true })), ['Ver mais 6', 'Ocultar voos com conexão']);
+    assert.deepEqual(moreButtons(list('pt', { initialShowConnecting: true })), ['Ver mais 6 resultados', 'Ocultar voos com conexão']);
 });
 
 // ---- status screens, notes ----------------------------------------------------------------------
 
 const realPrices = (status) => ({ state: { status }, search });
-test('empty and error screens in three languages; the error text itself is not translated', () => {
+test('empty and error screens in three languages; the error screen shows a plain sentence, never the raw request text', () => {
     const empty = (lang, status = 'noData') => renderIn(lang, createElement(mods.screens.EmptyResultsScreen, { realPrices: realPrices(status) }));
     const error = (lang) => renderIn(lang, createElement(mods.screens.default, { realPrices: realPrices('hidden') },
         createElement(mods.messages.ErrorMessage, { message: 'Request failed: 500' })));
     assert.match(text(empty('ja')), /結果が見つかりませんでした別の路線や日付で試してみてください検索に戻る/);
     assert.match(text(empty('en')), /No results foundTry a different route or dateBack to search/);
     assert.match(text(empty('pt')), /Nenhum resultado encontradoTente outra rota ou dataVoltar à busca/);
-    assert.match(text(error('ja')), /エラーが発生しましたRequest failed: 500検索に戻る/);
-    assert.match(text(error('en')), /Something went wrongRequest failed: 500Back to search/);
-    assert.match(text(error('pt')), /Ocorreu um erroRequest failed: 500Voltar à busca/);
+    assert.match(text(error('ja')), /エラーが発生しました検索がうまくいきませんでした。しばらくしてからもう一度お試しください。検索に戻る/);
+    assert.match(text(error('en')), /Something went wrongThe search did not work. Please try again in a little while.Back to search/);
+    assert.match(text(error('pt')), /Ocorreu um erroA busca não funcionou. Tente novamente em instantes.Voltar à busca/);
 });
 
 test('empty screen with real prices below: the subline points at them', () => {
@@ -250,7 +250,7 @@ test('empty screen with real prices below: the subline points at them', () => {
 test('the saved-data line and the price-gap note follow the language', () => {
     const snapshot = (lang) => text(renderIn(lang, createElement(mods.snapshot, { capturedAt: '2026-11-23T05:55:02Z' })));
     assert.equal(snapshot('ja'), '保存したデータ(11月23日取得)');
-    assert.equal(snapshot('en'), 'Saved data (captured Nov 23)');
+    assert.equal(snapshot('en'), 'Saved data (collected Nov 23)');
     assert.equal(snapshot('pt'), 'Dados salvos (obtidos em 23 de nov.)');
     for (const lang of ['ja', 'en', 'pt']) {
         const html = renderIn(lang, createElement(mods.explainer));
@@ -270,7 +270,7 @@ test('the test-data text: ja breaks only at its marks, exactly as the page alway
 
 test('a results-page text is never left empty or in the wrong script: en and pt carry no Japanese in the new keys', () => {
     const japanese = /[぀-ヿ一-鿿]/;
-    const newKeys = Object.keys(ja).filter((key) => /^(results|summary|snapshot|status|explainer|skyscannerLink|prices)\./.test(key));
+    const newKeys = Object.keys(ja).filter((key) => /^(results|summary|snapshot|status|explainer|skyscannerLink|prices|flight|card|fare|memo|details|badge|trust)\./.test(key));
     assert.ok(newKeys.length > 40);
     for (const lang of ['en', 'pt']) {
         for (const key of newKeys) assert.doesNotMatch(dictionaries[lang][key], japanese, `${lang} ${key}`);

@@ -75,7 +75,7 @@ test('the month and day of a check date: Nov 23 and Dec 1 in three languages', (
 test('the saved-data line in three languages; ja is the old text', () => {
     assert.equal(snapshotNoticeText('2026-11-23T05:55:02Z'), '保存したデータ(11月23日取得)');
     assert.equal(snapshotNoticeText('2026-11-23T05:55:02Z', 'ja'), '保存したデータ(11月23日取得)');
-    assert.equal(snapshotNoticeText('2026-11-23T05:55:02Z', 'en'), 'Saved data (captured Nov 23)');
+    assert.equal(snapshotNoticeText('2026-11-23T05:55:02Z', 'en'), 'Saved data (collected Nov 23)');
     assert.equal(snapshotNoticeText('2026-11-23T05:55:02Z', 'pt'), 'Dados salvos (obtidos em 23 de nov.)');
     for (const lang of ['ja', 'en', 'pt']) assert.equal(snapshotNoticeText('nope', lang), null, lang);
 });

@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import './FlightDetails.css';
+import { useT } from '../../i18n/context.js';
 
 // Toggle + collapsible panel shared by FlightCard and CodeShareCard.
 function FlightDetails({ children }) {
+    const t = useT();
     const [isOpen, setIsOpen] = useState(false);
     const panelId = useId();
 
@@ -15,7 +17,7 @@ function FlightDetails({ children }) {
                 aria-controls={panelId}
                 onClick={() => setIsOpen((open) => !open)}
             >
-                {isOpen ? '詳細を閉じる' : '詳細を見る'}
+                {isOpen ? t('details.hide') : t('details.show')}
                 <span className="flight-details__chevron" aria-hidden="true">{isOpen ? '▲' : '▼'}</span>
             </button>
             <dl id={panelId} className="flight-details__panel" hidden={!isOpen}>

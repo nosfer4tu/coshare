@@ -2,11 +2,10 @@
 // GET /api/airline-trust (api/_lib/airline_trust.json); nothing here adds or infers any.
 // Ratings always describe the OPERATING airline, never the marketing one.
 
-const ALLIANCE_NAMES = { star: 'スターアライアンス', skyteam: 'スカイチーム', oneworld: 'ワンワールド' };
+import { formatFullDateIn } from './localeDates.js';
+import { translate } from '../i18n/translate.js';
 
-const SOURCE_IOSA = 'IATA IOSA登録簿';
-const SOURCE_ALLIANCES = '各航空連合';
-const SOURCE_RATINGS = 'AirlineRatings.com';
+const ALLIANCE_KEYS = { star: 'trust.allianceStar', skyteam: 'trust.allianceSkyteam', oneworld: 'trust.allianceOneworld' };
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -16,24 +15,24 @@ function localIsoDate(date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// "not_found" is only a search without a match, so it shows no line, like missing data.
-function iosaLine(iosa, today) {
+// "not_found" is only a search without a match, so it shows no line, like missing data. The expiry
+// keeps its year in every language: "2027年3月1日まで", "until Mar 1, 2027", "até 1 de mar. de 2027".
+function iosaLine(iosa, today, lang) {
     const date = iosa?.status === 'registered' ? ISO_DATE.exec(iosa.expires ?? '') : null;
     if (!date) return null;
     if (iosa.expires < localIsoDate(today)) {
-        return { kind: 'expired', text: 'IOSA登録期限を過ぎています(要確認)' };
+        return { kind: 'expired', text: translate(lang, 'trust.iosaExpired') };
     }
-    const [, year, month, day] = date;
     return {
         kind: 'registered',
         expires: iosa.expires,
-        text: `国際安全監査(IOSA)に登録 ・ ${year}年${Number(month)}月${Number(day)}日まで`,
+        text: translate(lang, 'trust.iosaRegistered', { date: formatFullDateIn(iosa.expires, lang) ?? iosa.expires }),
     };
 }
 
-function allianceLine(alliance) {
-    if (!Object.hasOwn(ALLIANCE_NAMES, alliance ?? '')) return null;
-    return `航空連合に加盟(${ALLIANCE_NAMES[alliance]})`;
+function allianceLine(alliance, lang) {
+    if (!Object.hasOwn(ALLIANCE_KEYS, alliance ?? '')) return null;
+    return translate(lang, 'trust.alliance', { alliance: translate(lang, ALLIANCE_KEYS[alliance]) });
 }
 
 // A score out of 7. The text is the stored number, never rounded.
@@ -43,11 +42,11 @@ function score(value, suffix = '') {
 
 // The lines to show for one airline entry, or null when there is nothing to show.
 // `sources` names only the sources that contributed a line.
-export function buildTrustView(entry, today = new Date()) {
+export function buildTrustView(entry, today = new Date(), lang = 'ja') {
     if (!entry) return null;
     const ratings = entry.airlineratings;
-    const iosa = iosaLine(entry.iosa, today);
-    const alliance = allianceLine(entry.alliance);
+    const iosa = iosaLine(entry.iosa, today, lang);
+    const alliance = allianceLine(entry.alliance, lang);
     const safety = score(ratings?.safety, ratings?.safety_plus === true ? ' PLUS' : '');
     const product = score(ratings?.product);
     const rated = Boolean(safety || product);
@@ -58,7 +57,11 @@ export function buildTrustView(entry, today = new Date()) {
         safety,
         product,
         ratingsUrl: rated ? ratings.url ?? null : null,
-        sources: [iosa && SOURCE_IOSA, alliance && SOURCE_ALLIANCES, rated && SOURCE_RATINGS].filter(Boolean),
+        sources: [
+            iosa && translate(lang, 'trust.sourceIosa'),
+            alliance && translate(lang, 'trust.sourceAlliances'),
+            rated && 'AirlineRatings.com',
+        ].filter(Boolean),
     };
 }
 

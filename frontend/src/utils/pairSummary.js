@@ -2,7 +2,9 @@
 // They adapt both sources (Duffel offers and the hand-collected real prices) to one shape and
 // omit whatever is unknown.
 import airlineBookingUrls from '../constants/airlineBookingUrls.js';
-import airportNames from '../constants/airportNames.js';
+import airportNames, { airportNamesByLanguage } from '../constants/airportNames.js';
+import { formatFullDateIn, formatMonthDayIn, formatMonthDayWeekday } from './localeDates.js';
+import { translate } from '../i18n/translate.js';
 import { connectionLabel, displayDeparture } from './flightDetails.js';
 import { offerFlightNumber } from './gapBars.js';
 import { findTrustEntry } from './airlineTrust.js';
@@ -28,59 +30,58 @@ export function formatMonthDay(isoDate) {
     return date ? `${date.getMonth() + 1}月${date.getDate()}日` : null;
 }
 
-// "2027年2月22日", for the search memo.
-function formatFullDate(isoDate) {
-    const date = localDate(isoDate);
-    return date ? `${date.getFullYear()}年${formatMonthDay(isoDate)}` : null;
+// ja "2月22日(月)"  en "Mon, Feb 22"  pt "seg., 22 de fev."
+export function formatDateWithWeekday(isoDate, lang = 'ja') {
+    return formatMonthDayWeekday(isoDate, lang);
 }
 
-// "2月22日(月)"
-export function formatDateWithWeekday(isoDate) {
-    const date = localDate(isoDate);
-    if (!date) return null;
-    const weekday = new Intl.DateTimeFormat('ja-JP', { weekday: 'short' }).format(date);
-    return `${formatMonthDay(isoDate)}(${weekday})`;
+// ja "大阪(KIX)"  en and pt "Osaka (KIX)". A code without a name in that language is shown alone.
+export function airportLabel(code, lang = 'ja') {
+    if (lang === 'ja') return Object.hasOwn(airportNames, code) ? `${airportNames[code]}(${code})` : code;
+    const names = airportNamesByLanguage[lang];
+    return names && Object.hasOwn(names, code) ? `${names[code]} (${code})` : code;
 }
 
-export function airportLabel(code) {
-    return Object.hasOwn(airportNames, code) ? `${airportNames[code]}(${code})` : code;
-}
-
-export function arrivalMarker({ date, arrivalDate }) {
+// "(翌日)" / "(+1 day)" / "(+1 dia)" when the arrival is the next day, the date after that, '' on the same day.
+export function arrivalMarker({ date, arrivalDate }, lang = 'ja') {
     const from = localDate(date);
     const to = localDate(arrivalDate);
     if (!from || !to) return '';
     const days = Math.round((to - from) / DAY_MS);
     if (days === 0) return '';
-    return days === 1 ? '(翌日)' : `(${formatMonthDay(arrivalDate)})`;
+    return days === 1 ? translate(lang, 'flight.nextDay') : `(${formatMonthDayIn(arrivalDate, lang)})`;
 }
 
 // The display separator: a non-breaking space before the dot keeps "・" at the end of a line
 // instead of the start of the next one. Only for text shown on screen, never for copied text.
+// This is the ja value of the summary.separator key; en and pt use the same space and a "·".
 export const SEPARATOR = '\u00A0・ ';
 
 // "2月22日(月) ・ 大阪(KIX) → 台北(TPE) ・ 12:45 → 15:00 ・ 直行" (U+00A0 before each "・")
-export function contextLine(flight) {
+export function contextLine(flight, lang = 'ja') {
     const { origin, destination, departure, arrival, stops } = flight;
-    const route = origin && destination ? `${airportLabel(origin)} → ${airportLabel(destination)}` : null;
+    const route = origin && destination ? `${airportLabel(origin, lang)} → ${airportLabel(destination, lang)}` : null;
     let times = null;
-    if (departure && arrival) times = `${departure} → ${arrival}${arrivalMarker(flight)}`;
-    else if (departure) times = `${departure}発`;
-    else if (arrival) times = `${arrival}着${arrivalMarker(flight)}`;
-    return [formatDateWithWeekday(flight.date), route, times, stops].filter(Boolean).join(SEPARATOR) || null;
+    if (departure && arrival) times = `${departure} → ${arrival}${arrivalMarker(flight, lang)}`;
+    else if (departure) times = translate(lang, 'memo.departs', { time: departure });
+    else if (arrival) times = `${arrival}着${arrivalMarker(flight, lang)}`;
+    return [formatDateWithWeekday(flight.date, lang), route, times, stops]
+        .filter(Boolean).join(translate(lang, 'summary.separator')) || null;
 }
 
 // What to type into an official site: { text } to show and { copyText } for the clipboard.
 // copyText uses plain spaces only (U+0020), never the display text's non-breaking space.
 // Airports stay as codes. Null when nothing is known.
-export function searchMemo({ date, origin, destination, departure }, flightNumbers) {
+// The shown text follows the language (date, the word for departure); the copied text is the ISO date,
+// airport codes, time and flight numbers only, so it reads the same in every language.
+export function searchMemo({ date, origin, destination, departure }, flightNumbers, lang = 'ja') {
     const route = origin && destination ? `${origin}→${destination}` : null;
     const numbers = flightNumbers.filter(Boolean).join(' / ') || null;
-    const fullDate = formatFullDate(date);
-    const shown = [fullDate, route, departure ? `${departure}発` : null, numbers].filter(Boolean);
+    const fullDate = formatFullDateIn(date, lang);
+    const shown = [fullDate, route, departure ? translate(lang, 'memo.departs', { time: departure }) : null, numbers].filter(Boolean);
     if (shown.length === 0) return null;
     return {
-        text: `公式サイトで探すときの情報: ${shown.join(SEPARATOR)}`,
+        text: translate(lang, 'memo.text', { info: shown.join(translate(lang, 'summary.separator')) }),
         copyText: [fullDate ? date : null, route, departure, numbers].filter(Boolean).join(' '),
     };
 }
@@ -132,7 +133,7 @@ export function officialSiteUrl(code) {
 }
 
 // The shared flight facts of a Duffel pair, read from one of its offers.
-export function duffelFlight(offer) {
+export function duffelFlight(offer, lang = 'ja') {
     const departs = LOCAL_DATE_TIME.exec(displayDeparture(offer) ?? '');
     const arrives = LOCAL_DATE_TIME.exec(offer["Arrival Time"] ?? '');
     return {
@@ -143,7 +144,7 @@ export function duffelFlight(offer) {
         arrival: arrives?.[2] ?? null,
         arrivalDate: arrives?.[1] ?? null,
         // Rows without 'Segment Count' may be connections, so they are not called nonstop.
-        stops: connectionLabel(offer) ?? (offer["Segment Count"] === 1 ? '直行' : null),
+        stops: connectionLabel(offer, lang) ?? (offer["Segment Count"] === 1 ? translate(lang, 'flight.nonstop') : null),
     };
 }
 
@@ -177,7 +178,7 @@ export function isAirlineOwnSite(seller, airline) {
 //   sitePrice: seller basis only, the stored official-site price where it differs.
 //   showSellerNote: true unless both shown prices are official-site prices.
 //   ownSiteSellersOnly: both stored sellers are the airlines' own sites, whatever the basis.
-export function pairPricing(sides) {
+export function pairPricing(sides, lang = 'ja') {
     const basis = sides.every((side) => side.airline_site_price_jpy != null) ? 'official' : 'seller';
     const priced = sides.map((side) => {
         const site = side.airline_site_price_jpy ?? null;
@@ -185,11 +186,13 @@ export function pairPricing(sides) {
         const isOfficial = basis === 'official' || isAirlineOwnSite(side.seller, side.airline);
         const differs = (other) => (other !== null && other !== price ? other : null);
         // The date belongs to the stored official-site price only, never to a seller's price.
-        const checked = formatMonthDay(side.airline_site_checked_on);
-        const siteLabel = checked ? `公式サイトの価格(${checked}確認)` : '公式サイトの価格';
-        let priceSource = `${side.seller}での価格`;
+        const checked = formatMonthDayIn(side.airline_site_checked_on, lang);
+        const siteLabel = checked
+            ? translate(lang, 'fare.siteLabelChecked', { date: checked })
+            : translate(lang, 'fare.siteLabel');
+        let priceSource = translate(lang, 'fare.sellerPrice', { seller: side.seller });
         if (basis === 'official') priceSource = siteLabel;
-        else if (isOfficial) priceSource = '公式サイトの価格';
+        else if (isOfficial) priceSource = translate(lang, 'fare.siteLabel');
         return {
             isOfficial,
             fare: {
@@ -231,7 +234,7 @@ export function allOwnSiteSellers(pairViews, cheapestEntries) {
 // not carry, looked up in `entries` by flight number: pairPricing's result plus
 // { flight, operatorName, operatorCode }. `operatingCode` is the pair's operating carrier (pairOperatingCode);
 // the operator is never taken from a marketing guess.
-export function realPairView({ pair, entries, search, date, operatingCode, trust }) {
+export function realPairView({ pair, entries, search, date, operatingCode, trust, lang = 'ja' }) {
     const sides = [pair.cheaper, pair.pricier];
     const records = sides.map((side) => (
         side.flight_number
@@ -253,13 +256,13 @@ export function realPairView({ pair, entries, search, date, operatingCode, trust
             arrival: known?.arr ?? null,
             // The data records only whether the arrival is on the next day.
             arrivalDate: known?.arr_next_day ? nextDay(departureDate) : departureDate,
-            stops: records.every((record) => record?.stops === 0) ? '直行' : null,
+            stops: records.every((record) => record?.stops === 0) ? translate(lang, 'flight.nonstop') : null,
         },
         ...pairPricing(sides.map((side, index) => ({
             ...side,
             airlineCode: records[index]?.marketing_code,
             officialUrl: officialSiteUrl(records[index]?.marketing_code),
-        }))),
+        })), lang),
         operatorCode: operatingCode ?? null,
         operatorName: sides[operatorSide]?.airline
             ?? (operatingCode ? findTrustEntry(trust, operatingCode)?.name_en ?? null : null),

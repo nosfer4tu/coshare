@@ -118,6 +118,11 @@
     white-space: nowrap;
 }
 
+/* The amount never breaks; on narrow screens the words after it may wrap (see the 600px block). */
+.pair-summary__headline > span {
+    white-space: nowrap;
+}
+
 .pair-summary__headline--tie {
     font-size: 20px;
     line-height: 1.8;
@@ -454,6 +459,7 @@
 
     .pair-summary__headline {
         text-align: left;
+        white-space: normal;
     }
 
     .pair-summary__fare {

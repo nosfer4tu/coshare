@@ -15,7 +15,7 @@ export function snapshotInfo(body) {
     return { capturedAt: body.captured_at };
 }
 
-// ja "保存したデータ(11月23日取得)"  en "Saved data (captured Nov 23)"  pt "Dados salvos (obtidos em 23 de nov.)"
+// ja "保存したデータ(11月23日取得)"  en "Saved data (collected Nov 23)"  pt "Dados salvos (obtidos em 23 de nov.)"
 export function snapshotNoticeText(capturedAt, lang = 'ja') {
     const date = snapshotDate(capturedAt);
     return date ? translate(lang, 'snapshot.text', { date: formatMonthDayIn(date, lang) }) : null;

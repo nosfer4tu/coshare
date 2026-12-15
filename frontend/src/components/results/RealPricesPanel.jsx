@@ -10,7 +10,7 @@ import { airlineDisplayName } from '../../constants/airlineNames';
 import './RealPricesPanel.css';
 
 function times(entry, t) {
-    return `${entry.dep}–${entry.arr}${entry.arr_next_day ? t('prices.nextDay') : ''}`;
+    return `${entry.dep}–${entry.arr}${entry.arr_next_day ? t('flight.nextDay') : ''}`;
 }
 
 // The airline as shown (the Japanese name in ja, the data's English name otherwise); sellers are never translated.
@@ -143,6 +143,7 @@ function RealPricesPanel({ state, search, trust }) {
             date: data.flight_date,
             operatingCode,
             trust,
+            lang,
         });
         return { key: `${pair.cheaper.flight_number}-${pair.pricier.flight_number}`, operatingCode, view };
     });

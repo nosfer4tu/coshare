@@ -7,24 +7,27 @@ import { groupOperator } from "../../utils/airlineTrust";
 import { airlineDisplayName } from "../../constants/airlineNames";
 import { formatYen } from "../../utils/realPrices";
 import { formatDepartureArrival } from "../../utils/formatDate";
+import { useLanguage, useT } from "../../i18n/context.js";
 function FlightCard({offer, getVerifiedCheck, trust}){
-    const connection = connectionLabel(offer);
+    const t = useT();
+    const { lang } = useLanguage();
+    const connection = connectionLabel(offer, lang);
     const operator = groupOperator([offer]);
     // Shown names only; the comparisons below keep the data's own codes and names.
-    const ownerName = airlineDisplayName(offer["Owner Airline IATA"], offer["Owner Airline"]);
-    const operatingName = airlineDisplayName(offer["Operating IATA"], offer["Operating Carrier"]);
-    const marketingName = airlineDisplayName(offer["Marketing IATA"], offer["Marketing Carrier"]);
-    const times = formatDepartureArrival(displayDeparture(offer), offer["Arrival Time"]);
+    const ownerName = airlineDisplayName(offer["Owner Airline IATA"], offer["Owner Airline"], lang);
+    const operatingName = airlineDisplayName(offer["Operating IATA"], offer["Operating Carrier"], lang);
+    const marketingName = airlineDisplayName(offer["Marketing IATA"], offer["Marketing Carrier"], lang);
+    const times = formatDepartureArrival(displayDeparture(offer), offer["Arrival Time"], lang);
     return(
         <div className="flight-card">
             <div className="flight-card__summary">
                 <div className="flight-card__airline">
                     {connection ?
-                        <p>{airlineDisplayName(offer["Owner Airline IATA"], connectionAirline(offer))} <span className="flight-card__connection">{connection}</span></p>
+                        <p>{airlineDisplayName(offer["Owner Airline IATA"], connectionAirline(offer), lang)} <span className="flight-card__connection">{connection}</span></p>
                         : offer["Owner Airline IATA"] !== offer["Operating IATA"] ?
-                        <p>{ownerName} が発券 / {operatingName} が運航</p>
+                        <p>{t('card.ticketedOperated', { owner: ownerName, operating: operatingName })}</p>
                         : offer["Operating Carrier"] !== offer["Marketing Carrier"] ?
-                        <p>運航: {operatingName} / 販売: {marketingName}</p> :
+                        <p>{t('card.operatedSold', { operating: operatingName, marketing: marketingName })}</p> :
                         <p>{operatingName}</p>}
                     <VerifiedBadge check={getVerifiedCheck?.(offer["Owner Airline"], offer["Total Amount"])} />
                 </div>
@@ -37,7 +40,7 @@ function FlightCard({offer, getVerifiedCheck, trust}){
                     {formatYen(offer["Total Amount"])}
                 </p>
                 {showCodeshareBadge(offer) &&
-                    <span className="flight-card__codeshare-badge">コードシェア便</span>
+                    <span className="flight-card__codeshare-badge">{t('card.codeshareBadge')}</span>
                 }
             </div>
             {operator && (
@@ -47,10 +50,10 @@ function FlightCard({offer, getVerifiedCheck, trust}){
             )}
             {hasDetails(offer) && (
                 <FlightDetails>
-                    <DetailRow label="出発" value={formatPoint(offer["Departure Airport"], displayDeparture(offer))} />
-                    <DetailRow label="到着" value={formatPoint(offer["Arrival Airport"], offer["Arrival Time"])} />
-                    <DetailRow label="販売便名" value={formatFlightNumber(offer["Marketing IATA"], offer["Marketing Flight Number"], marketingName)} />
-                    <DetailRow label="運航便名" value={formatFlightNumber(offer["Operating IATA"], offer["Operating Flight Number"], operatingName)} />
+                    <DetailRow label={t('details.departure')} value={formatPoint(offer["Departure Airport"], displayDeparture(offer), lang)} />
+                    <DetailRow label={t('details.arrival')} value={formatPoint(offer["Arrival Airport"], offer["Arrival Time"], lang)} />
+                    <DetailRow label={t('details.marketingFlight')} value={formatFlightNumber(offer["Marketing IATA"], offer["Marketing Flight Number"], marketingName, lang)} />
+                    <DetailRow label={t('details.operatingFlight')} value={formatFlightNumber(offer["Operating IATA"], offer["Operating Flight Number"], operatingName, lang)} />
                 </FlightDetails>
             )}
         </div>

@@ -1,6 +1,7 @@
 import { buildTrustView, findTrustEntry } from '../../utils/airlineTrust';
 import { airlineDisplayName } from '../../constants/airlineNames';
-import { formatMonthDay } from '../../utils/pairSummary';
+import { formatMonthDayIn } from '../../utils/localeDates';
+import { useLanguage, useT } from '../../i18n/context.js';
 import './AirlineTrustBlock.css';
 
 const DOTS = [1, 2, 3, 4, 5, 6, 7];
@@ -45,25 +46,30 @@ function ScoreLine({ label, score, secondary = false }) {
 // adds the line saying that the fares above share one aircraft. Renders nothing for an unknown
 // airline or one with nothing to show.
 function AirlineTrustBlock({ operatingCode, airlineName, trust, today, sameFlight = false }) {
+    const t = useT();
+    const { lang } = useLanguage();
     const entry = findTrustEntry(trust, operatingCode);
-    const view = buildTrustView(entry, today);
+    const view = buildTrustView(entry, today, lang);
     if (!view) return null;
 
-    const name = airlineDisplayName(operatingCode, airlineName || entry.name_en || operatingCode);
+    const name = airlineDisplayName(operatingCode, airlineName || entry.name_en || operatingCode, lang);
     const hasChecks = Boolean(view.iosa || view.alliance);
     const hasScores = Boolean(view.safety || view.product);
-    const checkedOn = trust.checked_on ? `(${formatMonthDay(trust.checked_on) ?? trust.checked_on}確認)` : '';
+    const sources = view.sources.join(t('trust.sourceJoin'));
+    const sourceText = trust.checked_on
+        ? t('trust.sourceChecked', { sources, date: formatMonthDayIn(trust.checked_on, lang) ?? trust.checked_on })
+        : t('trust.source', { sources });
 
     return (
         <div className="trust-block">
-            {sameFlight && <p className="trust-block__same">{`どちらも同じ飛行機です(運航: ${name})`}</p>}
+            {sameFlight && <p className="trust-block__same">{t('trust.same', { name })}</p>}
             <details className="trust-block__details">
                 <summary className="trust-block__summary">
                     <span className="trust-block__name">{name}</span>
                     {view.safety && (
                         <span className="trust-block__summary-score">
-                            <span aria-hidden="true">安全評価</span>
-                            <Dots value={view.safety.value} label={`安全評価 ${view.safety.text}`} />
+                            <span aria-hidden="true">{t('trust.safety')}</span>
+                            <Dots value={view.safety.value} label={`${t('trust.safety')} ${view.safety.text}`} />
                         </span>
                     )}
                 </summary>
@@ -77,9 +83,9 @@ function AirlineTrustBlock({ operatingCode, airlineName, trust, today, sameFligh
                         </ul>
                     )}
                     {hasChecks && hasScores && <hr className="trust-block__divider" />}
-                    {view.safety && <ScoreLine label="安全評価" score={view.safety} />}
-                    {view.product && <ScoreLine label="サービス評価" score={view.product} secondary />}
-                    <p className="trust-block__source">{`出典: ${view.sources.join('、')}${checkedOn}`}</p>
+                    {view.safety && <ScoreLine label={t('trust.safety')} score={view.safety} />}
+                    {view.product && <ScoreLine label={t('trust.product')} score={view.product} secondary />}
+                    <p className="trust-block__source">{sourceText}</p>
                     {view.ratingsUrl && (
                         <a
                             className="trust-block__link"
@@ -87,7 +93,7 @@ function AirlineTrustBlock({ operatingCode, airlineName, trust, today, sameFligh
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            AirlineRatings.comで見る
+                            {t('trust.ratingsLink')}
                         </a>
                     )}
                 </div>

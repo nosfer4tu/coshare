@@ -60,7 +60,8 @@ test('empty screen: status message, then the panel with the data', () => {
 test('error screen: error message, then the panel with the data', () => {
     const html = renderScreen('error', { state: found, search });
     assert.match(html, /status-message--error/);
-    assert.match(html, /Request failed: 500/);
+    assert.match(html, /検索がうまくいきませんでした。しばらくしてからもう一度お試しください。/);
+    assert.doesNotMatch(html, /Request failed/);
     assert.match(html, /Skyscannerで見つけた価格/);
     assert.match(html, /Jetstar Japan/);
     assert.ok(html.indexOf('status-message--error') < html.indexOf('Skyscannerで見つけた価格'));
@@ -116,8 +117,9 @@ test('EmptyResultsScreen, not found / no data / hidden / loading: title and defa
     }
 });
 
-test('error screen keeps its message in the found state (copy change is empty-screen only)', () => {
+test('error screen keeps its plain message in the found state (copy change is empty-screen only)', () => {
     const html = renderScreen('error', { state: found, search });
-    assert.match(html, /Request failed: 500/);
+    assert.match(html, /検索がうまくいきませんでした。/);
+    assert.doesNotMatch(html, /Request failed/);
     assert.ok(!html.includes(FOUND_SUBLINE));
 });

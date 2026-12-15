@@ -46,3 +46,24 @@ export function formatMonthDayIn(isoDate, lang) {
     if (code === 'pt') return `${date.day} de ${MONTHS.pt[date.month - 1]}`;
     return `${date.month}月${date.day}日`;
 }
+
+// ja "2月22日(月)"  en "Mon, Feb 22"  pt "seg., 22 de fev.": the day and weekday, no year (the fare cards).
+export function formatMonthDayWeekday(isoDate, lang) {
+    const date = parts(isoDate);
+    if (!date) return null;
+    const code = known(lang);
+    const weekday = WEEKDAYS[code][date.weekday];
+    if (code === 'en') return `${weekday}, ${MONTHS.en[date.month - 1]} ${date.day}`;
+    if (code === 'pt') return `${weekday}, ${date.day} de ${MONTHS.pt[date.month - 1]}`;
+    return `${date.month}月${date.day}日(${weekday})`;
+}
+
+// ja "2027年2月22日"  en "Feb 22, 2027"  pt "22 de fev. de 2027": the full date without the weekday.
+export function formatFullDateIn(isoDate, lang) {
+    const date = parts(isoDate);
+    if (!date) return null;
+    const code = known(lang);
+    if (code === 'en') return `${MONTHS.en[date.month - 1]} ${date.day}, ${date.year}`;
+    if (code === 'pt') return `${date.day} de ${MONTHS.pt[date.month - 1]} de ${date.year}`;
+    return `${date.year}年${date.month}月${date.day}日`;
+}
