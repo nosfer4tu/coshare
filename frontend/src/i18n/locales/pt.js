@@ -127,6 +127,9 @@ export default {
     'fare.siteLabelChecked': 'Preço do site oficial (conferido em {date})',
     'fare.sellerPrice': 'Preço em {seller}',
     'fare.cheapestOnSkyscanner': 'Mais barato no Skyscanner: {price} ({seller})',
+    'fare.cheapestOnSkyscannerNoSeller': 'Mais barato no Skyscanner: {price}',
+    // "da" for every airline in the data: the noun left out is "companhia" (da Air India, da ANA, da EVA Air, da China Airlines, da JAL).
+    'fare.ownSite': 'Site oficial da {airline}',
     'memo.text': 'Informações para o site oficial: {info}',
     'memo.departs': 'partida {time}',
     'memo.copy': 'Copiar',

@@ -27,6 +27,9 @@ ROUTE_REQUIRED_FIELDS = (
 ENTRY_REQUIRED_FIELDS = ("kind", "airline", "dep", "arr", "stops", "price_jpy", "seller")
 # Optional: when and where airline_site_price_jpy was checked.
 SITE_CHECK_FIELDS = ("airline_site_checked_on", "airline_site_source")
+# Optional English and Portuguese versions of `note` (Japanese, the original). They live next to it in
+# the entry and travel to the API with it; the frontend falls back to `note` when one is missing.
+NOTE_TRANSLATION_FIELDS = ("note_en", "note_pt")
 
 
 class RealPricesError(ValueError):
@@ -98,10 +101,14 @@ def validate_entry(entry):
         if value is not None and not _is_code(value, AIRLINE_CODE_LENGTH):
             errors.append(f"{field} must be {AIRLINE_CODE_LENGTH} uppercase letters or digits")
 
-    for field in ("flight_number", "note"):
+    for field in ("flight_number", "note") + NOTE_TRANSLATION_FIELDS:
         value = entry.get(field)
         if value is not None and not _is_nonempty_string(value):
             errors.append(f"{field} must be a non-empty string when present")
+
+    for field in NOTE_TRANSLATION_FIELDS:
+        if entry.get(field) is not None and entry.get("note") is None:
+            errors.append(f"{field} needs a note (the Japanese original) beside it")
 
     for field in ("dep", "arr"):
         value = entry.get(field)

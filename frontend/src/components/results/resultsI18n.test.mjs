@@ -165,10 +165,16 @@ test('panel rows, captions, table and the data\'s own text, in three languages',
     assert.match(html('pt'), /12:45–03:00\(\+1 dia\)/);
     assert.match(html('ja'), /12:45–03:00\(翌日\)/);
     assert.match(html('en'), /<th scope="col">Airline<\/th><th scope="col">Departs–arrives<\/th>/);
-    // The method after the label and the sellers come from the data file, so they stay as written.
-    assert.match(html('en'), />About the data<\/summary><p[^>]*>How it was collected: スクレイパーAPI・一部手動確認</);
-    assert.match(html('pt'), />Sobre os dados<\/summary><p[^>]*>Como foi coletado: スクレイパーAPI・一部手動確認</);
-    assert.match(html('en'), /ANA公式サイト/);
+    // The method is looked up by its exact data text, and an airline's own-site seller is written out in the
+    // language; ja keeps the data's own text. (Third-party sellers such as TeaFlight stay as written.)
+    assert.match(html('ja'), />データについて<\/summary><p[^>]*>取得方法: スクレイパーAPI・一部手動確認</);
+    assert.match(html('en'), />About the data<\/summary><p[^>]*>How it was collected: scraper API, partly checked by hand</);
+    assert.match(html('pt'), />Sobre os dados<\/summary><p[^>]*>Como foi coletado: API de scraper, com parte conferida manualmente</);
+    assert.match(html('ja'), /ANA公式サイト/);
+    assert.match(html('en'), /ANA official site/);
+    assert.match(html('pt'), /Site oficial da ANA/);
+    for (const lang of ['en', 'pt']) assert.doesNotMatch(html(lang), /公式サイト|スクレイパー/, lang);
+    for (const lang of ['ja', 'en', 'pt']) assert.match(html(lang), />TeaFlight</, lang);
 });
 
 test('panel: airline names are the Japanese ones in ja and the data\'s English name otherwise', () => {

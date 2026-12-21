@@ -8,6 +8,7 @@ import {
     airportLabel, arrivalMarker, clipboardAvailable, createCopyConfirmation, formatDateWithWeekday, searchMemo,
 } from '../../utils/pairSummary';
 import { airlineDisplayName } from '../../constants/airlineNames';
+import { sellerLabel } from '../../utils/dataText';
 import { useLanguage, useT } from '../../i18n/context.js';
 import './PairSummary.css';
 
@@ -18,6 +19,8 @@ function FareBox({ fare, isCheaper }) {
     const t = useT();
     const { lang } = useLanguage();
     const name = airlineDisplayName(fare.airlineCode, fare.airline, lang);
+    // The generic seller is never named: its parenthetical is left out.
+    const seller = sellerLabel(fare.seller, { airline: fare.airline, code: fare.airlineCode, lang });
     return (
         <li className="pair-summary__fare">
             {fare.airlineCode && <span className="pair-summary__code" aria-hidden="true">{fare.airlineCode}</span>}
@@ -37,7 +40,10 @@ function FareBox({ fare, isCheaper }) {
                 )}
                 {fare.sellerPrice != null && (
                     <p className="pair-summary__other-price">
-                        <Slot text={t('fare.cheapestOnSkyscanner', { seller: fare.seller })} name="price">
+                        <Slot
+                            text={seller === null ? t('fare.cheapestOnSkyscannerNoSeller') : t('fare.cheapestOnSkyscanner', { seller })}
+                            name="price"
+                        >
                             <span>{formatYen(fare.sellerPrice)}</span>
                         </Slot>
                     </p>

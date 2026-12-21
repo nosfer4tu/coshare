@@ -45,7 +45,8 @@
           "kind": "full_service", "airline": "ANA", "marketing_code": "NH", "flight_number": "NH5833",
           "operating_code": "BR",
           "dep": "10:55", "arr": "13:10", "stops": 0, "price_jpy": 259710,
-          "seller": "スカイチケット", "same_flight_as": "BR177", "note": "販売元は1社のみ"
+          "seller": "スカイチケット", "same_flight_as": "BR177", "note": "販売元は1社のみ",
+          "note_en": "Only 1 seller", "note_pt": "Apenas 1 vendedor"
         },
         {
           "kind": "lcc", "airline": "Jetstar Japan",
@@ -260,7 +261,9 @@
           "kind": "full_service", "airline": "ANA", "marketing_code": "NH", "flight_number": "NH829",
           "dep": "11:15", "arr": "18:35", "stops": 0, "price_jpy": 299980,
           "seller": "ANA公式サイト", "airline_site_price_jpy": 299980, "same_flight_as": "AI8001",
-          "airline_site_checked_on": "2026-12-15", "airline_site_source": "ANA公式サイト(手動確認)", "note": "スクレイパーの最安値は¥103,759で、公式価格より30%以上低い外れ値のため公式価格を掲載"
+          "airline_site_checked_on": "2026-12-15", "airline_site_source": "ANA公式サイト(手動確認)", "note": "スクレイパーの最安値は¥103,759で、公式価格より30%以上低い外れ値のため公式価格を掲載",
+          "note_en": "The scraper’s lowest price was ¥103,759, an outlier at least 30% below the official price, so the official price is shown.",
+          "note_pt": "O menor preço do scraper foi ¥103,759, um valor atípico pelo menos 30% abaixo do preço oficial, por isso o preço oficial é o exibido."
         }
       ]
     }

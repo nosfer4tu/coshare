@@ -192,6 +192,15 @@ Small, reviewable diffs. Show the diff before explaining it.
   the date must be a real ISO date and the source a non-empty string, or the whole file fails to
   load (500). Pair sides carry them only when the entry has them. The date is shown beside the
   official price; the source is stored (and returned by the API) but not shown.
+- **Text from this file is translated in the display layer** (`frontend/src/utils/dataText.js`); the data keeps its
+  Japanese strings and the code that compares against them (`isAirlineOwnSite`, the generic seller
+  `最安の予約サイト`) keeps comparing the raw strings. The generic seller is never shown, in any language (its
+  brackets, line or table column are left out). Own-site sellers read "<airline> official site" /
+  "Site oficial da <airline>" in en / pt (ja shows the data string). The `source` method text goes through a
+  lookup on its exact string (unknown strings show as written). `note` is the Japanese original; optional
+  `note_en` / `note_pt` sit beside it (validated in `real_prices.py`, passed through by the Flask route and the
+  Vercel handler, fall back to `note`). **When a freeze changes the numbers in a note, update all three**:
+  `tests/test_real_price_note_translations.py` fails if the digit sequences differ.
 - **Check dates are shown without a year** (「12月1日確認」, `formatMonthDay`), so a check made in
   2027 would also show only month and day and could not be told apart from a 2026 one.
 - Official prices entered before 2026-12-01 have no recorded date or source (any entry without the

@@ -130,6 +130,10 @@ export default {
     'fare.siteLabelChecked': '公式サイトの価格({date}確認)',
     'fare.sellerPrice': '{seller}での価格',
     'fare.cheapestOnSkyscanner': 'Skyscanner上の最安: {price}({seller})',
+    // Without a seller (the generic one is never named): the same line with no brackets.
+    'fare.cheapestOnSkyscannerNoSeller': 'Skyscanner上の最安: {price}',
+    // The data's own "…公式サイト" seller text is shown as it is in Japanese, so this one is not used there.
+    'fare.ownSite': '{airline}公式サイト',
     'memo.text': '公式サイトで探すときの情報: {info}',
     'memo.departs': '{time}発',
     'memo.copy': 'コピー',

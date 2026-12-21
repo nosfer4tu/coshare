@@ -5,6 +5,7 @@ import AirlineTrustBlock from '../common/AirlineTrustBlock';
 import { pairOperatingCode } from '../../utils/airlineTrust';
 import { allOwnSiteSellers, realPairView } from '../../utils/pairSummary';
 import { formatMonthDayIn } from '../../utils/localeDates';
+import { noteForLanguage, sellerLabel, sourceMethodLabel } from '../../utils/dataText';
 import { useLanguage, useT } from '../../i18n/context.js';
 import { airlineDisplayName } from '../../constants/airlineNames';
 import './RealPricesPanel.css';
@@ -13,9 +14,14 @@ function times(entry, t) {
     return `${entry.dep}–${entry.arr}${entry.arr_next_day ? t('flight.nextDay') : ''}`;
 }
 
-// The airline as shown (the Japanese name in ja, the data's English name otherwise); sellers are never translated.
+// The airline as shown (the Japanese name in ja, the data's English name otherwise).
 function entryName(entry, lang) {
     return airlineDisplayName(entry.marketing_code, entry.airline, lang);
+}
+
+// The seller as shown after a price: null for the generic seller, which is never named (see dataText.js).
+function entrySeller(entry, lang) {
+    return sellerLabel(entry.seller, { airline: entry.airline, code: entry.marketing_code, lang });
 }
 
 // "Skyscannerの価格は{date}の確認です。…" with the date in its own element: the text is split where the
@@ -29,6 +35,7 @@ function SummaryLine({ label, entry, trust }) {
     const t = useT();
     const { lang } = useLanguage();
     if (!entry) return null;
+    const seller = entrySeller(entry, lang);
     return (
         <li className="real-prices__line">
             <span className="real-prices__line-label">{label}</span>
@@ -38,7 +45,7 @@ function SummaryLine({ label, entry, trust }) {
                 <span className="real-prices__line-time">{times(entry, t)}</span>
             </span>
             <span className="real-prices__price">{formatYen(entry.price_jpy)}</span>
-            <span className="real-prices__seller">{entry.seller}</span>
+            {seller !== null && <span className="real-prices__seller">{seller}</span>}
             {trust && (
                 <div className="real-prices__line-trust">
                     <AirlineTrustBlock operatingCode={entry.operating_code} trust={trust} />
@@ -52,6 +59,8 @@ function EntriesTable({ entries }) {
     const t = useT();
     const { lang } = useLanguage();
     const hasSitePrice = entries.some((e) => e.airline_site_price_jpy != null);
+    // A column of unnamed (generic) sellers would be empty, so it is left out; in a mixed table the unnamed ones show a dash.
+    const hasSeller = entries.some((e) => entrySeller(e, lang) !== null);
     return (
         <details className="real-prices__details">
             <summary className="real-prices__summary">{t('prices.tableSummary', { n: entries.length })}</summary>
@@ -62,7 +71,7 @@ function EntriesTable({ entries }) {
                             <th scope="col">{t('prices.colAirline')}</th>
                             <th scope="col">{t('prices.colTimes')}</th>
                             <th scope="col" className="real-prices__num">{t('prices.colPrice')}</th>
-                            <th scope="col">{t('prices.colSeller')}</th>
+                            {hasSeller && <th scope="col">{t('prices.colSeller')}</th>}
                             {hasSitePrice && <th scope="col" className="real-prices__num">{t('prices.colSite')}</th>}
                         </tr>
                     </thead>
@@ -73,11 +82,11 @@ function EntriesTable({ entries }) {
                                     {entryName(entry, lang)}
                                     {entry.flight_number ? ` ${entry.flight_number}` : ''}
                                     {entry.kind === 'lcc' && <span className="real-prices__badge">LCC</span>}
-                                    {entry.note && <span className="real-prices__note">{entry.note}</span>}
+                                    {entry.note && <span className="real-prices__note">{noteForLanguage(entry, lang)}</span>}
                                 </td>
                                 <td>{times(entry, t)}</td>
                                 <td className="real-prices__num">{formatYen(entry.price_jpy)}</td>
-                                <td>{entry.seller}</td>
+                                {hasSeller && <td>{entrySeller(entry, lang) ?? '–'}</td>}
                                 {hasSitePrice && (
                                     <td className="real-prices__num">
                                         {entry.airline_site_price_jpy != null ? formatYen(entry.airline_site_price_jpy) : '–'}
@@ -93,7 +102,7 @@ function EntriesTable({ entries }) {
 }
 
 // "Skyscanner(スクレイパーAPI・一部手動確認)" as its name and the method in the brackets; the method is
-// null when the source has none.
+// null when the source has none. The name is a brand; the method is looked up by its exact text for the screen.
 function splitSource(source) {
     const match = /^(.*?)[(（](.*)[)）]$/.exec(source ?? '');
     return match ? { name: match[1], method: match[2] } : { name: source, method: null };
@@ -163,14 +172,14 @@ function RealPricesPanel({ state, search, trust }) {
             <p className="real-prices__intro">
                 {ownSitesOnly ? t('prices.introOwn') : withDate(t('prices.introChecked'), checkedOn)}
             </p>
-            {/* The name and the method are the data file's own text. */}
+            {/* The name is a brand; the method is translated through a lookup on its exact text (dataText.js). */}
             <p className="real-prices__source">
                 {t(ownSitesOnly ? 'prices.sourceOwn' : 'prices.source', { name: source.name })}
             </p>
             {source.method && (
                 <details className="real-prices__about">
                     <summary className="real-prices__about-summary">{t('prices.aboutSummary')}</summary>
-                    <p className="real-prices__about-body">{t('prices.aboutMethod', { method: source.method })}</p>
+                    <p className="real-prices__about-body">{t('prices.aboutMethod', { method: sourceMethodLabel(source.method, lang) })}</p>
                 </details>
             )}
 

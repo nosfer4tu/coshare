@@ -126,6 +126,8 @@ export default {
     'fare.siteLabelChecked': 'Official site price (checked {date})',
     'fare.sellerPrice': 'Price on {seller}',
     'fare.cheapestOnSkyscanner': 'Cheapest on Skyscanner: {price} ({seller})',
+    'fare.cheapestOnSkyscannerNoSeller': 'Cheapest on Skyscanner: {price}',
+    'fare.ownSite': '{airline} official site',
     'memo.text': 'Details for the official site: {info}',
     'memo.departs': 'departs {time}',
     'memo.copy': 'Copy',

@@ -8,6 +8,10 @@ import { translate } from '../i18n/translate.js';
 import { connectionLabel, displayDeparture } from './flightDetails.js';
 import { offerFlightNumber } from './gapBars.js';
 import { findTrustEntry } from './airlineTrust.js';
+import { isAirlineOwnSite, sellerLabel } from './dataText.js';
+
+// The own-site check lives with the other data-string helpers (dataText.js); it is exported from here as before.
+export { isAirlineOwnSite };
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 // Duffel times are local airport times such as "2027-02-22T12:45:00".
@@ -159,20 +163,11 @@ export function duffelFare(offer) {
     };
 }
 
-// True when the seller is plainly the airline itself: exactly its name, alone or followed by
-// 公式サイト. Anything looser (a travel arm, an abbreviation) counts as another seller.
-export function isAirlineOwnSite(seller, airline) {
-    const normalise = (value) => String(value ?? '').trim().toLowerCase();
-    const name = normalise(airline);
-    const shop = normalise(seller);
-    return name !== '' && (shop === name || shop === `${name}公式サイト`);
-}
-
 // The one price basis of a real-price pair; the headline, fare boxes and GapBar all read it from
 // here. 'official' when both sides have a stored official-site price, else 'seller'; never mixed.
 // Returns { basis, fares, gap, showSellerNote, ownSiteSellersOnly }, fares being
 // [cheaper, pricier] on that basis.
-//   priceSource: the line under the price.
+//   priceSource: the line under the price; null when the seller is the generic one, which is never named.
 //   siteLabel: how the stored official-site price is named, with its check date when it has one.
 //   sellerPrice: official basis only, the seller's price where it differs.
 //   sitePrice: seller basis only, the stored official-site price where it differs.
@@ -190,7 +185,9 @@ export function pairPricing(sides, lang = 'ja') {
         const siteLabel = checked
             ? translate(lang, 'fare.siteLabelChecked', { date: checked })
             : translate(lang, 'fare.siteLabel');
-        let priceSource = translate(lang, 'fare.sellerPrice', { seller: side.seller });
+        // The generic seller is not named: with no seller to show, the line is left out.
+        const shownSeller = sellerLabel(side.seller, { airline: side.airline, code: side.airlineCode, lang });
+        let priceSource = shownSeller === null ? null : translate(lang, 'fare.sellerPrice', { seller: shownSeller });
         if (basis === 'official') priceSource = siteLabel;
         else if (isOfficial) priceSource = translate(lang, 'fare.siteLabel');
         return {
