@@ -8,7 +8,7 @@ Product context: @PRODUCT.md / Design system: @DESIGN.md
 ## Priorities (target: January 2027 final assessment)
 The 2026-07-30 mid-term demo has passed. Still off-limits WITHOUT an explicit request:
 - renaming normalized offer keys (see Data Contracts)
-- changing the codeshare pairing logic (`groupOffers`: nonstop grouping by `Departure Time` + `Operating IATA`, see Architecture)
+- changing the codeshare pairing logic (`groupOffers`: nonstop grouping by airports + `Departure Time` + `Operating IATA`, see Architecture)
 - removing the ZZ / HR exclusions
 - DB DELETE/DDL (see Guardrails)
 Small, reviewable diffs. Show the diff before explaining it.
@@ -36,7 +36,8 @@ Small, reviewable diffs. Show the diff before explaining it.
   think one is, ask the owner.
 
 ## Architecture
-- `frontend/` React + Vite SPA. Pages: HomePage, ResultsPage, TrendPage, DestinationPage.
+- `frontend/` React + Vite SPA. Pages: HomePage `/`, ResultsPage `/results`, TrendPage `/trends`,
+  VerificationPage `/verification`, AboutPage `/about`, DestinationPage `/destinations` (placeholder).
   ResultsPage state lives in **URL search params** (useSearchParams) — a new search
   updates the query string, and the fetch effect depends on it. Do not move search
   state back to location.state (breaks re-search on the results page).
@@ -92,13 +93,20 @@ Small, reviewable diffs. Show the diff before explaining it.
   tests in `groupOffers.order.test.mjs`.
   An offer with `'Segment Count' > 1` never joins a group (its key describes only the last leg);
   offers with `'Segment Count'` 1 or absent (older cache rows) group as before. Codeshare mode
-  drops connecting offers (and single nonstop offers whose `is Codeshare` is false); 両方 mode
-  renders each connecting offer as its own FlightCard, after the nonstop groups.
+  drops connecting offers (and single nonstop offers whose `is Codeshare` is false).
+- **What the list shows** (`ResultsList.jsx` + `frontend/src/utils/singleFlights.js`, after pairing):
+  pairs first; single cards de-duplicated (same display carrier, times and stop count → cheapest),
+  sorted by price, capped at 10 behind 「さらに{n}件を見る」; connecting offers (両方 mode only)
+  hidden until 「乗り継ぎ便も見る」.
+- **Home hero and About example**: `pickGapExample` (`frontend/src/utils/heroExample.js`) takes the
+  largest-gap pair on the **official** basis for `DEMO_SEARCH` (`constants/demoExample.js`) from
+  `/api/real-prices`. No price is written in code; no usable pair or a failed request shows the
+  fallback headline (About: section omitted). Look and states: DESIGN.md.
 - **Results header**: `SearchSummaryBar` (`frontend/src/components/search/`) shows the submitted
   search from the URL params, collapsed; the mode tabs and the shared `SearchBar` open inside it.
-- **One airport-name map**: `frontend/src/constants/airportNames.js`, read through `airportLabel`
-  (`frontend/src/utils/pairSummary.js`). The fare cards use it directly and `titleAirport`
-  (`resultsHeader.js`, the summary bar's route) calls it, so they agree. Do not add a second map.
+- **One airport-name map**: `frontend/src/constants/airportNames.js` (ja / en / pt city names). Read it
+  through `airportLabel` (`utils/pairSummary.js`, city + code; `titleAirport` calls it) or
+  `airportName` (same file as the map, city only). Do not add a second map.
 - `api/_lib/db.py` Neon PostgreSQL: `search_cache`, `price_history`.
 - `seed_trend_data.py` (repo root) populates price history for demo routes (GET loop via :8000).
 
@@ -161,7 +169,8 @@ Small, reviewable diffs. Show the diff before explaining it.
 - Booking links: static map `frontend/src/constants/airlineBookingUrls.js`, keyed by
   IATA code, values are official-site URLs (Japan locale where available). URLs are
   hand-verified by clicking — an agent must not "correct" them from pattern-guessing
-  (that's how `/jp/ja` broke; China Airlines is `/jp/jp/`). Missing code → render no button.
+  (that's how `/jp/ja` broke; China Airlines is `/jp/jp`). Missing code → no button; the fare row says
+  「公式サイトで検索してください」.
 
 ## Real prices dataset (hand-curated)
 - Data: `api/_lib/real_prices.json`; loader/validator/lookup: `api/_lib/real_prices.py`
@@ -199,22 +208,30 @@ Small, reviewable diffs. Show the diff before explaining it.
   "Site oficial da <airline>" in en / pt (ja shows the data string). The `source` method text goes through a
   lookup on its exact string (unknown strings show as written). `note` is the Japanese original; optional
   `note_en` / `note_pt` sit beside it (validated in `real_prices.py`, passed through by the Flask route and the
-  Vercel handler, fall back to `note`). **When a freeze changes the numbers in a note, update all three**:
-  `tests/test_real_price_note_translations.py` fails if the digit sequences differ.
-- **Check dates are shown without a year** (「12月1日確認」, `formatMonthDay`), so a check made in
+  Vercel handler, fall back to `note`). **Update all three together**:
+  `tests/test_real_price_note_translations.py` requires both translations for every stored note and fails
+  if digit sequences or URLs differ.
+- **Check dates are shown without a year** (「12月1日確認」, `formatMonthDayIn`), so a check made in
   2027 would also show only month and day and could not be told apart from a 2026 one.
 - Official prices entered before 2026-12-01 have no recorded date or source (any entry without the
   two fields). Do not invent them.
-- **Pre-assessment freeze** (owner), in this order:
-  1. Re-run the scraper.
-  2. The same day, hand-check every official price with the same settings: one adult, one-way,
-     taxes included, cheapest economy fare, 2027-02-22.
+- **Pre-assessment freeze**, in this order. **[HUMAN]** = the owner must look; an agent may type in
+  what they found, never guess it.
+  1. **[HUMAN]** Re-run the scraper (`scripts/fetch_real_prices.py`, local only). Its output is a
+     candidate; apply hand-verified overrides and the outlier rule before merging.
+  2. **[HUMAN]** The same day, hand-check every official price with the same settings: one adult,
+     one-way, taxes included, cheapest economy fare, 2027-02-22.
   3. Set `airline_site_checked_on` and `airline_site_source` on each.
-  4. Run the backend tests after editing the JSON. Some tests pin current values (prices, gaps,
-     `captured_on`, which entries have the new fields, and `DATA_TODAY` in `test_real_prices.py`,
-     which rejects a later `captured_on`), so expect to update them. So do the stored-data tests in
-     `pairPriceBasis.test.mjs` and `pairSiteCheck.test.mjs` (frontend).
-  5. Then stop touching the data.
+  4. Update `note`, `note_en` and `note_pt` together wherever numbers changed.
+  5. **[HUMAN]** IOSA recheck in the registry: set each checked airline's `iosa.checked_on` (and
+     `expires` if renewed). Move the top-level `checked_on` (shown on the page) only if everything in
+     the file was rechecked.
+  6. Update `DATA_TODAY` (`tests/test_real_prices.py`; it rejects a later `captured_on`) and the other
+     data-tied pins: prices, gaps, `captured_on`, checked-on dates, the note numbers in
+     `test_real_price_note_translations.py`, top-level `checked_on` in `test_airline_trust*.py`, and
+     the stored-data tests in `pairPriceBasis.test.mjs` / `pairSiteCheck.test.mjs`. Do not weaken
+     assertions.
+  7. Run backend and frontend tests and ESLint. Then stop touching the data.
 
 ## Demo mode (saved test data)
 So the demo does not depend on what Duffel returns that day, two searches can be served from saved
@@ -260,13 +277,50 @@ inside the test-data note.
   the code writes strings like `'adult'` / `'adult,adult'`. Check the live Neon schema before
   writing SQL against it.
 
-## Frontend tests and lint
-- Run from `frontend/` (there is no `npm test` script): `node --test 'src/**/*.test.mjs'`.
+## i18n and display text
+- `useT()` (`frontend/src/i18n/context.js`) in components; `translate(lang, key, params)`
+  (`i18n/translate.js`) in pure helpers. Missing text falls back to ja, then to the key.
+- Flat dotted keys in `i18n/locales/{ja,en,pt}.js`. `locales.test.mjs` requires identical key sets and
+  no empty values, so add a key to all three.
+- Language: `?lang=`, then `localStorage` (`coshare.lang`), then **ja**. The browser's language is never
+  read. Switching rewrites `?lang=` only if it is already there. `<html lang>` is `ja` / `en` / `pt-BR`.
+  Component tests without a provider render ja.
+- **Japanese line-break rules (`word-break`, `line-break`) are always scoped `:where(:lang(ja))`.**
+  `results.testNotice` marks allowed breaks with `|` (`BreakableText`).
+- **NBSP:** `summary.separator` and `home.summarySeparator` start with U+00A0 so the dot never starts a
+  line. Text for the clipboard (`searchMemo().copyText`) uses plain spaces only.
+- **Names are translated for display only.** `airlineDisplayName(code, dataName, lang)`: the Japanese
+  name by IATA code in ja, else the data's name. Comparisons (own-site, pairs, verified checks) use
+  the data's names. Airports: see Architecture. In pt the city is "Taipei".
+- **Dates** go through `utils/localeDates.js` (built from the `YYYY-MM-DD` string, no `Intl`, no time
+  zone shift). The verification page and the ja trends axis print ISO dates. Yen (`formatYen`) and
+  24-hour times are the same in every language.
+- **pt: no period after `{date}` / `{checkedOn}`** (the month already ends in one: "fev.").
+- Data strings (sellers, source method, notes) go through `utils/dataText.js`; the generic seller
+  `最安の予約サイト` is never displayed.
+
+## Testing and tooling
+- Backend: `python3 -m unittest discover -s tests` from the repo root (no pytest).
+- Frontend, from `frontend/` (there is no `npm test` script): `node --test 'src/**/*.test.mjs'`.
 - `frontend/src/testing/ssrServer.mjs` is the shared SSR helper: component tests create their Vite
   server with `createSsrServer()`. It sets `configLoader: 'native'` to avoid a sporadic hang in which
-  `createServer()` never returns. **Do not remove that option** or call `createServer` directly.
+  `createServer()` never returns. **Do not remove that option** or call `createServer` directly. The
+  `dev` / `build` / `preview` scripts pass `--configLoader native` for the same reason
+  (`scripts.test.mjs` checks).
+- `importCase.test.mjs` fails when an import's letter case differs from the file name (macOS ignores
+  it; Vercel's build does not).
+- **Tests render static HTML through Vite SSR (no DOM).** Check clicks, layout, wrapping and focus in
+  headless Chrome.
 - **ESLint rules cover only `.js` / `.jsx`** (`frontend/eslint.config.js`). The `.mjs` files (every
   test and the SSR helper) get no rules, so a clean `npx eslint .` says nothing about them.
+
+## Deployment (Vercel)
+- `vercel.json`: install `cd frontend && npm install`, build `cd frontend && npm run build`, output
+  `frontend/dist`.
+- API = the Python files in `api/<area>/` (`index.py` → `/api/<area>`). Flask routes are not deployed, so
+  a new route needs a handler too. `/api/verified-checks` has one.
+- **Data files live in `api/_lib/`** beside their loaders, so they ship with the functions.
+- Handlers do not yet match Flask: see Known issues.
 
 ## verified_checks (manual ground-truth price checks)
 - Table (Neon, created by hand; never write to it from code except `seed_verified_checks.py`, which
@@ -299,7 +353,8 @@ inside the test-data note.
 - Verification page `/verification` (linked from the navbar) lists every check, mismatches included.
 - Card badge (`VerifiedBadge`, on CodeShareCard rows and FlightCard): shown only when
   route + `flight_date == searched departure date` + carrier name (trimmed, case-insensitive,
-  exact; never flight number) match, `sandbox_source === CARD_SANDBOX_SOURCE`
+  exact; never flight number) match, **the card's price equals the check's `sandbox_price_jpy`
+  exactly**, `sandbox_source === CARD_SANDBOX_SOURCE`
   (`frontend/src/utils/verifiedChecks.js`, `'duffel'`; **change it when another price source is
   wired into the cards**) and the latest matching check has verdict `match`.
   Badges are date-specific records ("{check_date}に公式サイトと照合"), not a claim about the
@@ -339,6 +394,11 @@ inside the test-data note.
   The owner maintains them; an agent must not add or "update" facts from memory or guesses.
 - A missing or invalid file logs a warning and means no data (`{}`). An invalid `alliance`,
   `iosa` or `airlineratings` value is dropped with a warning; the entry's other fields stay.
+- `iosa.checked_on` is optional and **validated but not displayed**: `YYYY-MM-DD`, not later than the
+  server's date, else the whole `iosa` object is dropped. The page shows only the top-level
+  `checked_on`. Vercel's date is UTC, so a Japan date entered before 09:00 JST reads as future.
+- A past `expires` shows that the recorded date has passed and renewal is not confirmed. Never word
+  it as "expired".
 - `"alliance": null` means "on none of the three alliance member lists" on `checked_on`. It must
   **never be shown as a warning**. A missing `alliance` key (dropped as invalid) means unknown.
 - Missing `iosa` / `airlineratings` keys mean not collected (unknown).
@@ -348,15 +408,14 @@ inside the test-data note.
 
 ## Definition of Done — run before reporting success
 1. Both servers restart cleanly; no tracebacks on boot.
-2. Fresh-date search KIX→TPE renders CodeShareCards with real airline names —
-   no "Duffel Airways", no "Hahn Air" anywhere in results.
-3. On ResultsPage, editing the form and clicking 検索 fires a new request
+2. Fresh-date search KIX→TPE in コードシェア mode renders CodeShareCards with real airline names:
+   no "Duffel Airways", no "Hahn Air" (両方 mode does not filter HR yet).
+3. On ResultsPage, 条件を変える → edit the form → 検索 fires a new request
    (URL query string updates) and re-renders.
 4. TrendPage loads; chart ends ≈10 months out; stat cards populated.
-5. Booking button appears on the cheaper carrier and opens the correct airline
-   site in a new tab (spot-check one).
-6. `npx eslint .` clean in `frontend/`; browser console free of errors on the
-   pages you touched.
+5. A fare row's 公式サイトで探す opens the correct airline site in a new tab (spot-check one).
+6. Backend and frontend tests pass; `npx eslint .` clean in `frontend/`; browser console free of
+   errors on the pages you touched.
 7. Quick API smoke test:
    `curl -s "http://127.0.0.1:8000/api/flights/search?origin=KIX&destination=TPE&departureDate=<fresh date>&passengers=adult&cabinClass=economy" | head -c 300`
    → expect `{"data": [...]`.
@@ -372,9 +431,29 @@ inside the test-data note.
 ## Known issues (not yet fixed)
 - **HR is filtered only on `/api/codeshare/detect`** (`filter_codeshare_offers`, on
   `Owner Airline IATA`). `/api/flights/search` returns HR offers unfiltered.
-- **Vercel handlers vs contract.** `api/flights/search.py` and `api/codeshare/detect.py` read
-  snake_case params (`departure_date`, `cabin_class`); the contract and `local_server.py` use
-  camelCase (`departureDate`, `cabinClass`).
+- **Vercel search is broken.** `api/flights/search.py` and `api/codeshare/detect.py` read
+  `departure_date` / `cabin_class`; the frontend sends `departureDate` / `cabinClass`, so every
+  search gets 400.
+- **Vercel trends are broken.** `api/trends/annual.py` dumps date objects without `default=str`
+  (`TypeError`); `api/trends/recommend.py` wraps its body in `{"data": …}` while TrendPage reads the
+  top level (as Flask sends it).
+- **No Vercel handler for `/api/places/suggestions`**, so airport suggestions do not work there.
+- **`vercel.json` has no SPA rewrite**, so opening `/results`, `/about` etc. directly is expected to
+  404 (not checked on a deployment).
+- **No timeout on outgoing requests** (Duffel search, places suggestions, Google Places). A hanging
+  Duffel call never reaches the snapshot fallback.
+- **A flight sold only by one airline at several fares disappears (両方 mode).** Its offers form a
+  group of 2+, and `CodeShareCard` returns `null` when the cheapest and priciest share an airline. In
+  the KIX-TPE snapshot this hides both STARLUX flights (JX821, JX823).
+- **Trends chart clips in ja**: the right margin is 16 (en/pt 40), cutting a label at the right edge
+  (seen: ゴールデンウィーク and the last date).
+- **Monospace** remains on the trends page, the home passenger counters and airport codes, and the
+  verification table (DESIGN.md).
+- **The KIX-TPE 2026-12-03 record** in `real_prices.json` is for a past date; its official prices
+  have no check date or source. It is still served for that date, and tests pin it.
+- **`/trends` opened directly** has no route (it comes from router state) and shows the no-data
+  message. **`/destinations`** is a heading only.
+- **`frontend/index.html`** is still titled `frontend` and has no OGP tags.
 - **Vite proxy target.** `frontend/vite.config.js` proxies `/api` to `http://localhost:8000`,
   which works for the browser in dev. The 127.0.0.1 rule applies to scripts and `curl`.
 - **`is Codeshare` is unchanged on purpose, and it is not a reliable "is a codeshare" flag.** The
@@ -390,7 +469,7 @@ inside the test-data note.
   checking `/api/codeshare/detect` first.
 - **Connecting itineraries are never paired.** Codeshare price gaps are detected for nonstop
   offers only (`'Segment Count'` 1 or absent); codeshare mode hides connecting offers entirely
-  and 両方 mode lists them as single FlightCards. Offers cached before `'Segment Count'` existed
+  and 両方 mode lists them as single FlightCards behind 「乗り継ぎ便も見る」. Offers cached before `'Segment Count'` existed
   still group by the old last-leg key, so a connection cached that way can still be paired
   falsely until its `search_cache` row expires (24h). A proper itinerary key (all legs) would
   be needed to pair connections; not done.

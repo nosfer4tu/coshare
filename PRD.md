@@ -3,7 +3,11 @@
 Read CLAUDE.md first. Its Data Contracts, Guardrails, Known issues, and Definition of Done
 apply to every task below. This PRD adds WHAT to build and in what order; CLAUDE.md governs HOW.
 
-Status as of 2026-10-04. Dates not known yet are marked TODO(Gabriel); do not invent them.
+Status as of 2026-12-21. Dates not known yet are marked TODO(Gabriel); do not invent them.
+
+Built outside the milestones below (details in CLAUDE.md and DESIGN.md): the hand-collected real
+prices and their panel, airline trust facts, the demo snapshots, ja / en / pt, the home hero example,
+the About page.
 
 ---
 
@@ -24,7 +28,8 @@ where each number comes from and what it is not. It does NOT require live market
 
 Why: the thesis (same operated flight, different price by marketing carrier) is shown with
 real codeshare relationships. Duffel live mode is unavailable (Japan is not selectable in
-Duffel's team-registration country dropdown), so prices stay synthetic. The credible path
+Duffel's team-registration country dropdown), so the result cards' prices stay synthetic; hand-collected
+real prices are shown apart from them. The credible path
 is to say so plainly, cross-check what can be cross-checked, and show manually verified
 price checks as trust evidence.
 
@@ -36,10 +41,12 @@ Multi-source, not one live API. Each source has a defined role and a defined lim
 |---|---|---|
 | Duffel, test mode | Primary: real codeshare relationships | Prices are synthetic. Never present them as market data. |
 | FlightLabs (Starter plan) | Secondary price source | No owner/issuer field; inconsistent LCC coverage; `flightNumber` unreliable. The repo shows three situations: an OTA name in the carrier field with a null `flightNumber`; comma-joined carrier names; placeholder numbers such as "1" (`scripts/flightlabs_report.md`, `scripts/flightlabs_international_candidates.md`). How to interpret them is unconfirmed. **Not wired into the backend yet**: only exploration scripts in `scripts/`. |
-| `verified_checks` | Trust badges | Manually verified route/carrier price checks. In progress: schema file exists (`database/schemas/seed_verified_checks.sql`), no code uses it yet. |
+| `verified_checks` | Trust badges | Manually verified route/carrier price checks. Wired: `GET /api/verified-checks`, card badges and the `/verification` page. |
+| Real prices (`api/_lib/real_prices.json`) | Reference prices: panel on ResultsPage, home/About example | Hand-curated from Skyscanner results (scraper run, partly checked by hand) and airline official sites. Only the routes and dates stored; nonstop only; correct as of their check dates. |
 | Norba (NDC aggregator) | Optional upgrade | JAL/ANA/LATAM support expected, unconfirmed. Not a dependency. |
 
-**Ruled out** (outcome only): Skyscanner, Amadeus Self-Service, Google Flights (no official
+**Ruled out** as app integrations (outcome only; Skyscanner prices enter only through the curated
+file above): Skyscanner, Amadeus Self-Service, Google Flights (no official
 API; scrapers out of scope), Travelpayouts, TripStack, NUUA, SerpApi, Airlabs, LetsFG,
 NAVITIME. Verteil: IATA-accredited agencies only. Mystifly: terms incompatible with the
 project. Duffel live mode: unavailable (see above). ODPT: Tested 2026-10-11
@@ -121,17 +128,20 @@ Evidence: interim presentation held; CLAUDE.md Priorities rewritten (commit cc27
       Remaining: the section still holds 3 entries (versions, Vercel live status,
       `test_db.py`). Files: CLAUDE.md. Done when: section removed, claims verified.
 - 1.2 DONE (partly) — pairing is documented in CLAUDE.md Architecture (frontend grouping in
-      `ResultsPage.jsx`; server-side filter in `get_codeshare_offers`). Both paths remain
+      `frontend/src/utils/groupOffers.js`; server-side filter in `filter_codeshare_offers`). Both paths remain
       live; collapsing them is not planned. Done when: CLAUDE.md states which path each
       ResultsPage mode uses (already true) and Known issues tracks the differences (M3).
-- 1.3 NOT DONE — add pytest tests for `api/_lib/normalizer.py`: ZZ excluded; HR excluded
+- 1.3 PARTLY DONE — `unittest` tests exist (`tests/test_normalizer.py`, `test_codeshare_filter.py`,
+      `test_search_service.py`, `test_normalizer_currency.py`); no pytest and no saved raw-response
+      fixture. Original task: add pytest tests for `api/_lib/normalizer.py`: ZZ excluded; HR excluded
       from pairs; display fields from marketing_carrier; owner fallback; Title Case keys
       stable; a connecting-itinerary fixture documenting which keys reflect the last vs
       first segment (see 3.5). Use a saved raw Duffel response as fixture (scrub tokens;
       do not commit dump files). Files: tests/test_normalizer.py,
       tests/fixtures/duffel_sample.json, requirements.txt. Done when: `pytest` green;
       fixture contains an HR-owned offer, a ZZ offer, and a 2-segment offer.
-- 1.4 NOT DONE — error handling on `/api/flights/search` and `/api/codeshare/detect`:
+- 1.4 NOT DONE (a Duffel error currently returns 200 with an empty list, or a saved snapshot) —
+      error handling on `/api/flights/search` and `/api/codeshare/detect`:
       Duffel non-200 → clean JSON error + HTTP 502; frontend shows the existing error
       state. Files: local_server.py, api/_lib/duffel_service.py. Done when: simulated
       Duffel failure (invalid token in a test run) renders the エラー UI, no traceback.
@@ -152,23 +162,24 @@ research task. Evidence of the FlightLabs investigation: `scripts/flightlabs_rep
       commercial terms and no correspondence details.
 
 ### M3 — Known-issue fixes (CLAUDE.md "Known issues")
-- 3.1 Shared `search_cache` key. Make the two routes stop replaying each other's stored
+- 3.1 DONE (the cache holds the full list; the mode filter runs after the read). Shared `search_cache` key. Make the two routes stop replaying each other's stored
       result. Approach TODO(Gabriel): store unfiltered normalized offers on both routes and
       apply `get_codeshare_offers` after reading, OR separate the key. Do not change the
       schema without approval (DDL is human-run). Files: local_server.py, api/_lib/db.py
       (only if the key changes). Done when: with a fresh date, `codeshare` then `both`
       searches (and the reverse) each return their own correct result within the 24h TTL.
-- 3.2 HR filtering consistency. Decide where HR is excluded so both routes behave the same
+- 3.2 NOT DONE. HR filtering consistency. Decide where HR is excluded so both routes behave the same
       (CLAUDE.md DoD item 2 says no "Hahn Air" anywhere in results). Removing the exclusion
       is not allowed; extending it to `/api/flights/search` is the intent. Files:
       local_server.py, api/_lib/codeshare_service.py. Done when: a fresh-date KIX→TPE search
       in `both` mode returns no Hahn Air offers.
-- 3.3 Vercel handlers vs contract. `api/flights/search.py` and `api/codeshare/detect.py`
+- 3.3 NOT DONE (see CLAUDE.md Known issues: Vercel search and trends). Vercel handlers vs contract. `api/flights/search.py` and `api/codeshare/detect.py`
       read snake_case params; the contract is camelCase. Align the handlers to the
       contract (or accept both). Files: api/flights/search.py, api/codeshare/detect.py.
       Done when: the same query string works against `local_server.py` and the handlers
       (run via `vercel dev` or equivalent; TODO(Gabriel) which).
-- 3.4 `is Codeshare` semantics. The flag is set per segment (last wins) and is true when
+- 3.4 DONE: rule kept, the badge reads `'is Marketing Codeshare'`, the filter keeps the whole
+      pairing group. `is Codeshare` semantics. The flag is set per segment (last wins) and is true when
       operating IATA != marketing IATA OR `offer.owner` IATA != operating IATA, so a solo
       flight ticketed through an intermediary gets the コードシェア便 badge. FIRST
       investigate: run a fresh-date `/api/codeshare/detect` search and record which
@@ -177,14 +188,16 @@ research task. Evidence of the FlightLabs investigation: `scripts/flightlabs_rep
       flag. Only then propose a rule change, for Gabriel's approval. Files (investigation):
       none changed; findings go in CLAUDE.md Known issues. Done when: findings are
       recorded and Gabriel has decided (change / keep and relabel the badge).
-- 3.5 Segment-overwrite behavior. For connecting itineraries, Operating Carrier,
+- 3.5 DONE (documented in CLAUDE.md; pinned by `test_connection_uses_last_segment`).
+      Segment-overwrite behavior. For connecting itineraries, Operating Carrier,
       Marketing Carrier, Operating/Marketing IATA, Departure/Arrival Time and
       `is Codeshare` reflect the last segment; Owner Airline and the detail keys reflect
       the first. Decide: keep and keep documenting, or change. Any change to key semantics
       needs approval. Minimum deliverable: the 1.3 connecting-itinerary fixture and test
       pin the current behavior. Files: tests/. Done when: the test passes and CLAUDE.md
       matches it.
-- 3.6 `price_history` is economy-only in practice. The table has no `cabin_class` column,
+- 3.6 DONE (history is written for economy with one adult only; old rows not checked).
+      `price_history` is economy-only in practice. The table has no `cabin_class` column,
       so non-economy searches contaminate trend data. Guard the writes: only save price
       history when `cabinClass` is economy. Do not add a column (DDL is human-run).
       Cleanup of rows already written by non-economy test searches: output SQL for manual
@@ -203,7 +216,8 @@ research task. Evidence of the FlightLabs investigation: `scripts/flightlabs_rep
       the One Signal Rule). Files: frontend/src/pages/ResultsPage.jsx, TrendPage.jsx,
       a small shared component. Done when: SUCCESS disclosure item passes; eslint clean.
       Status: done (frontend/src/components/common/TestDataNotice.jsx, TestDataNotice.css, frontend/src/constants/testDataNotice.js, frontend/src/pages/ResultsPage.jsx, frontend/src/pages/TrendPage.jsx)
-- 4.2 「データについて」 page, linked from the navbar: per source, what it provides and
+- 4.2 PARTLY DONE: `/about` is linked from the navbar and explains the prices, but does not list
+      each source. 「データについて」 page, linked from the navbar: per source, what it provides and
       what it does not (from the Data strategy table). Files: frontend/src/pages/,
       App.jsx routes, Navbar.jsx. Done when: SUCCESS data-page item passes.
 - 4.3 `verified_checks` backend read path: a read-only endpoint returning checks for a
@@ -211,7 +225,7 @@ research task. Evidence of the FlightLabs investigation: `scripts/flightlabs_rep
       Neon, and creating it if not, is a human step (DDL: output SQL, do not run).
       Files: api/_lib/db.py (read function), local_server.py (+ matching `api/` handler).
       Done when: curl returns a seeded row; empty list for an unverified route.
-      Status: done (api/_lib/db.py, local_server.py, api/_lib/verified_checks.py; Vercel handler skipped by decision at first, added December 2026 as api/verified-checks/index.py when the note translations needed it in production)
+      Status: done (api/_lib/db.py, local_server.py, api/_lib/verified_checks.py, api/verified-checks/index.py)
 - 4.4 Verified badge on CodeShareCard: shows check date and source link when a row matches
       route + carrier; nothing otherwise. Files: frontend/src/components/results/
       CodeShareCard.jsx (+ css). Done when: SUCCESS verified-badge item passes.
@@ -339,5 +353,5 @@ They are kept there only, so there is one copy to keep current.
 - Run manual route/carrier price checks and record them for `verified_checks`; confirm the
   table exists in Neon and run any DDL/cleanup SQL the model outputs.
 - Click-verification of all booking/deep-link URLs.
-- Decisions flagged above: 3.1 approach, 3.4 `is Codeshare`, 5.2 FlightLabs role, M7 scope.
+- Decisions flagged above: 5.2 FlightLabs role, M7 scope.
 - Final-assessment feedback → write M10.1 tasks into this file.
