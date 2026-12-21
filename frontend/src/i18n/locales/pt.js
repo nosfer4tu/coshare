@@ -145,7 +145,7 @@ export default {
     'trust.same': 'Os dois são o mesmo avião (operado por {name})',
     'trust.safety': 'Avaliação de segurança',
     'trust.product': 'Avaliação do serviço',
-    'trust.iosaExpired': 'Registro IOSA vencido (confira)',
+    'trust.iosaExpired': 'A validade registrada do IOSA já passou (renovação não confirmada)',
     'trust.iosaRegistered': 'Registro na auditoria de segurança IOSA · até {date}',
     'trust.alliance': 'Membro de aliança ({alliance})',
     'trust.allianceStar': 'Star Alliance',

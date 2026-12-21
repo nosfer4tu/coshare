@@ -26,7 +26,7 @@ test('registered and expiring today is still registered', () => {
 
 test('registered with a past expiry: neutral expired wording', () => {
     const view = buildTrustView(entry({ iosa: { status: 'registered', expires: '2026-11-30' } }), today);
-    assert.deepEqual(view.iosa, { kind: 'expired', text: 'IOSA登録期限を過ぎています(要確認)' });
+    assert.deepEqual(view.iosa, { kind: 'expired', text: '記録上のIOSA登録期限を過ぎています(更新は未確認)' });
 });
 
 test('today defaults to the current date', () => {

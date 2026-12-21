@@ -143,7 +143,7 @@ export default {
     'trust.same': 'Both are the same plane (operated by {name})',
     'trust.safety': 'Safety rating',
     'trust.product': 'Service rating',
-    'trust.iosaExpired': 'IOSA registration has expired (please check)',
+    'trust.iosaExpired': 'The recorded IOSA expiry date has passed (renewal not confirmed)',
     'trust.iosaRegistered': 'IOSA safety audit registered · until {date}',
     'trust.alliance': 'Alliance member ({alliance})',
     'trust.allianceStar': 'Star Alliance',

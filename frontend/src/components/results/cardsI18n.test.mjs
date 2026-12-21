@@ -262,7 +262,7 @@ test('trust summary row and body in en and pt; the IOSA expiry keeps its year', 
     assert.match(text(block('en')), /IOSA safety audit registered · until Mar 11, 2027/);
     assert.match(text(block('pt')), /Registro na auditoria de segurança IOSA · até 11 de mar\. de 2027(?!\.)/);
     assert.match(text(block('ja')), /国際安全監査\(IOSA\)に登録 ・ 2027年3月11日まで/);
-    assert.match(text(block('en', { today: new Date(2040, 0, 1) })), /IOSA registration has expired \(please check\)/);
+    assert.match(text(block('en', { today: new Date(2040, 0, 1) })), /The recorded IOSA expiry date has passed \(renewal not confirmed\)/);
     assert.match(text(block('en')), /Source: IATA IOSA registry, Alliance member lists, AirlineRatings\.com \(checked Dec 1\)/);
     assert.match(text(block('pt')), /Fonte: Registro IATA IOSA, Listas das alianças, AirlineRatings\.com \(conferido em 1 de dez\.\)/);
     assert.match(text(block('en', { sameFlight: true })), /^Both are the same plane \(operated by EVA Air\)/);

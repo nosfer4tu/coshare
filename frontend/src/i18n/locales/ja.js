@@ -149,7 +149,7 @@ export default {
     'trust.same': 'どちらも同じ飛行機です(運航: {name})',
     'trust.safety': '安全評価',
     'trust.product': 'サービス評価',
-    'trust.iosaExpired': 'IOSA登録期限を過ぎています(要確認)',
+    'trust.iosaExpired': '記録上のIOSA登録期限を過ぎています(更新は未確認)',
     'trust.iosaRegistered': '国際安全監査(IOSA)に登録 ・ {date}まで',
     'trust.alliance': '航空連合に加盟({alliance})',
     'trust.allianceStar': 'スターアライアンス',

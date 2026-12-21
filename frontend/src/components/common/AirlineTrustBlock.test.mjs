@@ -76,7 +76,7 @@ test('airlineName wins over name_en; the code is case-insensitive', () => {
 
 test('expired IOSA: neutral info icon, no tick, no verdict words', () => {
     const body = afterSummary(render({ operatingCode: 'BR', trust, today: new Date(2027, 3, 1) }));
-    assert.match(body, /IOSA登録期限を過ぎています\(要確認\)/);
+    assert.match(body, /記録上のIOSA登録期限を過ぎています\(更新は未確認\)/);
     assert.match(body, /ⓘ/);
     assert.equal(count(body, /✓/g), 1); // the alliance line only
     assert.doesNotMatch(body, /まで|安心|危険|おすすめ/);

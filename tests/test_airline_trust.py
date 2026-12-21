@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -215,6 +216,39 @@ class BadEntryTest(TempFileTestCase):
             {"status": "registered", "expires": 2027},
         ):
             self.assert_only_dropped("iosa", value)
+
+    def iosa_checked(self, checked_on, status="registered"):
+        iosa = {"status": status, "checked_on": checked_on}
+        if status == "registered":
+            iosa["expires"] = "2027-01-16"
+        return iosa
+
+    def test_valid_or_missing_iosa_checked_on_is_kept(self):
+        airlines = {
+            "AA": airline(iosa=self.iosa_checked("2026-12-01")),
+            "BB": airline(iosa=self.iosa_checked("2026-12-21")),  # today is not in the future
+            "CC": airline(iosa=self.iosa_checked("2026-12-21", status="not_found")),
+            "DD": airline(),  # no checked_on
+        }
+        self.write(document(airlines=airlines))
+        with mock.patch.object(airline_trust, "_today", return_value=date(2026, 12, 21)):
+            with mock.patch.object(airline_trust.logger, "warning") as warning:
+                self.assertEqual(load_airline_trust()["airlines"], airlines)
+        warning.assert_not_called()
+
+    def test_bad_iosa_checked_on_drops_iosa(self):
+        values = (
+            "2026-13-01", "2026-02-30", "20261201", "2026/12/01", "yesterday", "",  # malformed
+            20261201, True, None, ["2026-12-01"],  # wrong type
+            "2026-12-22", "2999-01-01",  # later than today
+        )
+        with mock.patch.object(airline_trust, "_today", return_value=date(2026, 12, 21)):
+            for status in ("registered", "not_found"):
+                for value in values:
+                    self.assert_only_dropped("iosa", self.iosa_checked(value, status))
+
+    def test_iosa_checked_on_is_compared_with_the_current_date_by_default(self):
+        self.assert_only_dropped("iosa", self.iosa_checked("2999-01-01"))
 
     def test_bad_airlineratings_is_dropped(self):
         good = airline()["airlineratings"]

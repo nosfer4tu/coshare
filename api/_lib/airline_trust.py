@@ -50,6 +50,19 @@ def _is_iso_date(value):
     return True
 
 
+def _today():
+    """The loader's current date (the server's local date). Tests patch it."""
+    return date.today()
+
+
+def _checked_on_errors(value):
+    if not _is_iso_date(value):
+        return ["checked_on must be an ISO date"]
+    if date.fromisoformat(value) > _today():
+        return ["checked_on must not be in the future"]
+    return []
+
+
 def _alliance_errors(value):
     return [] if value in ALLIANCES else ['must be "star", "skyteam", "oneworld" or null']
 
@@ -58,11 +71,14 @@ def _iosa_errors(value):
     if not isinstance(value, dict):
         return ["must be an object"]
     status = value.get("status")
-    if status == "not_found":
-        return []
-    if status != "registered":
+    if status not in ("registered", "not_found"):
         return ['status must be "registered" or "not_found"']
-    return [] if _is_iso_date(value.get("expires")) else ["expires must be an ISO date"]
+    errors = []
+    if status == "registered" and not _is_iso_date(value.get("expires")):
+        errors.append("expires must be an ISO date")
+    if "checked_on" in value:
+        errors += _checked_on_errors(value["checked_on"])
+    return errors
 
 
 def _airlineratings_errors(value):
