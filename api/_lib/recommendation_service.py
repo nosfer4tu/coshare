@@ -37,7 +37,8 @@ def get_recommendation(destination, travel_date):
             "query": f"{city}で{season}にできること",
             "key": GOOGLE_PLACES_API_KEY,
             "language": "ja"
-        }
+        },
+        timeout=(3, 10),
     )
     activities = response.json()
     #save into destination_cache

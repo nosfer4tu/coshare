@@ -10,7 +10,7 @@ Japan-based leisure travelers planning international flights. They're price-sens
 
 ## Product Purpose
 
-CoShare.jp detects price gaps between codeshare flights and surfaces the cheapest booking path for the same physical flight. It also supports flexible-date search, annual price trend analysis, and destination recommendations. Success looks like a traveler finding — and trusting — a real savings opportunity in under a minute of searching.
+CoShare.jp detects price gaps between codeshare flights and surfaces the cheapest booking path for the same physical flight. It also supports annual price trend analysis. Flexible-date search and destination recommendations are future work (not built). Success looks like a traveler finding — and trusting — a real savings opportunity in under a minute of searching.
 
 ## Brand Personality
 
@@ -20,7 +20,7 @@ Modern, clean, minimal. Understated confidence: quiet typography, generous white
 
 - Generic SaaS/AI template look: cream/sand backgrounds, gradient text, eyebrow labels, identical card grids, glassmorphism-as-decoration.
 - Cluttered legacy travel sites (Expedia-era): dense layouts, competing CTAs, ad-like visual noise.
-- Reference lane: Skyscanner / Google Flights for interaction patterns (clean results list, clear price emphasis, flexible-date affordances) — not for visual skin, which should stay distinctly CoShare's own.
+- Reference lane: Skyscanner / Google Flights for interaction patterns (clean results list, clear price emphasis; flexible-date affordances once that search exists) — not for visual skin, which should stay distinctly CoShare's own.
 
 ## Design Principles
 

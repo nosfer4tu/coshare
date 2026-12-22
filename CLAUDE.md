@@ -14,6 +14,11 @@ The 2026-07-30 mid-term demo has passed. Still off-limits WITHOUT an explicit re
 Small, reviewable diffs. Show the diff before explaining it.
 
 ## Run / Dev
+- Setup: `pip install -r requirements-dev.txt` (Flask and the dev tools on top of `requirements.txt`),
+  `cd frontend && npm install`. **`requirements.txt` is what Vercel installs**: only what `api/` imports
+  (`requests`, `psycopg2-binary`, `python-dotenv` and their dependencies). A package used only by
+  `local_server.py`, scripts or tests goes in `requirements-dev.txt`. Keep `psycopg2-binary`, not
+  `psycopg2` (no Linux wheel). Dependency changes need the owner's go-ahead.
 - Backend: `python3 local_server.py` from repo root → Flask on **http://127.0.0.1:8000**
   - Port 5000 is macOS AirPlay — never use it. Scripts and `curl` must use `127.0.0.1`,
     not `localhost` (IPv6 resolution sends requests to the wrong listener). The Vite proxy
@@ -43,6 +48,12 @@ Small, reviewable diffs. Show the diff before explaining it.
   state back to location.state (breaks re-search on the results page).
 - `local_server.py` (repo root) Flask routes under `/api/*` for local dev.
 - `api/<area>/*.py` Vercel serverless handlers; shared backend modules live in `api/_lib/`.
+- `api/_lib/api_routes.py`: the search, codeshare, trend and airport-suggestion routes, written once
+  and called by both Flask and the handlers. Change a route there, not in `local_server.py`.
+  Verified checks, real prices and airline trust share their own functions the same way.
+  `tests/test_vercel_parity.py` compares the two servers for every endpoint: each handler file runs in
+  its own process from an empty directory (`tests/vercel_harness.py`; db, config and requests stubbed,
+  sockets blocked). Add a case there for any new route.
 - `api/_lib/duffel_service.py` Duffel API calls (offer_requests, return_offers=true).
 - `api/_lib/normalizer.py` raw Duffel → normalized offers. All display-carrier logic is here.
 - `api/_lib/search_service.py` `get_normalized_offers(origin, destination, departure_date,
@@ -64,7 +75,7 @@ Small, reviewable diffs. Show the diff before explaining it.
   saved Duffel test-environment results for the demo, one file per exact search (full normalized
   list + `route`, `departure_date`, `cabin_class`, `passengers`, `source`, `captured_at`). Hook:
   `search_service.search_offers()` wraps `get_normalized_offers` (unchanged) and `search_payload()`
-  builds the response body; `local_server.py` and both Vercel search handlers call `search_payload`.
+  builds the response body; `api_routes` calls `search_payload` for Flask and Vercel.
   A snapshot is served only for an exact match (economy, one adult, a file for that route and date)
   and only when `DEMO_SNAPSHOT` is on (returns before any cache, Duffel or DB access) or when the
   live search raised or returned no offers. It then goes through the same mode filter as live data
@@ -114,7 +125,12 @@ Small, reviewable diffs. Show the diff before explaining it.
 - **Search API**: `GET /api/flights/search?origin=KIX&destination=TPE&departureDate=YYYY-MM-DD&passengers=adult&cabinClass=economy`
   — camelCase param names. Response: `{"data": [<normalized offers>]}`. When a saved demo snapshot
   is served, three more top-level fields appear: `data_source` (`"snapshot"`), `captured_at` (ISO UTC)
-  and `snapshot_source`; live responses carry none of them.
+  and `snapshot_source`; live responses carry none of them. `departure_date` / `cabin_class` are
+  accepted as aliases. Failures of search, trends and suggestions are `{"error": <ja sentence>}` with
+  504 (outside service timed out), 502 (unreachable or unreadable reply) or 500; the frontend shows its
+  own error text for any non-200.
+- **Outgoing timeouts** (connect, read): Duffel search (5, 40), suggestions (3, 7), Google Places
+  (3, 10). `vercel.json` sets `maxDuration` 60 s; keep a search's timeouts well inside it.
   `passengers` is ONE comma-separated param, one entry per traveller
   (`passengers=adult,adult,child`; default `adult`); each entry becomes a Duffel
   `{"type": ...}` passenger and the joined string is the cache key.
@@ -247,7 +263,7 @@ inside the test-data note.
   - NRT → BOM, 2027-02-22 (captured 2026-11-04, 116 offers; holds the AI8001 / NH829 pair at 11:15)
 - Without `DEMO_SNAPSHOT`, a snapshot appears only as a fallback, when the live search raised an
   exception or returned no offers (a Duffel error, or only ZZ offers). A fresh cache hit still wins.
-  Duffel calls have no timeout, so a hanging Duffel never reaches the fallback; use `DEMO_SNAPSHOT=1`
+  A hanging Duffel reaches the fallback only after the timeout (about 45 s); use `DEMO_SNAPSHOT=1`
   for the demo.
 - Forced mode needs no database for the offers. The verified-check badges, real prices and trend
   pages still read their own sources.
@@ -317,10 +333,14 @@ inside the test-data note.
 ## Deployment (Vercel)
 - `vercel.json`: install `cd frontend && npm install`, build `cd frontend && npm run build`, output
   `frontend/dist`.
-- API = the Python files in `api/<area>/` (`index.py` → `/api/<area>`). Flask routes are not deployed, so
-  a new route needs a handler too. `/api/verified-checks` has one.
+- API = the Python files in `api/<area>/` (`index.py` → `/api/<area>`, `x.py` → `/api/<area>/x`). Flask
+  routes are not deployed, so a new route needs a handler too. Every `.py` outside `api/_lib/` must
+  define `handler`, and the Hobby plan allows 12 functions (9 now).
+- `vercel.json` rewrites every non-`/api/` path without a file to `/index.html` (client-side routes).
+- Environment variables (names): `DUFFEL_ACCESS_TOKEN` (search, suggestions), `DATABASE_URL` (search,
+  trends, verified checks, destinations), `GOOGLE_PLACES_API_KEY` (destinations only), optional
+  `DEMO_SNAPSHOT`.
 - **Data files live in `api/_lib/`** beside their loaders, so they ship with the functions.
-- Handlers do not yet match Flask: see Known issues.
 
 ## verified_checks (manual ground-truth price checks)
 - Table (Neon, created by hand; never write to it from code except `seed_verified_checks.py`, which
@@ -339,7 +359,7 @@ inside the test-data note.
   → `{"data": [...]}` with the table's column names. Served by `local_server.py` and by the Vercel
   handler `api/verified-checks/index.py` (added December 2026; PRD 4.3 had skipped it). Both call
   `verified_checks_response` in `api/_lib/verified_checks.py`, so validation, errors and the note
-  translations are one code path. (`/api/places/suggestions` still has no Vercel handler.)
+  translations are one code path.
 - **Note translations**: `notes` is the English note. Optional `notes_ja` / `notes_pt` live **only in
   `api/_lib/verified_checks_data.json`** (the table has no such columns; adding them is DDL). The file
   sits beside its loader like `real_prices.json` and `airline_trust.json`, so it ships with the Vercel
@@ -431,17 +451,14 @@ inside the test-data note.
 ## Known issues (not yet fixed)
 - **HR is filtered only on `/api/codeshare/detect`** (`filter_codeshare_offers`, on
   `Owner Airline IATA`). `/api/flights/search` returns HR offers unfiltered.
-- **Vercel search is broken.** `api/flights/search.py` and `api/codeshare/detect.py` read
-  `departure_date` / `cabin_class`; the frontend sends `departureDate` / `cabinClass`, so every
-  search gets 400.
-- **Vercel trends are broken.** `api/trends/annual.py` dumps date objects without `default=str`
-  (`TypeError`); `api/trends/recommend.py` wraps its body in `{"data": …}` while TrendPage reads the
-  top level (as Flask sends it).
-- **No Vercel handler for `/api/places/suggestions`**, so airport suggestions do not work there.
-- **`vercel.json` has no SPA rewrite**, so opening `/results`, `/about` etc. directly is expected to
-  404 (not checked on a deployment).
-- **No timeout on outgoing requests** (Duffel search, places suggestions, Google Places). A hanging
-  Duffel call never reaches the snapshot fallback.
+- **The Vercel changes are not verified on a deployment** (December 2026: tests and a local imitation
+  only). After deploying, check a search, `/trends`, airport suggestions and a reload of `/results`.
+- **`/api/destinations` is public and unused.** No page calls it and Flask has no such route, but the
+  handler is deployed and calls Google Places (billable) for any uncached `destination` value.
+- **No timeout on database connections** (`db.get_db`). A hanging Neon connection runs into the 60 s
+  function limit, which returns Vercel's own 504 page.
+- **Outgoing timeouts are per connect and per read, not a total.** A reply that trickles in can run
+  longer.
 - **A flight sold only by one airline at several fares disappears (両方 mode).** Its offers form a
   group of 2+, and `CodeShareCard` returns `null` when the cheapest and priciest share an airline. In
   the KIX-TPE snapshot this hides both STARLUX flights (JX821, JX823).
@@ -451,9 +468,10 @@ inside the test-data note.
   verification table (DESIGN.md).
 - **The KIX-TPE 2026-12-03 record** in `real_prices.json` is for a past date; its official prices
   have no check date or source. It is still served for that date, and tests pin it.
-- **`/trends` opened directly** has no route (it comes from router state) and shows the no-data
-  message. **`/destinations`** is a heading only.
-- **`frontend/index.html`** is still titled `frontend` and has no OGP tags.
+- **`/trends` opened directly** has no searched route (it comes from router state, which a reload
+  keeps) and shows the no-data message. **`/destinations`** is a heading only.
+- **No `og:url` or `og:image`** in `frontend/index.html`: the public URL is not recorded and there is
+  no brand image.
 - **Vite proxy target.** `frontend/vite.config.js` proxies `/api` to `http://localhost:8000`,
   which works for the browser in dev. The 127.0.0.1 rule applies to scripts and `curl`.
 - **`is Codeshare` is unchanged on purpose, and it is not a reliable "is a codeshare" flag.** The
@@ -481,7 +499,7 @@ inside the test-data note.
 - Versions observed locally (not pinned in the repo: no `.nvmrc`, no `engines`): Node v24.14.0,
   npm 11.9.0, Python 3.11.3. Confirm what Vercel runs, then pin.
 - Is the Vercel deploy live? The repo has `vercel.json` and a linked `.vercel/project.json`, but no
-  prod URL or env-var setup is documented (see also the Vercel param mismatch under Known issues).
+  prod URL or env-var setup is documented.
 - `test_db.py` is not a test: it prints the table names in Neon's `public` schema (read-only). It has
   no assertions, and `python3 test_db.py` from the repo root currently fails with
   `ModuleNotFoundError: No module named 'config'` (`api/_lib/db.py` imports `config` as a top-level
