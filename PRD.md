@@ -145,11 +145,11 @@ Evidence: interim presentation held; CLAUDE.md Priorities rewritten (commit cc27
       Duffel non-200 → clean JSON error + HTTP 502; frontend shows the existing error
       state. Files: local_server.py, api/_lib/duffel_service.py. Done when: simulated
       Duffel failure (invalid token in a test run) renders the エラー UI, no traceback.
-- 1.5 PARTLY DONE — `requirements.txt` is pinned but contains unrelated packages
-      (e.g. firebase_admin, flet, openai, yt-dlp). Prune only after confirming each is
-      unused (dependency changes need Gabriel's go-ahead); pin the Node version in
-      CLAUDE.md once the Vercel runtime is known. Files: requirements.txt, CLAUDE.md.
-      Done when: fresh `pip install -r requirements.txt` + `npm ci` boots both servers.
+- 1.5 PARTLY DONE — `requirements.txt` is pruned to what `api/` imports and `requirements-dev.txt`
+      adds Flask (December 2026; each package was confirmed unused first). Still open: pin the
+      Node version in CLAUDE.md once the Vercel runtime is known. Files: requirements.txt,
+      requirements-dev.txt, CLAUDE.md. Done when: fresh `pip install -r requirements-dev.txt` +
+      `npm ci` boots both servers.
 
 ### M2 — Data-source decision: completed, outcome recorded
 The decision and the ruled-out list are recorded in OBJECTIVE → Data strategy. No further
