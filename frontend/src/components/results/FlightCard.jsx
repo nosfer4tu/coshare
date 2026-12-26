@@ -3,6 +3,10 @@ import FlightDetails, { DetailRow } from "./FlightDetails";
 import { hasDetails, formatFlightNumber, formatPoint, displayDeparture, connectionLabel, connectionAirline, showCodeshareBadge } from "../../utils/flightDetails";
 import VerifiedBadge from "./VerifiedBadge";
 import AirlineTrustBlock from "../common/AirlineTrustBlock";
+import FlightActions from "./FlightActions";
+import { useFlightView } from "../../context/flightView.js";
+import { singleFlightKey } from "../../utils/flightView";
+import { duffelFare, officialSiteUrl } from "../../utils/pairSummary";
 import { groupOperator } from "../../utils/airlineTrust";
 import { airlineDisplayName } from "../../constants/airlineNames";
 import { formatYen } from "../../utils/realPrices";
@@ -11,6 +15,9 @@ import { useLanguage, useT } from "../../i18n/context.js";
 function FlightCard({offer, getVerifiedCheck, trust}){
     const t = useT();
     const { lang } = useLanguage();
+    const view = useFlightView();
+    const flightKey = singleFlightKey(offer);
+    const open = view ? view.openKey === flightKey : undefined;
     const connection = connectionLabel(offer, lang);
     const operator = groupOperator([offer]);
     // Shown names only; the comparisons below keep the data's own codes and names.
@@ -48,12 +55,27 @@ function FlightCard({offer, getVerifiedCheck, trust}){
                     <AirlineTrustBlock operatingCode={operator.code} airlineName={operator.name} trust={trust} />
                 </div>
             )}
-            {hasDetails(offer) && (
-                <FlightDetails>
-                    <DetailRow label={t('details.departure')} value={formatPoint(offer["Departure Airport"], displayDeparture(offer), lang)} />
-                    <DetailRow label={t('details.arrival')} value={formatPoint(offer["Arrival Airport"], offer["Arrival Time"], lang)} />
-                    <DetailRow label={t('details.marketingFlight')} value={formatFlightNumber(offer["Marketing IATA"], offer["Marketing Flight Number"], marketingName, lang)} />
-                    <DetailRow label={t('details.operatingFlight')} value={formatFlightNumber(offer["Operating IATA"], offer["Operating Flight Number"], operatingName, lang)} />
+            {/* In the results page every card has a detail view; the flight rows are for direct offers only. */}
+            {(hasDetails(offer) || view) && (
+                <FlightDetails
+                    open={open}
+                    onToggle={view ? () => view.toggle(flightKey) : undefined}
+                    actions={view && (
+                        <FlightActions
+                            flightKey={flightKey}
+                            fares={[duffelFare(offer)]}
+                            official={{ name: ownerName, url: officialSiteUrl(offer["Owner Airline IATA"]) }}
+                        />
+                    )}
+                >
+                    {hasDetails(offer) && (
+                        <>
+                            <DetailRow label={t('details.departure')} value={formatPoint(offer["Departure Airport"], displayDeparture(offer), lang)} />
+                            <DetailRow label={t('details.arrival')} value={formatPoint(offer["Arrival Airport"], offer["Arrival Time"], lang)} />
+                            <DetailRow label={t('details.marketingFlight')} value={formatFlightNumber(offer["Marketing IATA"], offer["Marketing Flight Number"], marketingName, lang)} />
+                            <DetailRow label={t('details.operatingFlight')} value={formatFlightNumber(offer["Operating IATA"], offer["Operating Flight Number"], operatingName, lang)} />
+                        </>
+                    )}
                 </FlightDetails>
             )}
         </div>

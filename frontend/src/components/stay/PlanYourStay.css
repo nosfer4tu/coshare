@@ -1,0 +1,70 @@
+/* Hotel search links, one row per place: underlined text links, each 44px high so it stays easy to
+   tap, and none of them competing with the official-site button above. */
+.plan-stay {
+    border-top: 1px solid var(--color-border);
+    padding-top: 16px;
+}
+
+.plan-stay__title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.plan-stay__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.plan-stay__row {
+    display: grid;
+    grid-template-columns: minmax(0, 11em) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+}
+
+.plan-stay__place {
+    font-size: 16px;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.plan-stay__place:where(:lang(ja)),
+.plan-stay__title:where(:lang(ja)) {
+    word-break: auto-phrase;
+}
+
+.plan-stay__links {
+    display: flex;
+    flex-wrap: wrap;
+    /* Japanese and Latin names have different font metrics. */
+    align-items: baseline;
+    column-gap: 20px;
+}
+
+.plan-stay__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.plan-stay__link:hover {
+    text-decoration-thickness: 2px;
+}
+
+.plan-stay__link:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .plan-stay__row {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 8px;
+    }
+}

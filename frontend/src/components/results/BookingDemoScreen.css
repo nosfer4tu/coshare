@@ -1,0 +1,146 @@
+.booking-demo {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+}
+
+.booking-demo__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    font-variant-numeric: tabular-nums;
+}
+
+.booking-demo__title {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.booking-demo__title:focus {
+    outline: none;
+}
+
+/* The demo notice is a tinted warning box, so it cannot be taken for a booking confirmation. */
+.booking-demo__notice {
+    align-self: stretch;
+    padding: 12px 16px;
+    border: 1px solid var(--color-warning-border);
+    border-radius: 12px;
+    background: var(--color-warning-bg);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.booking-demo__notice:where(:lang(ja)),
+.booking-demo__title:where(:lang(ja)) {
+    word-break: auto-phrase;
+    line-break: strict;
+}
+
+.booking-demo__flight {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.booking-demo__line {
+    font-size: 16px;
+    color: var(--color-ink);
+}
+
+.booking-demo__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.booking-demo__row {
+    display: grid;
+    grid-template-columns: minmax(0, 7em) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+}
+
+.booking-demo__row dt {
+    font-size: 13px;
+    color: var(--color-body);
+}
+
+.booking-demo__row dd {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 16px;
+}
+
+.booking-demo__price {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.booking-demo__flight .booking-demo__basis {
+    font-size: 13px;
+    color: var(--color-ink);
+}
+
+.booking-demo__flight .test-data-notice {
+    margin: 8px 0 0;
+}
+
+.booking-demo__back,
+.booking-demo__activities {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--color-ink);
+    border-radius: 8px;
+    background: none;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--color-ink);
+    cursor: pointer;
+}
+
+.booking-demo__back:hover,
+.booking-demo__activities:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}
+
+.booking-demo__back:focus-visible,
+.booking-demo__activities:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+.booking-demo__card .plan-stay {
+    align-self: stretch;
+}
+
+@media (max-width: 600px) {
+    .booking-demo__card {
+        padding: 16px;
+    }
+
+    .booking-demo__back,
+    .booking-demo__activities {
+        width: 100%;
+    }
+}

@@ -44,8 +44,8 @@
     align-items: baseline;
 }
 
-.flight-details__panel[hidden] {
-    display: none;
+.flight-details__actions {
+    padding: 0 0 16px;
 }
 
 .flight-details__row {

@@ -20,8 +20,21 @@ import RealPricesPanel from "../components/results/RealPricesPanel";
 import ResultsStatusScreen, { EmptyResultsScreen } from "../components/results/ResultsStatusScreen";
 import { useRealPrices } from "../hooks/useRealPrices";
 import { useAirlineTrust } from "../hooks/useAirlineTrust";
+import BookingDemoScreen from "../components/results/BookingDemoScreen";
+import { FlightViewContext } from "../context/flightView.js";
+import {
+    BOOKING_STEP, FLIGHT_PARAM, STEP_PARAM, bookedFare, closeFlight, findSelectedFlight, leaveBooking, openFlight,
+    searchKeyOf, startBooking,
+} from "../utils/flightView";
+import { useLanguage } from "../i18n/context.js";
+// A booking step that names no known fare: drop it from the URL, so the flight's detail stays.
+function LeaveBookingStep({ onLeave }) {
+    useEffect(() => { onLeave(); }, [onLeave]);
+    return null;
+}
 function ResultsPage(){
     const t = useT();
+    const { lang } = useLanguage();
     const location = useLocation();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -45,6 +58,8 @@ function ResultsPage(){
     // Badges follow the committed search (URL params), not the form fields being edited.
     const searchedRoute = `${searchParams.get("origin") ?? ""}-${searchParams.get("destination") ?? ""}`;
     const searchedDate = searchParams.get("departureDate") ?? "";
+    // The search without the open flight and step: only a change here fetches the offers again.
+    const searchKey = searchKeyOf(searchParams);
 
     const handleSearch = () => {
         const newPassengers = [
@@ -79,16 +94,17 @@ function ResultsPage(){
     }, []);
 
     useEffect(() => {
-        const mode = searchParams.get("mode");
+        const search = new URLSearchParams(searchKey);
+        const mode = search.get("mode");
         if (!mode) return;
         if (mode === "trend") {
             navigate("/trends", {
                 state: {
-                    origin: searchParams.get("origin"),
-                    destination: searchParams.get("destination"),
-                    departureDate: searchParams.get("departureDate"),
-                    passengers: (searchParams.get("passengers") || "").split(",").filter(Boolean),
-                    cabinClass: searchParams.get("cabinClass")
+                    origin: search.get("origin"),
+                    destination: search.get("destination"),
+                    departureDate: search.get("departureDate"),
+                    passengers: (search.get("passengers") || "").split(",").filter(Boolean),
+                    cabinClass: search.get("cabinClass")
                 }
             });
             return;
@@ -105,11 +121,11 @@ function ResultsPage(){
                 return;
         }
         const params = new URLSearchParams({
-            origin: searchParams.get("origin") ?? "",
-            destination: searchParams.get("destination") ?? "",
-            departureDate: searchParams.get("departureDate") ?? "",
-            passengers: searchParams.get("passengers") ?? "",
-            cabinClass: searchParams.get("cabinClass") ?? "economy"
+            origin: search.get("origin") ?? "",
+            destination: search.get("destination") ?? "",
+            departureDate: search.get("departureDate") ?? "",
+            passengers: search.get("passengers") ?? "",
+            cabinClass: search.get("cabinClass") ?? "economy"
         });
         const url = endpoint + "?" + params.toString();
         const fetchData = async () =>{
@@ -129,7 +145,7 @@ function ResultsPage(){
             }
         };
         fetchData();
-    }, [searchParams, navigate]);
+    }, [searchKey, navigate]);
 
     // One request per search (not per card). A failure just means no badges.
     useEffect(() => {
@@ -153,16 +169,72 @@ function ResultsPage(){
             <SkeletonLoader />
         </div>
     );
-    if (error) return (
+    const openKey = searchParams.get(FLIGHT_PARAM);
+    const sortedGroups = error ? [] : groupOffers(results, searchMode);
+    const destinationCode = (searchParams.get("destination") ?? "").toUpperCase();
+    const getVerifiedCheck = (carrierName, displayedPrice) =>
+        findBadgeCheck(verifiedChecks, { route: searchedRoute, flightDate: searchedDate, carrierName, displayedPrice });
+    // Opening and closing replace the history entry; the booking demo adds one, so Back returns
+    // to the flight.
+    const flightView = {
+        openKey,
+        destination: destinationCode,
+        toggle: (key) => setSearchParams(
+            key === openKey ? closeFlight(searchParams) : openFlight(searchParams, key),
+            { replace: true },
+        ),
+        startBooking: (key, fare) => setSearchParams(startBooking(searchParams, key, fare), { state: { fromFlight: true } }),
+    };
+    const booking = searchParams.get(STEP_PARAM) === BOOKING_STEP;
+    if (booking) {
+        // A real-price fare cannot be judged unknown before its prices have arrived.
+        if (openKey?.startsWith("r-") && realPrices.search && realPrices.state.status === "loading") return (
+            <div>
+                <Navbar />
+                <SkeletonLoader />
+            </div>
+        );
+        const selected = findSelectedFlight(openKey, {
+            groups: sortedGroups,
+            realData: realPrices.state.status === "found" ? realPrices.state.data : null,
+            search: {
+                origin: (searchParams.get("origin") ?? "").toUpperCase(),
+                destination: destinationCode,
+                departureDate: searchedDate,
+            },
+            trust,
+            lang,
+        });
+        const fare = bookedFare(selected, searchParams);
+        if (fare) return (
+            <>
+                <Navbar />
+                <BookingDemoScreen
+                    selected={selected}
+                    fare={fare}
+                    destination={destinationCode}
+                    snapshot={snapshot}
+                    verifiedCheck={selected.source === "duffel" ? getVerifiedCheck(fare.airline, fare.price) : null}
+                    onBack={() => (location.state?.fromFlight
+                        ? navigate(-1)
+                        : setSearchParams(leaveBooking(searchParams), { replace: true }))}
+                />
+            </>
+        );
+    }
+    const inFlightView = (screen) => (
+        <FlightViewContext.Provider value={flightView}>
+            {booking && <LeaveBookingStep onLeave={() => setSearchParams(leaveBooking(searchParams), { replace: true })} />}
+            {screen}
+        </FlightViewContext.Provider>
+    );
+    if (error) return inFlightView(
         <ResultsStatusScreen realPrices={realPrices}>
             <ErrorMessage message={error} />
         </ResultsStatusScreen>
     );
-    const sortedGroups = groupOffers(results, searchMode);
-    const getVerifiedCheck = (carrierName, displayedPrice) =>
-        findBadgeCheck(verifiedChecks, { route: searchedRoute, flightDate: searchedDate, carrierName, displayedPrice });
-    if (sortedGroups.length === 0) return <EmptyResultsScreen realPrices={realPrices} />;
-    return (
+    if (sortedGroups.length === 0) return inFlightView(<EmptyResultsScreen realPrices={realPrices} />);
+    return inFlightView(
     <>
         <Navbar />
         <div className="results-page__search">
@@ -200,7 +272,7 @@ function ResultsPage(){
             <RealPricesPanel state={realPrices.state} search={realPrices.search} trust={trust} />
             <p className="results-page__section-label">{t('results.sectionLabel')}</p>
             <PriceGapExplainer />
-            <ResultsList key={searchParams.toString()} groups={sortedGroups} getVerifiedCheck={getVerifiedCheck} trust={trust} />
+            <ResultsList key={searchKey} groups={sortedGroups} getVerifiedCheck={getVerifiedCheck} trust={trust} />
         </div>
 
     </>

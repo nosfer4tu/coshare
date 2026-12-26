@@ -8,6 +8,7 @@ import { skyscannerUrl } from '../../utils/realPrices';
 import { airlineDisplayName } from '../../constants/airlineNames';
 import { useLanguage, useT } from '../../i18n/context.js';
 import { duffelFare, duffelFlight } from '../../utils/pairSummary';
+import { pairFlightKey } from '../../utils/flightView';
 import { hasDetails, formatFlightNumber, formatPoint, displayDeparture, connectionLabel } from '../../utils/flightDetails';
 
 function CodeShareCard({offers, getVerifiedCheck, trust}){
@@ -32,6 +33,7 @@ function CodeShareCard({offers, getVerifiedCheck, trust}){
     return(
         <div className="codeshare-card">
             <PairSummary
+                flightKey={pairFlightKey(offers)}
                 flight={flight}
                 fares={fares}
                 gap={priceGap}
