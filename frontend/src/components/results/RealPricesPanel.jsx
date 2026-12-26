@@ -8,6 +8,7 @@ import { formatMonthDayIn } from '../../utils/localeDates';
 import { noteForLanguage, sellerLabel, sourceMethodLabel } from '../../utils/dataText';
 import { useLanguage, useT } from '../../i18n/context.js';
 import { airlineDisplayName } from '../../constants/airlineNames';
+import { realPairFlightKey } from '../../utils/flightView';
 import './RealPricesPanel.css';
 
 function times(entry, t) {
@@ -154,7 +155,7 @@ function RealPricesPanel({ state, search, trust }) {
             trust,
             lang,
         });
-        return { key: `${pair.cheaper.flight_number}-${pair.pricier.flight_number}`, operatingCode, view };
+        return { key: `${pair.cheaper.flight_number}-${pair.pricier.flight_number}`, flightKey: realPairFlightKey(pair), operatingCode, view };
     });
     // With no Skyscanner seller among the shown prices, the heading and the line under it name
     // neither Skyscanner nor its date.
@@ -202,10 +203,11 @@ function RealPricesPanel({ state, search, trust }) {
                 <div className="real-prices__pairs">
                     <h3 className="real-prices__subtitle">{t('prices.pairsTitle')}</h3>
                     <ul className="real-prices__pair-list">
-                        {pairItems.map(({ key, operatingCode, view }) => (
+                        {pairItems.map(({ key, flightKey, operatingCode, view }) => (
                             <li key={key} className="real-prices__pair">
                                 <PairSummary
                                     {...view}
+                                    flightKey={flightKey}
                                     operatingCode={operatingCode}
                                     trust={trust}
                                     checkedOn={view.ownSiteSellersOnly ? null : checkedOn}

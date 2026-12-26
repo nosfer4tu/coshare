@@ -72,6 +72,10 @@
     padding: 8px var(--card-pad) var(--card-pad);
 }
 
+.flight-card .flight-details__actions {
+    padding: 0 var(--card-pad) var(--card-pad);
+}
+
 .flight-card__airline {
     min-width: 0;
     font-family: var(--font-display);

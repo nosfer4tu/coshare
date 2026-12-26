@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import GapBar from './GapBar';
 import AirlineTrustBlock from './AirlineTrustBlock';
 import SkyscannerLink from './SkyscannerLink';
 import Slot from './Slot';
+import FlightActions from '../results/FlightActions';
+import { useFlightView } from '../../context/flightView.js';
 import { formatYen } from '../../utils/realPrices';
 import {
     airportLabel, arrivalMarker, clipboardAvailable, createCopyConfirmation, formatDateWithWeekday, searchMemo,
@@ -156,9 +158,11 @@ function SearchMemo({ memo }) {
 //   checkedOn: the date the Skyscanner prices were checked (optional). Official-site prices
 //     carry their own date in the fare boxes.
 //   children: further level-2 content.
+//   flightKey: names this flight in the URL. With a FlightViewContext, くわしく見る is then the
+//     flight's detail view: opened from the URL and ending in the booking demo and "Plan your stay".
 function PairSummary({
     flight, fares, gap, showSellerNote, operatorName, operatorCode, operatingCode, trustName, trust, searchHref,
-    checkedOn, comparisonNote, children,
+    checkedOn, comparisonNote, flightKey, children,
 }) {
     const t = useT();
     const { lang } = useLanguage();
@@ -167,9 +171,20 @@ function PairSummary({
     const memo = searchMemo(flight, fares.map((fare) => fare.flightNumber), lang);
     const [cheaperName, pricierName] = fares.map((fare) => airlineDisplayName(fare.airlineCode, fare.airline, lang));
     const operator = operatorName ? airlineDisplayName(operatorCode, operatorName, lang) : null;
+    const view = useFlightView();
+    const linked = Boolean(view && flightKey);
+    const open = linked && view.openKey === flightKey;
+    const ref = useRef(null);
+    // Reload or return from the booking demo: bring the open card back into view.
+    const openAtMount = useRef(open);
+    useEffect(() => {
+        if (openAtMount.current) ref.current?.scrollIntoView({ block: 'start' });
+    }, []);
+    // The URL holds the state, so the browser must not toggle the element itself.
+    const toggle = linked ? (event) => { event.preventDefault(); view.toggle(flightKey); } : undefined;
 
     return (
-        <div className="pair-summary">
+        <div className="pair-summary" ref={ref}>
             <div className="pair-summary__top">
                 <ScanRow flight={flight} hasGap={hasGap} gap={gap} />
                 {hasGap && <p className="pair-summary__sub">{t('card.subGap')}</p>}
@@ -196,8 +211,8 @@ function PairSummary({
                 <AirlineTrustBlock operatingCode={operatingCode} airlineName={trustName} trust={trust} />
             </div>
 
-            <details className="pair-summary__more">
-                <summary className="pair-summary__more-summary">{t('card.more')}</summary>
+            <details className="pair-summary__more" open={linked ? open : undefined}>
+                <summary className="pair-summary__more-summary" onClick={toggle}>{t('card.more')}</summary>
                 <div className="pair-summary__more-body">
                     {hasGap ? (
                         <GapBar
@@ -222,6 +237,8 @@ function PairSummary({
                         </p>
                     )}
                     {children}
+                    {/* The official-site buttons are already in the fare rows above. */}
+                    {open && <FlightActions flightKey={flightKey} fares={fares} />}
                 </div>
             </details>
         </div>

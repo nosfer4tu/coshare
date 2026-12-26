@@ -1,0 +1,89 @@
+.flight-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.flight-actions__demos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.flight-actions__demo-title {
+    width: 100%;
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-ink);
+}
+
+.flight-actions__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.flight-actions__official,
+.flight-actions__demo {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 170px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--color-ink);
+    cursor: pointer;
+}
+
+/* The main button: the same outline style as the fare rows' official-site buttons. */
+.flight-actions__official {
+    border: 1px solid var(--color-ink);
+    background: none;
+}
+
+.flight-actions__official:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+}
+
+/* Secondary: the quieter border-colour outline. */
+.flight-actions__demo {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-weight: 500;
+}
+
+.flight-actions__demo:hover {
+    background: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
+}
+
+.flight-actions__official:focus-visible,
+.flight-actions__demo:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+}
+
+.flight-actions__no-site {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-ink);
+}
+
+@media (max-width: 600px) {
+    .flight-actions__official,
+    .flight-actions__demo {
+        width: 100%;
+        font-size: 16px;
+    }
+}

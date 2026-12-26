@@ -45,7 +45,9 @@ Small, reviewable diffs. Show the diff before explaining it.
   VerificationPage `/verification`, AboutPage `/about`, DestinationPage `/destinations` (placeholder).
   ResultsPage state lives in **URL search params** (useSearchParams) — a new search
   updates the query string, and the fetch effect depends on it. Do not move search
-  state back to location.state (breaks re-search on the results page).
+  state back to location.state (breaks re-search on the results page). The effect depends on
+  `searchKeyOf(searchParams)`, the query **without** `flight` / `step` / `fare` (see "Flight detail,
+  booking demo and Plan your stay"), so keep any new view-only param out of that key too.
 - `local_server.py` (repo root) Flask routes under `/api/*` for local dev.
 - `api/<area>/*.py` Vercel serverless handlers; shared backend modules live in `api/_lib/`.
 - `api/_lib/api_routes.py`: the search, codeshare, trend and airport-suggestion routes, written once
@@ -152,8 +154,12 @@ Small, reviewable diffs. Show the diff before explaining it.
     additive detail keys `'Marketing Flight Number'`, `'Operating Flight Number'` (may be null),
     `'Departure Airport'`, `'Arrival Airport'`,
     `'Segment Count'` (segments in slice 0). Detail keys are absent on `search_cache` rows
-    written before they existed — the UI omits absent fields and only offers expandable
-    details when `Segment Count === 1`.
+    written before they existed — the UI omits absent fields.
+  - **Expandable details.** Every result card can be expanded on the results page: くわしく見る on
+    pair cards, 詳細を見る on single cards, ending in the booking demo and "Plan your stay". A single
+    card shows the flight-detail **rows** (airports, flight numbers) only when `Segment Count === 1`;
+    connecting offers and older rows open with the actions alone. Outside the results page (no
+    `FlightViewContext`) a single card gets a toggle only when `Segment Count === 1`.
   - `'Departure Time'` stays the LAST leg: grouping/pairing and verified-checks code keep using
     it, but it must NOT be used to display a departure (use `displayDeparture`). For
     `'Segment Count' > 1` the cards show 「乗り継ぎ{n-1}回」 and 「乗り継ぎ便」 instead of the
@@ -248,6 +254,32 @@ Small, reviewable diffs. Show the diff before explaining it.
      the stored-data tests in `pairPriceBasis.test.mjs` / `pairSiteCheck.test.mjs`. Do not weaken
      assertions.
   7. Run backend and frontend tests and ESLint. Then stop touching the data.
+
+## Flight detail, booking demo and Plan your stay (layout prototype)
+No booking exists: no form, no payment, no API call. Code: `utils/flightView.js` (URL params and
+lookup), `context/flightView.js`, `components/results/FlightActions.jsx`, `BookingDemoScreen.jsx`,
+`components/stay/PlanYourStay.jsx`, `constants/staySearch.js`.
+- **URL params** on `/results`, beside the search params:
+  - `flight=<key>`: the card whose detail is open (one at a time). `d-<dep airport>-<arr airport>-<departure
+    digits>-<operating IATA>` (Duffel pair), `s-<airline>-<departure>-<arrival>-<segments>` (single card),
+    `r-<cheaper flight>-<pricier flight>` (real-price pair). Built from flight facts, never `Offer ID`.
+  - `step=booking-demo` with `fare=<flight code, else airline code>`: the confirmation screen for that
+    fare. A missing or unknown `fare` (or flight) is dropped with `step`, leaving the flight detail.
+  - Opening and closing replace the history entry; starting the demo pushes one (Back returns to the card).
+    A new search drops all three.
+- **Demo buttons:** one per fare, cheaper first, labelled with flight code and price. The official-site
+  link stays the main button.
+- **Confirmation screen**, in this order: tinted warning notice, the chosen fare only, Plan your stay,
+  activities link, back button. The price keeps the card's basis: a real price shows its own
+  `priceSource` (plus the seller note and Skyscanner date for a seller's price) and never the other
+  basis; a Duffel price keeps `TestDataNotice`, the snapshot date and any verified badge.
+- **A connection's destination is the searched one**: `'Arrival Airport'` is the first leg's.
+- **Never search an outside site with an airport code.** Booking.com, Google Hotels and Klook get the
+  English city name from `constants/airportNames.js`; an airport without one (anything but KIX, NRT,
+  TPE, BOM) shows no Plan your stay and no activities link. Search results carry no city name.
+- Areas are listed for TPE only (names alone: no facts, prices or ratings).
+- The URLs in `staySearch.js` were built here, not supplied by the sites: check by clicking after any
+  change. The Booking.com ones are **not verified** (headless Chrome got 0 results even for "Taipei").
 
 ## Demo mode (saved test data)
 So the demo does not depend on what Duffel returns that day, two searches can be served from saved

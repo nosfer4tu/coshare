@@ -9,6 +9,9 @@
   --color-paper: #F9FAFB;
   --color-surface: #FFFFFF;
   --color-border: #E5E7EB;
+  /* Warning tint: the booking demo's "nothing was booked" box only. */
+  --color-warning-bg: #FFFBEB;
+  --color-warning-border: #F59E0B;
 
   /* Typography */
   --font-display: 'Inter', system-ui, sans-serif;
